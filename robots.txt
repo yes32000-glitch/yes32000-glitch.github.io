@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yes32000-glitch.github.io/hanbit-church/sitemap.xml
