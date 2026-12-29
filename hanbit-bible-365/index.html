@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한빛 말씀동행 365</title>
+<meta name="description" content="한빛교회 2027 성경통독 앱 — 한빛 말씀동행 365">
+<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말씀동행365">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/*
+  Design concept:
+  Three candidate metaphors: (1) sunlit hardcover Bible on warm oak table, (2) linen-bound devotional planner, (3) stained glass sanctuary wall.
+  Chosen: quiet editorial sanctuary paper (#F5F3EE) with deep forest-olive ink (#1F4A3C) matching the olive branch in hero.png.
+  Calm, high-contrast, generous tap targets (44px+), uniform white surfaces with subtle warmth, zero neon rainbow clutter.
+*/
+:root {
+  --ground: #F5F3EE;
+  --card: #FFFFFF;
+  --fill: #EFECE5;
+  --line: rgba(24, 26, 24, 0.08);
+  --edge: #C9D2CA;
+  --text: #181A18;
+  --quiet: #3E4540;
+  --faint: #5F6661;
+  --key: #1F4A3C;
+  --key-soft: #E9F0EC;
+  --on-key: #FFFFFF;
+  --gold: #9A6F32;
+  --gold-soft: #F7F1E6;
+  --shadow: 0 2px 12px rgba(24, 26, 24, 0.05);
+  --sheet-shadow: 0 -8px 32px rgba(24, 26, 24, 0.14);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --radius-card: 20px;
+  --radius-tile: 16px;
+  --radius-btn: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #131513;
+    --card: #1C1F1C;
+    --fill: #262A26;
+    --line: rgba(255, 255, 255, 0.09);
+    --edge: rgba(255, 255, 255, 0.22);
+    --text: #F0F2EE;
+    --quiet: #CFD5D0;
+    --faint: #99A19B;
+    --key: #4A8F77;
+    --key-soft: rgba(74, 143, 119, 0.18);
+    --on-key: #0F1412;
+    --gold: #D3A864;
+    --gold-soft: rgba(211, 168, 100, 0.15);
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    --sheet-shadow: 0 -8px 36px rgba(0, 0, 0, 0.5);
+    --nav-bg: rgba(24, 27, 24, 0.92);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.serif { font-family: Hahmlet, Pretendard, Georgia, serif; }
+
+.glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: max(14px, env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom));
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px 14px;
+}
+.brand-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--text);
+}
+.brand-sub {
+  margin: 3px 0 0;
+  font-size: 14px;
+  color: var(--quiet);
+  letter-spacing: 0.01em;
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--card);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 120ms ease-out;
+  position: relative;
+}
+.icon-btn:active { transform: scale(0.95); }
+.dot-badge {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* Hero image */
+.hero-media {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin-bottom: 16px;
+  aspect-ratio: 16 / 9;
+  background: var(--fill);
+  box-shadow: var(--shadow);
+}
+.hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Section title */
+.community-card {
+  background: var(--card);
+  border-radius: 22px;
+  border: 1.5px solid #D1D8D0;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.community-sub {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.community-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.community-stat {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+.community-stat span {
+  display: block;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.community-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 21px;
+  font-weight: 750;
+  color: var(--key);
+}
+.outline-btn {
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--key);
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.select-field,
+.input-field {
+  width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-family: inherit;
+  font-size: 14.5px;
+  background: var(--card);
+  color: var(--text);
+  margin: 8px 0 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 2px 12px;
+}
+.section-head.first { margin-top: 6px; }
+.section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.day-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--key);
+  background: var(--key-soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+/* Main Reading Card */
+.reading-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 22px 20px 20px;
+  box-shadow: var(--shadow);
+}
+.reading-date {
+  font-size: 14.5px;
+  color: var(--quiet);
+  margin: 0 0 8px;
+}
+.reading-passage {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--text);
+}
+.reading-theme {
+  margin: 6px 0 20px;
+  font-size: 15.5px;
+  color: var(--quiet);
+}
+.progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.progress-label {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.progress-pct {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--key);
+}
+.progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--key);
+  border-radius: 999px;
+  transition: width 280ms ease-out;
+}
+.progress-meta {
+  font-size: 14.5px;
+  color: var(--quiet);
+  margin: 0 0 18px;
+  font-weight: 500;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.primary-btn:active { transform: scale(0.98); }
+.primary-btn.done-state {
+  background: var(--key-soft);
+  color: var(--key);
+}
+
+/* Quick 3-button row */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.quick-tile {
+  background: var(--card);
+  border: none;
+  border-radius: var(--radius-tile);
+  padding: 15px 8px;
+  min-height: 76px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.quick-tile .glyph { color: var(--key); }
+.quick-tile:active { transform: scale(0.96); }
+
+/* Church Life 6-grid: calm uniform cards, high legibility */
+.life-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.life-tile {
+  background: var(--card);
+  border: none;
+  border-radius: var(--radius-tile);
+  padding: 16px 8px 15px;
+  min-height: 84px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.life-tile .glyph {
+  width: 22px;
+  height: 22px;
+  color: var(--key);
+}
+.life-tile:active { transform: scale(0.96); }
+
+/* Photo Gallery 2-grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.gallery-card {
+  background: var(--card);
+  border: none;
+  border-radius: var(--radius-tile);
+  padding: 18px 16px;
+  min-height: 104px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 120ms ease-out;
+}
+.gallery-card .glyph {
+  width: 22px;
+  height: 22px;
+  color: var(--key);
+}
+.gallery-card:active { transform: scale(0.97); }
+.gallery-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.gallery-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+
+/* Admin Menu Row */
+.admin-card {
+  margin-top: 14px;
+  width: 100%;
+  background: var(--card);
+  border: none;
+  border-radius: var(--radius-tile);
+  padding: 16px 18px;
+  min-height: 68px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  transition: transform 120ms ease-out;
+}
+.admin-card:active { transform: scale(0.98); }
+.admin-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.admin-left .glyph {
+  margin-top: 2px;
+  color: var(--gold);
+}
+.admin-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.admin-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; }
+
+/* Read tab list */
+.read-hero {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.day-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.mini-nav-btn {
+  min-width: 44px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.mini-nav-btn:active { transform: scale(0.96); }
+
+.reading-note-box {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 15px 16px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.reading-note-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--key);
+  margin-bottom: 5px;
+}
+.link-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: var(--radius-btn);
+  background: var(--fill);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+.link-btn:active { transform: scale(0.98); }
+
+.plan-row {
+  width: 100%;
+  background: var(--card);
+  border: none;
+  border-radius: 14px;
+  padding: 13px 15px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  min-height: 58px;
+}
+.plan-row:active { transform: scale(0.985); }
+.plan-row-left { min-width: 0; }
+.plan-row-meta { font-size: 13.5px; color: var(--quiet); }
+.plan-row-title { font-size: 15.5px; font-weight: 650; margin-top: 2px; }
+.check-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--faint);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+}
+.check-circle.checked {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+}
+.check-circle .glyph { width: 15px; height: 15px; stroke-width: 2.4; }
+
+/* Calendar tab */
+.cal-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px 14px 16px;
+  box-shadow: var(--shadow);
+}
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  color: var(--quiet);
+  margin-bottom: 8px;
+}
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cal-cell {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.cal-cell.empty { cursor: default; }
+.cal-cell.today { background: var(--gold-soft); color: var(--gold); }
+.cal-cell.done { background: var(--key); color: var(--on-key); }
+.cal-cell:not(.empty):active { transform: scale(0.92); }
+
+/* Profile tab */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius-tile);
+  padding: 16px 10px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-num {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--key);
+  line-height: 1.15;
+}
+.stat-label {
+  font-size: 13.5px;
+  color: var(--quiet);
+  margin-top: 5px;
+}
+
+.info-list {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 6px 18px;
+  box-shadow: var(--shadow);
+}
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  font-size: 14.5px;
+}
+.info-item + .info-item { border-top: 1px solid var(--line); }
+.info-item-label { color: var(--quiet); font-size: 13.5px; }
+.info-item-val { font-weight: 600; text-align: right; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 560px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--faint);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.nav-btn.active { color: var(--key); }
+.nav-btn .glyph { width: 21px; height: 21px; }
+
+/* Modal Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 16, 0.46);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 82dvh;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--sheet-shadow);
+  overflow-y: auto;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--fill);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sheet-body {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.sheet-kv {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.sheet-kv strong { display: block; font-size: 13px; color: var(--key); margin-bottom: 3px; }
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.book-chip {
+  background: var(--fill);
+  border-radius: 10px;
+  padding: 10px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.textarea-field {
+  width: 100%;
+  min-height: 92px;
+  border-radius: 14px;
+  border: none;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  padding: 12px 14px;
+  margin: 8px 0 12px;
+  resize: vertical;
+}
+.textarea-field:focus { outline: 2px solid var(--key); }
+.prayer-item {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.prayer-meta { font-size: 11.5px; color: var(--quiet); margin-top: 4px; }
+
+/* Web app additions: community badge · member list · toast */
+.day-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--key);
+  background: var(--key-soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.member-row:last-child { border-bottom: none; }
+.member-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.member-meta { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+.member-count { font-size: 14px; font-weight: 750; color: var(--key); white-space: nowrap; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: min(88vw, 500px);
+  background: #222823;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 14px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+  z-index: 80;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<!-- SVG icon sprite (line icons matching the reference screenshot) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="glyph-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="glyph-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="glyph-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="glyph-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="glyph-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="glyph-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+<div class="app">
+  <!-- HOME VIEW -->
+  <section id="view-home" class="view active">
+    <header class="header">
+      <div>
+        <h1 class="brand-title serif">한빛 말씀동행 365</h1>
+        <p class="brand-sub" id="brand-sub">한빛교회 · 2027</p>
+      </div>
+      <button class="icon-btn" aria-label="알림" onclick="openSheet('alerts')">
+        <svg class="glyph"><use href="#glyph-bell"></use></svg>
+        <span class="dot-badge"></span>
+      </button>
+    </header>
+
+    <div class="hero-media">
+      <img src="hero.png" alt="아침 햇살 속 펼쳐진 성경과 따뜻한 차">
+    </div>
+
+    <div class="section-head first">
+      <h2 class="section-title">오늘의 성경통독</h2>
+      <span class="day-pill" id="home-day-pill">DAY 001</span>
+    </div>
+
+    <div class="reading-card">
+      <p class="reading-date" id="home-reading-date">1월 1일 · 오늘의 말씀</p>
+      <h3 class="reading-passage serif" id="home-passage">창세기 1–3장</h3>
+      <p class="reading-theme" id="home-theme">천지창조와 인간의 시작</p>
+
+      <div class="progress-head">
+        <span class="progress-label">나의 통독 진행률</span>
+        <span class="progress-pct" id="home-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="home-progress-fill"></div>
+      </div>
+      <p class="progress-meta" id="home-progress-meta">0일 완료 · 365일 전체</p>
+
+      <button class="primary-btn" id="home-read-btn" onclick="openTodayReading()">
+        <span>오늘의 말씀 읽기</span>
+        <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-arrow-right"></use></svg>
+      </button>
+    </div>
+
+    <div class="quick-grid">
+      <button class="quick-tile" onclick="switchTab('calendar')">
+        <svg class="glyph"><use href="#glyph-calendar"></use></svg>
+        <span>통독 달력</span>
+      </button>
+      <button class="quick-tile" onclick="switchTab('profile')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 20v-4"></path>
+          <path d="M12 20V8"></path>
+          <path d="M18 20v-7"></path>
+        </svg>
+        <span>나의 진도</span>
+      </button>
+      <button class="quick-tile" onclick="openSheet('bible')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="3" width="14" height="18" rx="2"></rect>
+          <path d="M9 7h6"></path>
+          <path d="M9 11h6"></path>
+          <path d="M5 17h14"></path>
+        </svg>
+        <span>성경 전체</span>
+      </button>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title">공동체 읽기 현황</h2>
+      <span class="day-badge">한빛교회</span>
+    </div>
+
+    <div class="community-card">
+      <p class="community-sub">함께 읽고, 함께 성장하는 한빛교회</p>
+      <div class="community-stats">
+        <div class="community-stat">
+          <span>통독 참여 성도</span>
+          <strong id="community-members">--명</strong>
+        </div>
+        <div class="community-stat">
+          <span>오늘 읽기 완료</span>
+          <strong id="community-today">--명</strong>
+        </div>
+      </div>
+      <div class="progress-head">
+        <span class="progress-label">공동체 평균 진행률</span>
+        <span class="progress-pct" id="community-pct">--%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="community-fill" style="width:0%"></div>
+      </div>
+      <p class="progress-meta" style="margin-bottom:14px;" id="community-note">실제 성도 계정과 연결되면 공동체 통계가 표시됩니다.</p>
+      <button class="outline-btn" onclick="openSheet('community')">공동체 통독 자세히 보기 →</button>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title">교회 생활</h2>
+    </div>
+
+    <div class="life-grid">
+      <button class="life-tile" onclick="openSheet('news')">
+        <svg class="glyph"><use href="#glyph-megaphone"></use></svg>
+        <span>교회소식</span>
+      </button>
+      <button class="life-tile" onclick="openSheet('servers')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+          <path d="M16 3v4"></path>
+          <path d="M8 3v4"></path>
+          <path d="M3 10h18"></path>
+          <path d="m9 15.5 2 2 4-4"></path>
+        </svg>
+        <span>예배위원</span>
+      </button>
+      <button class="life-tile" onclick="openSheet('smallgroup')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>소그룹 나눔</span>
+      </button>
+      <button class="life-tile" onclick="openSheet('sermon')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+          <path d="M8 21h8"></path>
+          <path d="M12 17v4"></path>
+          <polygon points="10 8 15 10.5 10 13 10 8"></polygon>
+        </svg>
+        <span>주일설교</span>
+      </button>
+      <button class="life-tile" onclick="openSheet('offering')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14.5 9.5a2.2 2.2 0 0 0-2.5-.6 2.2 2.2 0 0 0-2.5.6 2.3 2.3 0 0 0 .2 3.2L12 14.8l2.3-2.1a2.3 2.3 0 0 0 .2-3.2Z"></path>
+          <path d="M3 16h3l2.5 2h6a2 2 0 0 1 0 4H7l-4-2v-4Z"></path>
+          <path d="m17 18 3.5-2.5a1.6 1.6 0 0 1 2 2.5L18 22"></path>
+        </svg>
+        <span>헌금하기</span>
+      </button>
+      <button class="life-tile" onclick="openSheet('prayer')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3.3c0 5.5-7.5 10.2-7.5 10.2Z"></path>
+          <path d="M12 10.5v4.5"></path>
+          <path d="m9.8 14.5 2.2-2.2 2.2 2.2"></path>
+        </svg>
+        <span>기도제목</span>
+      </button>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title">사진 갤러리</h2>
+    </div>
+
+    <div class="gallery-grid">
+      <button class="gallery-card" onclick="openSheet('gallery-church')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="7" width="13" height="12" rx="2"></rect>
+          <path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"></path>
+          <path d="m3 15 3.5-3.5 3.5 3.5 2-2 4 4"></path>
+          <circle cx="8" cy="11" r="1"></circle>
+        </svg>
+        <div>
+          <p class="gallery-title">교회 갤러리</p>
+          <p class="gallery-sub">공식 행사와 사역 사진</p>
+        </div>
+      </button>
+      <button class="gallery-card" onclick="openSheet('gallery-free')">
+        <svg class="glyph"><use href="#glyph-camera"></use></svg>
+        <div>
+          <p class="gallery-title">자유 갤러리</p>
+          <p class="gallery-sub">성도들의 사진과 추억</p>
+        </div>
+      </button>
+    </div>
+
+    <button class="admin-card" onclick="openSheet('admin')">
+      <div class="admin-left">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 5 6v6c0 4.8 3 8.2 7 9 4-.8 7-4.2 7-9V6l-7-3Z"></path>
+          <path d="m9.5 12 1.8 1.8 3.5-3.6"></path>
+        </svg>
+        <div>
+          <p class="admin-title">관리자 메뉴</p>
+          <p class="admin-sub">통독 현황 · 성도 관리 · 게시물 승인 · 교회 자료 관리</p>
+        </div>
+      </div>
+      <svg class="glyph" style="color:var(--faint);"><use href="#glyph-chevron-right"></use></svg>
+    </button>
+  </section>
+
+  <!-- READ VIEW -->
+  <section id="view-read" class="view">
+    <header class="header">
+      <div>
+        <h1 class="brand-title serif">성경 통독</h1>
+        <p class="brand-sub">매일 한 걸음, 365일 말씀 동행</p>
+      </div>
+      <span class="day-pill" id="read-day-pill">DAY 001</span>
+    </header>
+
+    <div class="read-hero">
+      <div class="day-nav-row">
+        <button class="mini-nav-btn" onclick="stepSelectedDay(-1)">
+          <svg class="glyph" style="width:16px;height:16px;"><use href="#glyph-chevron-left"></use></svg>
+          이전
+        </button>
+        <span style="font-size:13.5px;color:var(--quiet);font-weight:600;" id="read-date-label">1월 1일</span>
+        <button class="mini-nav-btn" onclick="stepSelectedDay(1)">
+          다음
+          <svg class="glyph" style="width:16px;height:16px;"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+
+      <h2 class="reading-passage serif" id="read-passage">창세기 1–3장</h2>
+      <p class="reading-theme" id="read-theme" style="margin-bottom:8px;">천지창조와 인간의 시작</p>
+
+      <div class="reading-note-box">
+        <div class="reading-note-label">묵상 가이드</div>
+        <div id="read-guide">오늘 본문에서 하나님은 어떤 분으로 나타나시나요? 내 삶에 붙잡고 싶은 말씀 한 절을 골라 마음에 새겨 보세요.</div>
+      </div>
+
+      <button class="primary-btn" id="read-toggle-btn" onclick="toggleDayComplete(selectedDay)">
+        <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-check"></use></svg>
+        <span id="read-toggle-label">오늘의 말씀 읽기 완료</span>
+      </button>
+
+      <a class="link-btn" id="read-external-link" href="https://www.bskorea.or.kr/bible/korbibReadpage.php" target="_blank" rel="noopener">
+        <svg class="glyph" style="width:17px;height:17px;"><use href="#glyph-link"></use></svg>
+        <span>대한성서공회 본문 바로 읽기</span>
+      </a>
+    </div>
+
+    <div class="section-head first">
+      <h2 class="section-title">주변 일정 (14일)</h2>
+    </div>
+    <div id="read-list"></div>
+  </section>
+
+  <!-- CALENDAR VIEW -->
+  <section id="view-calendar" class="view">
+    <header class="header">
+      <div>
+        <h1 class="brand-title serif">통독 달력</h1>
+        <p class="brand-sub">날짜를 눌러 해당 말씀을 확인·체크하세요</p>
+      </div>
+    </header>
+
+    <div class="cal-card">
+      <div class="day-nav-row" style="padding:0 4px;">
+        <button class="mini-nav-btn" onclick="stepMonth(-1)">
+          <svg class="glyph" style="width:16px;height:16px;"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <span style="font-size:16px;font-weight:700;" id="cal-month-label">2027년 1월</span>
+        <button class="mini-nav-btn" onclick="stepMonth(1)">
+          <svg class="glyph" style="width:16px;height:16px;"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="cal-weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-days" id="cal-grid"></div>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title" id="cal-selected-heading">1월 1일 말씀</h2>
+    </div>
+    <div id="cal-selected-card"></div>
+  </section>
+
+  <!-- PROFILE VIEW -->
+  <section id="view-profile" class="view">
+    <header class="header">
+      <div>
+        <h1 class="brand-title serif">내 정보 · 나의 진도</h1>
+        <p class="brand-sub">한빛교회 2027 통독 기록</p>
+      </div>
+    </header>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-done">0</div>
+        <div class="stat-label">완료한 날</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-left">365</div>
+        <div class="stat-label">남은 날</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-pct">0%</div>
+        <div class="stat-label">진행률</div>
+      </div>
+    </div>
+
+    <div class="reading-card" style="margin-bottom:14px;">
+      <div class="progress-head">
+        <span class="progress-label">내 정보</span>
+        <span class="day-pill" id="profile-me-badge">미설정</span>
+      </div>
+      <p class="progress-meta" id="profile-me-line" style="margin-bottom:12px;">이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.</p>
+      <button class="outline-btn" onclick="openSheet('identity')">이름 · 구분코드 설정</button>
+    </div>
+
+    <div class="reading-card" style="margin-bottom:14px;">
+      <div class="progress-head">
+        <span class="progress-label">2027년 성경 1독 여정</span>
+        <span class="progress-pct" id="profile-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="profile-progress-fill"></div>
+      </div>
+      <p class="progress-meta" id="profile-sync-note" style="margin-bottom:0;">현재 기기에 통독 체크와 기도제목이 자동 저장됩니다.</p>
+    </div>
+
+    <div class="info-list">
+      <div class="info-item">
+        <span class="info-item-label">기록 저장</span>
+        <span class="info-item-val" id="profile-sync-state">이 기기에만 저장</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item-label">소속 교회</span>
+        <span class="info-item-val">한빛교회</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item-label">주일예배</span>
+        <span class="info-item-val">매주 오전 11:00</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item-label">위치</span>
+        <span class="info-item-val">서대문구 연세로5가길 20 지하</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item-label">통독 계획</span>
+        <span class="info-item-val">구약 + 신약 365일</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" aria-label="하단 메뉴">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+    <svg class="glyph"><use href="#glyph-home"></use></svg>
+    <span>홈</span>
+  </button>
+  <button class="nav-btn" data-tab="read" onclick="switchTab('read')">
+    <svg class="glyph"><use href="#glyph-book"></use></svg>
+    <span>통독</span>
+  </button>
+  <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+    <svg class="glyph"><use href="#glyph-calendar"></use></svg>
+    <span>달력</span>
+  </button>
+  <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+    <svg class="glyph"><use href="#glyph-user"></use></svg>
+    <span>내 정보</span>
+  </button>
+</nav>
+
+<!-- Detail Sheet -->
+<div class="sheet-backdrop" id="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h3 class="sheet-title serif" id="sheet-title">안내</h3>
+      <button class="close-btn" aria-label="닫기" onclick="closeSheet()">
+        <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  구글 시트(Apps Script 웹 앱) 연결 주소
+//  Apps Script 배포 후 받은 웹 앱 URL(…/exec)을 아래 따옴표 안에 붙여 넣으면
+//  실시간 동기화가 켜집니다. 비어 있으면 이 기기에만 저장하는 로컬 모드로 동작합니다.
+// ─────────────────────────────────────────────────────────────
+const API_URL = "https://script.google.com/macros/s/AKfycbw5e2C7ePhujdZBYQ-Ip8bLzznjqoUeGRc2jRhpzS_ooJfjzW-XpH-4sPMsk3pzFB23IA/exec";
+
+const BOOKS = [
+  ["창세기",50],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],
+  ["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],
+  ["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36],["에스라",10],
+  ["느헤미야",13],["에스더",10],["욥기",42],["시편",150],["잠언",31],
+  ["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],
+  ["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],
+  ["오바댜",1],["요나",4],["미가",7],["나훔",3],["하박국",3],
+  ["스바냐",3],["학개",2],["스가랴",14],["말라기",4],
+  ["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],
+  ["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],
+  ["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],
+  ["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],
+  ["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],
+  ["유다서",1],["요한계시록",22]
+];
+
+// Build 365-day plan deterministically across all 1,189 chapters
+const ALL_CHAPTERS = [];
+BOOKS.forEach(([name, count]) => {
+  for (let c = 1; c <= count; c++) ALL_CHAPTERS.push({ name, ch: c });
+});
+
+function formatRange(list) {
+  if (!list.length) return "";
+  const groups = [];
+  list.forEach(item => {
+    const last = groups[groups.length - 1];
+    if (last && last.name === item.name) last.end = item.ch;
+    else groups.push({ name: item.name, start: item.ch, end: item.ch });
+  });
+  return groups.map(g => g.start === g.end ? `${g.name} ${g.start}장` : `${g.name} ${g.start}–${g.end}장`).join(" · ");
+}
+
+// Smart verse-weighted 365-day plan (exact 1,189 chapters / 31,102 verses across 365 days)
+const DAY_COUNTS = [3,3,3,3,3,3,3,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,2,1,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,2,4,4,3,2,1,3,3,5,5,3,3,3,3,3,3,3,3,3,3,3,3,3,4,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,3,1,6,6,6,6,6,3,3,3,3,3,3,3,3,3,3,3,5,5,6,5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,5,6,5,4,5,6,6,6,5,5,6,6,4,2,2,2,2,2,2,2,2,3,2,3,1,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,5,5,4,3,3,3,4,4,5,5,5,5,4,4,4,4,4,4,4,4,5,5,5,5,5];
+const DAY_VERSES = [90,90,90,90,90,90,90,60,97,90,90,90,90,90,90,90,90,91,91,91,91,91,91,91,91,91,91,91,91,91,92,95,95,95,95,95,95,95,95,98,69,69,123,69,69,69,69,69,69,69,69,69,69,69,69,69,69,88,81,81,81,81,81,81,81,81,95,81,81,82,82,82,82,82,82,82,82,88,88,88,88,88,88,88,85,78,78,78,78,78,78,78,78,78,78,84,87,87,87,87,87,87,87,100,71,71,102,71,71,71,71,71,71,100,86,86,86,86,86,86,86,86,92,62,81,92,92,92,92,92,92,92,84,91,91,91,91,91,91,91,91,92,93,93,98,83,56,73,83,83,84,84,76,76,76,76,76,76,76,76,76,76,76,76,76,92,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93,33,176,93,93,93,93,93,74,89,89,89,89,89,89,89,89,89,78,92,92,92,83,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,115,87,92,77,77,77,77,77,89,77,77,77,77,77,77,77,77,77,77,85,89,89,89,86,84,81,81,81,89,87,96,90,83,90,89,77,72,72,72,72,72,72,72,72,107,72,107,75,102,85,85,85,85,85,85,85,85,80,93,93,93,93,93,93,93,93,93,93,93,88,84,84,84,84,84,84,84,84,84,84,105,105,95,105,105,105,105,105,105,97,81,81,81,81,81,82,82,82,82,82,87,99,99,99,76,78,78,102,89,87,88,98,88,95,93,93,90,86,84,82,84,89,92,92,92,92];
+
+const PLAN = [];
+let cursor = 0;
+for (let d = 0; d < 365; d++) {
+  const count = DAY_COUNTS[d];
+  const slice = ALL_CHAPTERS.slice(cursor, cursor + count);
+  cursor += count;
+  const dateObj = new Date(2027, 0, 1 + d);
+  const verses = DAY_VERSES[d];
+  PLAN.push({
+    day: d + 1,
+    month: dateObj.getMonth() + 1,
+    date: dateObj.getDate(),
+    dateLabel: `${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일`,
+    chapterCount: count,
+    approxVerses: verses,
+    passage: d === 0 ? "창세기 1–3장" : formatRange(slice),
+    theme: d === 0 ? `천지창조와 인간의 시작 · ${count}장(약 ${verses}절)` : `${slice[0].name} 중심 · ${count}장(약 ${verses}절)`
+  });
+}
+
+// State keys: one key per day so updates never collide
+function isDone(day) {
+  return localStorage.getItem("done_day_" + day) === "1";
+}
+function setDone(day, val) {
+  if (val) localStorage.setItem("done_day_" + day, "1");
+  else localStorage.removeItem("done_day_" + day);
+}
+function countDone() {
+  let c = 0;
+  for (let d = 1; d <= 365; d++) if (isDone(d)) c++;
+  return c;
+}
+
+let selectedDay = 1;
+let calMonth = 0; // 0 = Jan 2027
+
+function pad3(n) { return String(n).padStart(3, "0"); }
+
+function renderAll() {
+  const doneCount = countDone();
+  const pct = Math.round((doneCount / 365) * 100);
+  const todayItem = PLAN[(getTodayDayNumber() || 1) - 1];
+
+  // Home
+  document.getElementById("home-day-pill").textContent = "DAY " + pad3(todayItem.day);
+  document.getElementById("home-reading-date").textContent = `${todayItem.dateLabel} · 오늘의 말씀`;
+  document.getElementById("home-passage").textContent = todayItem.passage;
+  document.getElementById("home-theme").textContent = todayItem.theme;
+  document.getElementById("home-pct").textContent = pct + "%";
+  document.getElementById("home-progress-fill").style.width = pct + "%";
+  document.getElementById("home-progress-meta").textContent = `${doneCount}일 완료 · 365일 전체`;
+
+  const homeBtn = document.getElementById("home-read-btn");
+  if (isDone(todayItem.day)) {
+    homeBtn.classList.add("done-state");
+    homeBtn.innerHTML = `<svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-check"></use></svg><span>오늘의 말씀 완료</span>`;
+  } else {
+    homeBtn.classList.remove("done-state");
+    homeBtn.innerHTML = `<span>오늘의 말씀 읽기</span><svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-arrow-right"></use></svg>`;
+  }
+
+  // Read tab
+  const item = PLAN[selectedDay - 1];
+  document.getElementById("read-day-pill").textContent = "DAY " + pad3(item.day);
+  document.getElementById("read-date-label").textContent = item.dateLabel;
+  document.getElementById("read-passage").textContent = item.passage;
+  document.getElementById("read-theme").textContent = item.theme;
+
+  const tBtn = document.getElementById("read-toggle-btn");
+  const tLbl = document.getElementById("read-toggle-label");
+  if (isDone(selectedDay)) {
+    tBtn.classList.add("done-state");
+    tLbl.textContent = "읽기 완료됨 (눌러서 취소)";
+  } else {
+    tBtn.classList.remove("done-state");
+    tLbl.textContent = "오늘의 말씀 읽기 완료";
+  }
+
+  // 14-day window
+  const start = Math.max(1, selectedDay - 2);
+  const end = Math.min(365, start + 13);
+  const listEl = document.getElementById("read-list");
+  listEl.innerHTML = "";
+  for (let d = start; d <= end; d++) {
+    const p = PLAN[d - 1];
+    const done = isDone(d);
+    const row = document.createElement("button");
+    row.className = "plan-row";
+    row.onclick = () => { selectedDay = d; renderAll(); };
+    row.innerHTML = `
+      <div class="plan-row-left">
+        <div class="plan-row-meta">DAY ${pad3(d)} · ${p.dateLabel}</div>
+        <div class="plan-row-title">${p.passage}</div>
+      </div>
+      <span class="check-circle ${done ? "checked" : ""}" onclick="event.stopPropagation(); toggleDayComplete(${d});">
+        <svg class="glyph"><use href="#glyph-check"></use></svg>
+      </span>`;
+    listEl.appendChild(row);
+  }
+
+  // Calendar
+  renderCalendar();
+
+  // Profile
+  document.getElementById("stat-done").textContent = doneCount;
+  document.getElementById("stat-left").textContent = 365 - doneCount;
+  document.getElementById("stat-pct").textContent = pct + "%";
+  document.getElementById("profile-pct").textContent = pct + "%";
+  document.getElementById("profile-progress-fill").style.width = pct + "%";
+}
+
+function renderCalendar() {
+  const year = 2027;
+  document.getElementById("cal-month-label").textContent = `${year}년 ${calMonth + 1}월`;
+  const firstDow = new Date(year, calMonth, 1).getDay();
+  const daysInMonth = new Date(year, calMonth + 1, 0).getDate();
+  const grid = document.getElementById("cal-grid");
+  grid.innerHTML = "";
+
+  for (let i = 0; i < firstDow; i++) {
+    const blank = document.createElement("div");
+    blank.className = "cal-cell empty";
+    grid.appendChild(blank);
+  }
+  for (let date = 1; date <= daysInMonth; date++) {
+    const dObj = new Date(year, calMonth, date);
+    const startOfYear = new Date(year, 0, 1);
+    const dayNum = Math.round((dObj - startOfYear) / 86400000) + 1;
+    const btn = document.createElement("button");
+    btn.className = "cal-cell" + (isDone(dayNum) ? " done" : "") + (dayNum === selectedDay && !isDone(dayNum) ? " today" : "");
+    btn.textContent = date;
+    btn.onclick = () => { selectedDay = dayNum; renderAll(); };
+    grid.appendChild(btn);
+  }
+
+  const p = PLAN[selectedDay - 1];
+  document.getElementById("cal-selected-heading").textContent = `${p.dateLabel} 말씀`;
+  const done = isDone(selectedDay);
+  document.getElementById("cal-selected-card").innerHTML = `
+    <div class="plan-row" style="margin-bottom:0;" onclick="switchTab('read')">
+      <div class="plan-row-left">
+        <div class="plan-row-meta">DAY ${pad3(p.day)} · 눌러서 상세 보기</div>
+        <div class="plan-row-title">${p.passage}</div>
+      </div>
+      <span class="check-circle ${done ? "checked" : ""}" onclick="event.stopPropagation(); toggleDayComplete(${p.day});">
+        <svg class="glyph"><use href="#glyph-check"></use></svg>
+      </span>
+    </div>`;
+}
+
+function toggleDayComplete(day) {
+  const nextDone = !isDone(day);
+  setDone(day, nextDone);
+  renderAll();
+  if (!API_URL) return;
+  if (!hasIdentity()) {
+    showToast("이름·구분코드를 설정하면 구글 시트에 저장되어 공동체 현황에 반영됩니다.");
+    return;
+  }
+  pendingToggles++;
+  toggleQueue = toggleQueue.then(() => syncToggle(day, nextDone));
+}
+
+function stepSelectedDay(delta) {
+  selectedDay = Math.max(1, Math.min(365, selectedDay + delta));
+  renderAll();
+}
+
+function stepMonth(delta) {
+  calMonth = Math.max(0, Math.min(11, calMonth + delta));
+  renderCalendar();
+}
+
+function openTodayReading() {
+  selectedDay = getTodayDayNumber() || 1;
+  switchTab('read');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + tab).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function getPrayers() {
+  try { return JSON.parse(localStorage.getItem("prayers_list") || "[]"); }
+  catch { return []; }
+}
+
+function addPrayer() {
+  const input = document.getElementById("prayer-input");
+  const scopeEl = document.getElementById("prayer-scope");
+  const text = (input?.value || "").trim();
+  if (!text) { showToast("기도제목을 입력해 주세요."); return; }
+  const scope = scopeEl?.value || "목회자만";
+  const list = getPrayers();
+  list.unshift({ text, scope, time: new Date().toLocaleDateString("ko-KR") });
+  localStorage.setItem("prayers_list", JSON.stringify(list));
+  if (API_URL) {
+    if (hasIdentity()) sendPrayer(text, scope);
+    else showToast("이 기기에만 저장했어요. 이름·구분코드를 설정하면 구글 시트에도 저장됩니다.");
+  }
+  openSheet("prayer");
+}
+
+function getGalleryPosts() {
+  try { return JSON.parse(localStorage.getItem("gallery_posts") || "[]"); }
+  catch { return []; }
+}
+
+function addGalleryPost(type) {
+  const input = document.getElementById("gallery-post-input");
+  const title = (input?.value || "").trim();
+  if (!title) return;
+  const list = getGalleryPosts();
+  list.unshift({ type, title, time: new Date().toLocaleDateString("ko-KR") });
+  localStorage.setItem("gallery_posts", JSON.stringify(list));
+  openSheet(type === "교회 갤러리" ? "gallery-church" : "gallery-free");
+}
+
+function getMeditations() {
+  try { return JSON.parse(localStorage.getItem("meditations_list") || "[]"); }
+  catch { return []; }
+}
+
+function addMeditation() {
+  const input = document.getElementById("meditation-input");
+  const text = (input?.value || "").trim();
+  if (!text) return;
+  const list = getMeditations();
+  const p = PLAN[selectedDay - 1];
+  list.unshift({ text, passage: p.passage, time: new Date().toLocaleDateString("ko-KR") });
+  localStorage.setItem("meditations_list", JSON.stringify(list));
+  openSheet("meditation");
+}
+
+function openSheet(kind) {
+  const title = document.getElementById("sheet-title");
+  const body = document.getElementById("sheet-body");
+
+  const map = {
+    alerts: ["알림", `<div class="sheet-kv"><strong>2027 통독 시작 안내</strong>1월 1일부터 창세기 1–3장으로 365일 말씀 동행을 시작합니다.</div><div class="sheet-kv"><strong>송구영신 예배</strong>12월 31일(목) 밤 11시 40분 · 한빛교회 본당</div>`],
+    meditation: ["오늘의 묵상 기록", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);">오늘 읽은 말씀 중 마음에 남은 구절과 깨달음을 짧게 남겨 보세요. (이 기기에 자동 저장됩니다)</p><textarea id="meditation-input" class="textarea-field" placeholder="오늘의 묵상을 적어 주세요..."></textarea><button class="primary-btn" onclick="addMeditation()">묵상 저장</button><div style="margin-top:16px;">${getMeditations().map(m => `<div class="prayer-item"><div style="font-size:12.5px;font-weight:700;color:var(--key);margin-bottom:3px;">${esc(m.passage)}</div>${esc(m.text)}<div class="prayer-meta">${esc(m.time)}</div></div>`).join("") || `<p style="font-size:14px;color:var(--quiet);text-align:center;">아직 기록된 묵상이 없어요.</p>`}</div>`],
+    bible: ["성경 전체 (66권)", `<p style="margin-top:0;color:var(--quiet);font-size:14.5px;">구약 39권 · 신약 27권 (총 1,189장)</p><div class="book-grid">${BOOKS.map(([n,c]) => `<div class="book-chip">${n}<div style="font-size:12px;color:var(--quiet);font-weight:500;">${c}장</div></div>`).join("")}</div>`],
+    news: ["교회소식", `<div class="sheet-kv"><strong>주일 세대통합예배</strong>매주 주일 오전 11:00 · 한빛교회</div><div class="sheet-kv"><strong>건빵한봉지 Live</strong>격주 수요일 오후 7:00</div><a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/" target="_blank" rel="noopener">한빛교회 홈페이지에서 더 보기</a>`],
+    servers: ["예배위원 안내", `<div class="sheet-kv"><strong>담임목사</strong>한미연 목사</div><div class="sheet-kv"><strong>협동장로 · 사역간사 · 안수집사</strong>송소안 장로 · 한겨레 간사 · 김환성 집사</div><p style="font-size:13px;color:var(--quiet);">주별 대표기도·안내·방송 순서는 2단계에서 관리자가 바로 업데이트할 수 있게 연결됩니다.</p>`],
+    smallgroup: ["소그룹 나눔", `<div class="sheet-kv"><strong>GBS 나눔 안내</strong>주일예배 후 소그룹별로 모여 말씀과 삶을 나눕니다.</div><p style="font-size:13.5px;color:var(--quiet);">오늘 읽은 말씀 중 가장 마음에 남은 구절과 한 주 실천할 일을 나눠 보세요.</p>`],
+    sermon: ["주일설교", `<div class="sheet-kv"><strong>최근 주일예배 설교</strong>유튜브 채널 「한미연의 건빵한봉지」에서 다시 볼 수 있습니다.</div><a class="link-btn" href="https://www.youtube.com/@%ED%95%9C%EB%AF%B8%EC%97%B0%EC%9D%98%EA%B1%B4%EB%B9%B5%ED%95%9C%EB%B4%89%EC%A7%80/streams" target="_blank" rel="noopener">주일설교 영상 보러 가기</a>`],
+    offering: ["헌금하기", `<div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13.5px;color:var(--quiet);">정확한 계좌번호와 온라인 안내 링크는 한빛교회 홈페이지 후원 안내에서 확인하실 수 있습니다.</p><a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
+    community: ["한빛교회 공동체 통독", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">현재는 개인 기기에서 작동하는 시제품입니다. 전체 성도의 실제 참여 인원과 평균 진도는 회원 로그인 및 공용 데이터베이스 연결 후 집계됩니다.</p><div class="community-stats"><div class="community-stat"><span>참여 성도</span><strong style="font-size:17px;">연결 대기</strong></div><div class="community-stat"><span>오늘 완료</span><strong style="font-size:17px;">연결 대기</strong></div></div>`],
+    prayer: ["기도제목", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">${(API_URL && hasIdentity()) ? "함께 기도받고 싶은 내용을 적어 두면 구글 시트에 저장됩니다." : "함께 기도받고 싶은 내용을 적어 두고 수시로 꺼내 기도하세요. (이 기기에 저장됩니다)"}</p><textarea id="prayer-input" class="textarea-field" placeholder="기도제목을 적어 주세요..."></textarea><label style="display:block;font-size:13.5px;font-weight:700;margin-top:10px;color:var(--text);">공개 범위</label><select id="prayer-scope" class="select-field"><option>목회자만</option><option>교회 공동체</option><option>비공개 메모</option></select><button class="primary-btn" onclick="addPrayer()">기도제목 등록</button><div style="margin-top:16px;">${getPrayers().map(p => `<div class="prayer-item">${esc(p.text)}<div class="prayer-meta">${p.scope ? `공개 범위: ${esc(p.scope)} · ` : ""}${esc(p.time)}</div></div>`).join("") || `<p style="font-size:14px;color:var(--quiet);text-align:center;">아직 저장된 기도제목이 없어요.</p>`}</div>`],
+    "gallery-church": ["교회 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">사진 업로드와 공개 기능은 서버 저장소·관리자 승인 연동 후 사용할 수 있어요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 행사 이름"><button class="outline-btn" onclick="addGalleryPost('교회 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "교회 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>공식 행사와 사역 사진</strong>주일예배, 절기 행사, 전도·사역 사진 (서버 연동 예정)</div>`}</div>`],
+    "gallery-free": ["자유 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">성도들이 사진을 올리고 서로 나누는 공간이에요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 짧은 설명"><button class="outline-btn" onclick="addGalleryPost('자유 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "자유 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>성도들의 사진과 추억</strong>일상 속 감사와 은혜의 순간 (서버 연동 예정)</div>`}</div>`],
+    admin: ["관리자 대시보드", `<p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">실제 성도 계정·권한·게시물 승인 및 공동체 통계는 서버 연동 후 활성화됩니다. 현재 시제품 데이터는 이 기기에 저장됩니다.</p><div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div><div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div><div class="sheet-kv"><strong>갤러리 게시 초안</strong>${getGalleryPosts().length}건</div><div class="sheet-kv"><strong>교회 자료 관리</strong>교회소식 · 예배위원 · 주보 파일 (서버 연동 예정)</div>`]
+  };
+
+  if (kind === "community") map.community = ["한빛교회 공동체 통독", communitySheetHtml()];
+  if (kind === "admin") map.admin = ["관리자 대시보드", adminSheetHtml()];
+  if (kind === "identity") map.identity = ["내 정보 설정", identitySheetHtml()];
+
+  currentSheet = kind;
+  const [t, html] = map[kind] || ["안내", ""];
+  title.textContent = t;
+  body.innerHTML = html;
+  document.getElementById("sheet-backdrop").classList.add("open");
+  if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
+}
+
+function closeSheet() {
+  currentSheet = null;
+  document.getElementById("sheet-backdrop").classList.remove("open");
+}
+
+/* ============================================================
+ *  공통 도우미
+ * ============================================================ */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+function getTodayDayNumber() {
+  // 한국 시간(Asia/Seoul) 기준 오늘 날짜 → 2027 통독 일차(1~365). 기간 밖이면 0
+  const now = new Date(Date.now() + 9 * 3600 * 1000);
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const diff = Math.round((todayUtc - Date.UTC(2027, 0, 1)) / 86400000);
+  return (diff >= 0 && diff < 365) ? diff + 1 : 0;
+}
+
+/* ============================================================
+ *  내 정보 (이름 + 구분코드 4자리) — localStorage에 1회 저장
+ * ============================================================ */
+function getMe() {
+  return {
+    name: (localStorage.getItem("hb365_name") || "").trim(),
+    pin: (localStorage.getItem("hb365_pin") || "").trim()
+  };
+}
+function hasIdentity() {
+  const me = getMe();
+  return !!(me.name && me.pin);
+}
+function saveIdentity() {
+  const nameEl = document.getElementById("identity-name");
+  const pinEl = document.getElementById("identity-pin");
+  const name = (nameEl ? nameEl.value : "").trim().replace(/\s+/g, " ");
+  const pin = (pinEl ? pinEl.value : "").replace(/\D/g, "");
+  if (!name) { showToast("이름을 입력해 주세요."); return; }
+  if (!/^\d{4}$/.test(pin)) { showToast("구분코드는 휴대폰 번호 뒷자리 4자리 숫자로 입력해 주세요."); return; }
+  localStorage.setItem("hb365_name", name);
+  localStorage.setItem("hb365_pin", pin);
+  renderMe();
+  closeSheet();
+  if (API_URL) {
+    showToast("내 정보를 저장했어요. 구글 시트에서 내 기록을 불러옵니다.");
+    refreshStats();
+  } else {
+    showToast("내 정보를 저장했어요. 구글 시트를 연결하면 공동체 현황에 반영됩니다.");
+  }
+}
+function renderMe() {
+  const me = getMe();
+  const badge = document.getElementById("profile-me-badge");
+  const line = document.getElementById("profile-me-line");
+  const state = document.getElementById("profile-sync-state");
+  const note = document.getElementById("profile-sync-note");
+  if (badge) badge.textContent = hasIdentity() ? me.name : "미설정";
+  if (line) {
+    line.textContent = hasIdentity()
+      ? `이름 ${me.name} · 구분코드 ${me.pin} — 이 정보로 통독 기록이 저장됩니다.`
+      : "이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.";
+  }
+  if (state) {
+    state.textContent = !API_URL
+      ? "이 기기에만 저장 (로컬 모드)"
+      : (syncState === "synced" ? "구글 시트 실시간 동기화" : (syncState === "error" ? "연결 오류 — 다시 확인 필요" : "구글 시트 연결 중…"));
+  }
+  if (note) {
+    note.textContent = !API_URL
+      ? "현재 기기에 통독 체크와 기도제목이 자동 저장됩니다."
+      : (hasIdentity()
+          ? "완료 체크가 구글 시트에 저장되어 공동체 현황에 바로 반영됩니다."
+          : "이름·구분코드를 설정하면 내 기록이 구글 시트에 저장됩니다.");
+  }
+}
+
+/* ============================================================
+ *  구글 시트 동기화 (API_URL이 채워졌을 때만 동작)
+ * ============================================================ */
+let communityStats = null;
+let syncState = API_URL ? "loading" : "local";
+let pendingToggles = 0;
+let toggleQueue = Promise.resolve();
+let currentSheet = null;
+
+function fmtUpdated(t) {
+  if (!t) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(t));
+  if (!m) return String(t);
+  return `${Number(m[2])}월 ${Number(m[3])}일 ${m[4]}:${m[5]}`;
+}
+function apiGetUrl(params) {
+  const q = new URLSearchParams(params).toString();
+  return API_URL + (API_URL.indexOf("?") >= 0 ? "&" : "?") + q;
+}
+async function apiGetStats() {
+  const me = getMe();
+  const params = { action: "stats" };
+  if (me.name && me.pin) { params.name = me.name; params.pin = me.pin; }
+  const res = await fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!data || data.ok === false) throw new Error((data && data.error) || "통계를 불러오지 못했어요.");
+  return data;
+}
+function applyMyDoneDays(days) {
+  const set = new Set((days || []).map(Number));
+  for (let d = 1; d <= 365; d++) {
+    if (set.has(d)) localStorage.setItem("done_day_" + d, "1");
+    else localStorage.removeItem("done_day_" + d);
+  }
+}
+async function refreshStats() {
+  if (!API_URL) { renderMe(); updateCommunityUI(); return; }
+  if (pendingToggles === 0 && !communityStats) syncState = "loading";
+  try {
+    const data = await apiGetStats();
+    communityStats = data;
+    if (hasIdentity() && Array.isArray(data.myDoneDays) && pendingToggles === 0) applyMyDoneDays(data.myDoneDays);
+    syncState = "synced";
+    if (data.church) {
+      const bs = document.getElementById("brand-sub");
+      if (bs) bs.textContent = `${data.church} · ${data.year || "2027"}`;
+    }
+    renderAll();
+  } catch (err) {
+    syncState = "error";
+  }
+  renderMe();
+  updateCommunityUI();
+}
+
+function communityNote() {
+  const s = communityStats;
+  if (!API_URL) return "실제 성도 계정과 연결되면 공동체 통계가 표시됩니다.";
+  if (!s) return syncState === "error" ? "현황을 불러오지 못했어요. 잠시 후 다시 확인해 주세요." : "공동체 현황을 불러오는 중입니다…";
+  return s.todayDay
+    ? `오늘은 2027년 통독 ${s.todayDay}일차입니다. · ${fmtUpdated(s.updatedAt)} 기준`
+    : `구글 시트에 저장된 실시간 현황입니다. · ${fmtUpdated(s.updatedAt)} 기준`;
+}
+function communitySheetHtml() {
+  const s = communityStats;
+  return `
+    <p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">성도님들이 앱에서 '읽기 완료'를 누르면 구글 시트에 자동 저장되고, 이 화면에 바로 합산됩니다.</p>
+    <div class="community-stats" style="grid-template-columns:repeat(3,1fr);">
+      <div class="community-stat"><span>참여 성도</span><strong style="font-size:19px;">${s ? s.totalMembers + "명" : "--명"}</strong></div>
+      <div class="community-stat"><span>오늘 완료</span><strong style="font-size:19px;">${s ? s.todayDoneCount + "명" : "--명"}</strong></div>
+      <div class="community-stat"><span>평균 진행률</span><strong style="font-size:19px;">${s ? s.avgPct + "%" : "--%"}</strong></div>
+    </div>
+    <p class="progress-meta" style="margin-bottom:14px;">${esc(communityNote())}</p>
+    <button class="outline-btn" onclick="openSheet('identity')">${hasIdentity() ? "내 이름 · 구분코드 변경" : "내 이름 · 구분코드 설정"}</button>
+    <p class="progress-meta" style="margin:10px 0 0;">같은 이름의 성도님을 구분하려고 휴대폰 번호 뒷자리 4자리를 구분코드로 씁니다. 구분코드는 다른 성도 화면에 보이지 않습니다.</p>`;
+}
+function memberListHtml() {
+  if (!API_URL) {
+    return `<p class="progress-meta" style="margin:8px 0 0;">구글 시트(Apps Script) 주소를 연결하면 성도별 통독 현황이 여기에 실시간으로 표시됩니다.</p>`;
+  }
+  const s = communityStats;
+  if (!s) {
+    return `<p class="progress-meta" style="margin:8px 0 0;">${syncState === "error" ? "현황을 불러오지 못했어요. '새로고침'을 눌러 주세요." : "성도별 현황을 불러오는 중입니다…"}</p>`;
+  }
+  const list = s.members || [];
+  if (!list.length) {
+    return `<p class="progress-meta" style="margin:8px 0 0;">아직 통독 기록이 있는 성도님이 없어요.</p>`;
+  }
+  return list.map(m => `
+    <div class="member-row">
+      <div>
+        <div class="member-name">${esc(m.name)}</div>
+        <div class="member-meta">${m.lastUpdated ? "최근 기록 " + esc(fmtUpdated(m.lastUpdated)) : "기록 없음"}</div>
+      </div>
+      <div class="member-count">${Number(m.doneCount) || 0}일 · ${Number(m.pct) || 0}%</div>
+    </div>`).join("");
+}
+function adminSheetHtml() {
+  const s = communityStats;
+  const summary = s
+    ? `참여 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${Number(s.avgPct) || 0}%</b>`
+    : (API_URL ? (syncState === "error" ? "불러오지 못했어요" : "불러오는 중…") : "구글 시트 연결 대기");
+  return `
+    <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">${API_URL ? "구글 시트에 저장된 성도님들의 통독 현황입니다. '새로고침'을 누르면 최신 상태로 다시 불러옵니다." : "지금은 로컬 모드로 이 기기에만 저장됩니다. 구글 시트(Apps Script) 주소를 연결하면 성도별 통독 현황이 여기에 실시간으로 표시됩니다."}</p>
+    <div class="sheet-kv"><strong>공동체 요약</strong>${summary}</div>
+    <div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div>
+    <div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div>
+    <div class="sheet-kv"><strong>갤러리 게시 초안</strong>${getGalleryPosts().length}건</div>
+    <div class="sheet-head" style="margin:16px 0 2px;">
+      <h4 style="margin:0;font-size:15.5px;font-weight:700;">성도별 통독 현황</h4>
+      <button class="mini-nav-btn" onclick="refreshStats()" style="height:34px;">새로고침</button>
+    </div>
+    <div id="admin-member-list">${memberListHtml()}</div>`;
+}
+function identitySheetHtml() {
+  const me = getMe();
+  return `
+    <p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">회원가입 없이 <b>이름</b>과 <b>구분코드(휴대폰 번호 뒷자리 4자리)</b>만 한 번 입력해 주세요. 이 기기에 저장되고, 같은 이름의 성도님을 구분하는 데만 씁니다.</p>
+    <label for="identity-name" style="display:block;font-size:13.5px;font-weight:700;margin-top:8px;color:var(--text);">이름</label>
+    <input id="identity-name" class="input-field" type="text" autocomplete="name" placeholder="예) 홍길동" value="${esc(me.name)}">
+    <label for="identity-pin" style="display:block;font-size:13.5px;font-weight:700;color:var(--text);">구분코드 (휴대폰 번호 뒷자리 4자리)</label>
+    <input id="identity-pin" class="input-field" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예) 1234" value="${esc(me.pin)}">
+    <button class="primary-btn" onclick="saveIdentity()">저장</button>
+    <p class="progress-meta" style="margin:10px 0 0;">구분코드는 다른 성도님 화면과 관리자 현황에 표시되지 않습니다.</p>`;
+}
+function updateCommunityUI() {
+  const s = communityStats;
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  setText("community-members", s ? `${Number(s.totalMembers) || 0}명` : "--명");
+  setText("community-today", s ? `${Number(s.todayDoneCount) || 0}명` : "--명");
+  setText("community-pct", s ? `${Number(s.avgPct) || 0}%` : "--%");
+  const fill = document.getElementById("community-fill");
+  if (fill) fill.style.width = (s ? Math.max(0, Math.min(100, Number(s.avgPct) || 0)) : 0) + "%";
+  setText("community-note", communityNote());
+  rerenderOpenSheet();
+}
+function rerenderOpenSheet() {
+  if (currentSheet !== "community" && currentSheet !== "admin") return;
+  const body = document.getElementById("sheet-body");
+  if (!body) return;
+  body.innerHTML = currentSheet === "community" ? communitySheetHtml() : adminSheetHtml();
+}
+
+async function syncToggle(day, done) {
+  const me = getMe();
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "toggle", name: me.name, pin: me.pin, day: day, done: done }),
+      redirect: "follow"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error((data && data.error) || "저장 실패");
+    if (data.stats) communityStats = data.stats;
+    syncState = "synced";
+  } catch (err) {
+    setDone(day, !done); // 실패하면 원래 상태로 되돌림
+    renderAll();
+    syncState = "error";
+    showToast("서버 저장에 실패해서 이전 상태로 되돌렸어요. 잠시 후 다시 눌러 주세요.");
+  } finally {
+    pendingToggles = Math.max(0, pendingToggles - 1);
+    renderMe();
+    updateCommunityUI();
+  }
+}
+
+async function sendPrayer(text, scope) {
+  const me = getMe();
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "prayer", name: me.name, pin: me.pin, scope: scope, text: text }),
+      redirect: "follow"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error((data && data.error) || "저장 실패");
+    if (data.stats) communityStats = data.stats;
+    syncState = "synced";
+    updateCommunityUI();
+    showToast("기도제목이 구글 시트에 저장되었어요.");
+  } catch (err) {
+    syncState = "error";
+    renderMe();
+    showToast("기도제목을 구글 시트에 저장하지 못했어요. (이 기기에는 저장됨)");
+  }
+}
+
+/* ============================================================
+ *  시작
+ * ============================================================ */
+renderAll();
+renderMe();
+updateCommunityUI();
+if (API_URL) refreshStats();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && API_URL) refreshStats();
+});
+</script>
+</body>
+</html>
