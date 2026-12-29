@@ -36,6 +36,8 @@
   --gold: #9A6F32;
   --gold-soft: #F7F1E6;
   --alert: #C2413B;
+  --focus-ring: rgba(31, 74, 60, 0.55);
+  --focus-halo: rgba(31, 74, 60, 0.11);
   --shadow: 0 2px 12px rgba(24, 26, 24, 0.05);
   --sheet-shadow: 0 -8px 32px rgba(24, 26, 24, 0.14);
   --nav-bg: rgba(255, 255, 255, 0.92);
@@ -59,6 +61,8 @@
     --on-key: #0F1412;
     --gold: #D3A864;
     --gold-soft: rgba(211, 168, 100, 0.15);
+    --focus-ring: rgba(74, 143, 119, 0.65);
+    --focus-halo: rgba(74, 143, 119, 0.16);
     --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
     --sheet-shadow: 0 -8px 36px rgba(0, 0, 0, 0.5);
     --nav-bg: rgba(24, 27, 24, 0.92);
@@ -966,6 +970,22 @@ html, body {
   border-radius: 16px;
   padding: 13px 14px 12px;
   margin-bottom: 10px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, border-color 140ms ease-out;
+}
+.prayer-preview-item:active { transform: scale(0.992); }
+.prayer-preview-item:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.prayer-preview-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.prayer-preview-chev {
+  color: var(--faint);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateY(-1px);
 }
 .prayer-preview-text {
   margin: 0 0 10px;
@@ -999,6 +1019,27 @@ html, body {
   border-radius: 16px;
   padding: 14px 14px 12px;
   margin-bottom: 10px;
+}
+/* 홈 미리보기에서 이동해 온 기도제목을 잠깐 강조 */
+.prayer-card.prayer-focus-hl {
+  animation-name: prayerFocusGlow;
+  animation-duration: 1.9s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+@keyframes prayerFocusGlow {
+  0% {
+    background: var(--key-soft);
+    box-shadow: 0 0 0 2.5px var(--focus-ring), 0 0 0 7px var(--focus-halo);
+  }
+  70% {
+    background: var(--key-soft);
+    box-shadow: 0 0 0 2px var(--focus-ring), 0 0 0 5px var(--focus-halo);
+  }
+  100% {
+    background: var(--fill);
+    box-shadow: 0 0 0 0 rgba(31, 74, 60, 0), 0 0 0 0 rgba(31, 74, 60, 0);
+  }
 }
 .prayer-card-head {
   display: flex;
@@ -2625,7 +2666,7 @@ function prayerPreviewPhotoHtml(photos) {
   const first = String(photos[0] == null ? "" : photos[0]);
   if (!first) return "";
   const n = photos.length;
-  return `<div class="prayer-preview-photo-wrap"><button type="button" class="prayer-preview-thumb-btn" onclick="openPhotoLightbox('${jsAttrStr(first)}')" aria-label="기도제목 사진 크게 보기"><img class="prayer-preview-thumb" src="${esc(first)}" alt="기도제목 사진" loading="lazy">${n > 1 ? `<span class="prayer-preview-count">📷 ${n}장</span>` : ""}</button></div>`;
+  return `<div class="prayer-preview-photo-wrap"><button type="button" class="prayer-preview-thumb-btn" onclick="event.stopPropagation();openPhotoLightbox('${jsAttrStr(first)}')" aria-label="기도제목 사진 크게 보기"><img class="prayer-preview-thumb" src="${esc(first)}" alt="기도제목 사진" loading="lazy">${n > 1 ? `<span class="prayer-preview-count">📷 ${n}장</span>` : ""}</button></div>`;
 }
 
 function openPhotoLightbox(url) {
@@ -2670,12 +2711,14 @@ function prayerCardHtml(p) {
   const isMine = p.isMine === true;
   const editing = isMine && prayerEditId === id;
   const deleting = isMine && prayerDeleteId === id;
+  const focusLeft = (prayerFocusId === id) ? prayerFocusUntil - Date.now() : 0;
+  const focusHl = focusLeft > 0;
   let ownerBtns = "";
   if (isMine && !editing && !deleting) {
     ownerBtns = `<button type="button" class="prayer-owner-btn" onclick="startPrayerEdit('${idJs}')"${busy ? " disabled" : ""}>수정</button>` +
       `<button type="button" class="prayer-owner-btn danger" onclick="startPrayerDelete('${idJs}')"${busy ? " disabled" : ""}>삭제</button>`;
   }
-  let html = `<article class="prayer-card" data-prayer-id="${idAttr}">`;
+  let html = `<article class="prayer-card${focusHl ? " prayer-focus-hl" : ""}" data-prayer-id="${idAttr}"${focusHl ? ` style="animation-duration:${Math.max(200, Math.round(focusLeft))}ms"` : ""}>`;
   html += `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-head-right"><span class="prayer-time">${esc(fmtUpdated(p.time))}</span>${ownerBtns}</span></div>`;
   if (editing) {
     html += `<textarea id="prayer-edit-input-${idAttr}" class="prayer-edit-input" maxlength="1000" placeholder="기도제목을 고쳐 주세요…" oninput="setPrayerEditText(this.value)">${esc(prayerEditText)}</textarea>`;
@@ -2767,13 +2810,13 @@ function homePrayerPreviewHtml() {
     const count = Number(p.prayCount) || 0;
     const comments = Array.isArray(p.comments) ? p.comments : [];
     const busy = prayerBusy[id];
-    return `<article class="prayer-preview-item">` +
-      `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-time">${esc(fmtUpdated(p.time))}</span></div>` +
+    return `<article class="prayer-preview-item" role="button" tabindex="0" data-prayer-id="${esc(id)}" onclick="openPrayerDetail('${idJs}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openPrayerDetail('${idJs}');}">` +
+      `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-preview-meta"><span class="prayer-time">${esc(fmtUpdated(p.time))}</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span></div>` +
       `<p class="prayer-preview-text">${esc(p.text)}</p>` +
       prayerPreviewPhotoHtml(p.photos) +
       `<div class="prayer-actions">` +
-      `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>` +
-      `<button type="button" class="pray-comment-btn" onclick="openSheet('prayer')">💬 댓글 (${comments.length})</button>` +
+      `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="event.stopPropagation();togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>` +
+      `<button type="button" class="pray-comment-btn" onclick="event.stopPropagation();openPrayerDetail('${idJs}', {openComments:true})">💬 댓글 (${comments.length})</button>` +
       `</div></article>`;
   }).join("");
 }
@@ -2781,6 +2824,61 @@ function homePrayerPreviewHtml() {
 function renderPrayerPreview() {
   const el = document.getElementById("home-prayer-preview");
   if (el) el.innerHTML = homePrayerPreviewHtml();
+}
+
+/* ── 홈 미리보기 카드 → 기도제목 시트에서 해당 글로 바로 이동(스크롤 + 잠깐 강조) ── */
+let prayerFocusId = null;      // 지금 강조 중인 기도제목 id
+let prayerFocusUntil = 0;      // 강조가 끝나는 시각(ms)
+let prayerFocusTimer = null;
+const PRAYER_FOCUS_MS = 1900;
+
+function clearPrayerFocus() {
+  prayerFocusId = null;
+  prayerFocusUntil = 0;
+  if (prayerFocusTimer) { clearTimeout(prayerFocusTimer); prayerFocusTimer = null; }
+  const cards = document.querySelectorAll(".prayer-card.prayer-focus-hl");
+  for (let i = 0; i < cards.length; i++) cards[i].classList.remove("prayer-focus-hl");
+}
+
+function scrollToPrayerCard(id, smooth) {
+  if (currentSheet !== "prayer") return false;
+  const list = document.getElementById("community-prayer-list");
+  if (!list) return false;
+  const sid = String(id == null ? "" : id);
+  if (!sid) return false;
+  let target = null;
+  const cards = list.querySelectorAll(".prayer-card");
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].getAttribute("data-prayer-id") === sid) { target = cards[i]; break; }
+  }
+  if (!target) return false;
+  if (target.scrollIntoView) {
+    try { target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" }); }
+    catch (e) { try { target.scrollIntoView(); } catch (e2) {} }
+  }
+  return true;
+}
+
+function openPrayerDetail(id, opts) {
+  const sid = String(id == null ? "" : id).trim();
+  if (!sid) { openSheet("prayer"); return; }
+  const o = opts || {};
+  if (o.openComments) openPrayerComments[sid] = true;
+  clearPrayerFocus();
+  prayerFocusId = sid;
+  prayerFocusUntil = Date.now() + PRAYER_FOCUS_MS;
+  prayerFocusTimer = setTimeout(clearPrayerFocus, PRAYER_FOCUS_MS);
+  if (currentSheet === "prayer") {
+    renderCommunityPrayerList();
+  } else {
+    openSheet("prayer");
+  }
+  if (!scrollToPrayerCard(sid, true)) {
+    // 목록이 아직 준비되지 않았으면 잠시 뒤 한 번 더 시도 (서버 응답 뒤 renderCommunityPrayerList에서도 다시 맞춤)
+    setTimeout(() => {
+      if (prayerFocusId === sid) scrollToPrayerCard(sid, true);
+    }, 60);
+  }
 }
 
 function deleteLocalPrayer(index) {
@@ -2841,6 +2939,7 @@ function renderCommunityPrayerList() {
   if (currentSheet !== "prayer") return;
   const el = document.getElementById("community-prayer-list");
   if (el) el.innerHTML = communityPrayerListHtml();
+  if (prayerFocusId && Date.now() < prayerFocusUntil) scrollToPrayerCard(prayerFocusId, true);
 }
 
 function updateLocalPrayerList() {
