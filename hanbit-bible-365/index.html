@@ -35,6 +35,7 @@
   --on-key: #FFFFFF;
   --gold: #9A6F32;
   --gold-soft: #F7F1E6;
+  --alert: #C2413B;
   --shadow: 0 2px 12px rgba(24, 26, 24, 0.05);
   --sheet-shadow: 0 -8px 32px rgba(24, 26, 24, 0.14);
   --nav-bg: rgba(255, 255, 255, 0.92);
@@ -365,6 +366,7 @@ html, body {
   gap: 10px;
 }
 .life-tile {
+  position: relative;
   background: var(--card);
   border: none;
   border-radius: var(--radius-tile);
@@ -389,6 +391,41 @@ html, body {
   color: var(--key);
 }
 .life-tile:active { transform: scale(0.96); }
+
+/* ── 기도제목·댓글 새 소식 배지 (테라코타 #C2413B) ── */
+.prayer-tile-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--alert);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+.prayer-new-chip {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--alert);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.prayer-tile-badge[hidden],
+.prayer-new-chip[hidden] { display: none !important; }
 
 /* 한빛교회 바로가기 카드 (홈페이지 · 블로그) */
 .blog-card {
@@ -1410,7 +1447,7 @@ html, body {
     </div>
 
     <div class="section-head">
-      <h2 class="section-title">함께 나누는 기도</h2>
+      <h2 class="section-title">함께 나누는 기도<span class="prayer-new-chip" id="prayer-new-chip" hidden></span></h2>
       <button class="section-link-btn" type="button" onclick="openSheet('prayer')">전체 보기 →</button>
     </div>
 
@@ -1430,6 +1467,7 @@ html, body {
           <path d="m9.8 14.5 2.2-2.2 2.2 2.2"></path>
         </svg>
         <span>기도제목</span>
+        <span class="prayer-tile-badge" id="prayer-tile-badge" hidden></span>
       </button>
       <button class="life-tile" onclick="openSheet('news')">
         <svg class="glyph"><use href="#glyph-megaphone"></use></svg>
@@ -1971,6 +2009,117 @@ const MAX_PRAYER_PHOTOS = 5;
 const PRAYER_PHOTO_MAX_SIDE = 1200;      // 긴 변 최대 1200px
 const PRAYER_PHOTO_JPEG_QUALITY = 0.78;  // JPEG 품질 0.78
 
+/* ── 기도제목·댓글 '새 소식' 배지 (localStorage 기반 · 추가 서버 없음) ── */
+const PRAYER_LAST_SEEN_KEY = "hanbit365_last_seen_prayer_at";
+let prayerNewCount = 0;
+
+/* "yyyy-MM-dd HH:mm:ss"(한국시간) 등 시간 문자열을 비교 가능한 숫자(ms)로 바꿈 */
+function prayerTimeValue(t) {
+  const s = String(t == null ? "" : t).trim();
+  if (!s) return 0;
+  const m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+    return isNaN(ms) ? 0 : ms;
+  }
+  const p = Date.parse(s);
+  return isNaN(p) ? 0 : p;
+}
+
+function prayerNowValue() {
+  const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const p = n => String(n).padStart(2, "0");
+  return prayerTimeValue(d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()));
+}
+
+function getPrayerLastSeen() {
+  try {
+    const raw = localStorage.getItem(PRAYER_LAST_SEEN_KEY);
+    if (raw == null || raw === "") return null;
+    const n = Number(raw);
+    return isFinite(n) && n > 0 ? n : null;
+  } catch (e) { return null; }
+}
+
+function setPrayerLastSeen(value) {
+  const n = Number(value);
+  if (!isFinite(n) || n <= 0) return;
+  try { localStorage.setItem(PRAYER_LAST_SEEN_KEY, String(Math.floor(n))); } catch (e) {}
+}
+
+/* 함께 나누는 기도제목과 댓글 가운데 가장 최신 시각 */
+function latestPrayerActivity(prayers) {
+  let max = 0;
+  (Array.isArray(prayers) ? prayers : []).forEach(p => {
+    if (!p) return;
+    const pt = prayerTimeValue(p.time);
+    if (pt > max) max = pt;
+    const comments = Array.isArray(p.comments) ? p.comments : [];
+    comments.forEach(c => {
+      if (!c) return;
+      const ct = prayerTimeValue(c.time);
+      if (ct > max) max = ct;
+    });
+  });
+  return max;
+}
+
+/* lastSeen 이후에 올라온 새 기도제목 수 + 새 댓글 수 */
+function computePrayerNewCount(prayers, lastSeen) {
+  if (!Array.isArray(prayers) || lastSeen == null) return 0;
+  let count = 0;
+  prayers.forEach(p => {
+    if (!p) return;
+    if (prayerTimeValue(p.time) > lastSeen) count++;
+    const comments = Array.isArray(p.comments) ? p.comments : [];
+    comments.forEach(c => {
+      if (c && prayerTimeValue(c.time) > lastSeen) count++;
+    });
+  });
+  return count;
+}
+
+/* 첫 방문: 저장된 값이 없으면 지금 불러온 글들을 '이미 본 것'으로 자동 초기화 (기존 글 전부 빨간 점 방지) */
+function initPrayerLastSeenIfNeeded() {
+  if (prayersState !== "ok") return;
+  if (getPrayerLastSeen() != null) return;
+  setPrayerLastSeen(latestPrayerActivity(communityPrayers) || prayerNowValue());
+}
+
+/* 시트를 닫을 때: 지금까지 불러온 가장 최신 기도·댓글 시각으로 읽음 처리 */
+function markPrayersSeen() {
+  if (prayersState !== "ok") return;
+  const prev = getPrayerLastSeen();
+  const latest = latestPrayerActivity(communityPrayers);
+  const next = Math.max(prev == null ? 0 : prev, latest, (prev == null && !latest) ? prayerNowValue() : 0);
+  if (next > 0) setPrayerLastSeen(next);
+}
+
+/* 홈 화면 두 곳(기도제목 타일 배지 · 미리보기 제목 옆 칩) 갱신 */
+function refreshPrayerBadges() {
+  const count = computePrayerNewCount(communityPrayers, getPrayerLastSeen());
+  prayerNewCount = count;
+  const label = count > 9 ? "9+" : String(count);
+  const badge = document.getElementById("prayer-tile-badge");
+  if (badge) {
+    if (count > 0) {
+      badge.textContent = label;
+      badge.hidden = false;
+      if (badge.setAttribute) badge.setAttribute("aria-label", "새 기도 소식 " + count + "건");
+    } else {
+      badge.textContent = "";
+      badge.hidden = true;
+      if (badge.removeAttribute) badge.removeAttribute("aria-label");
+    }
+  }
+  const chip = document.getElementById("prayer-new-chip");
+  if (chip) {
+    if (count > 0) { chip.textContent = "새 소식 " + label; chip.hidden = false; }
+    else { chip.textContent = ""; chip.hidden = true; }
+  }
+  return count;
+}
+
 function prayerScopeHelp(scope) {
   if (scope === "교회 공동체") return "함께 나누는 기도제목에 올라가요. 성도님들이 함께 기도하고 댓글로 격려할 수 있습니다.";
   if (scope === "목회자만") return "목회자님께만 전달돼요. 함께 나누는 목록에는 올라가지 않습니다.";
@@ -2294,6 +2443,7 @@ function prayerSheetHtml() {
 
 function renderCommunityPrayerList() {
   renderPrayerPreview();
+  refreshPrayerBadges();
   if (currentSheet !== "prayer") return;
   const el = document.getElementById("community-prayer-list");
   if (el) el.innerHTML = communityPrayerListHtml();
@@ -2333,6 +2483,7 @@ async function loadCommunityPrayers(opts) {
     communityPrayers = Array.isArray(data.prayers) ? data.prayers : [];
     prayersUpdatedAt = data.updatedAt || "";
     prayersState = "ok";
+    initPrayerLastSeenIfNeeded();
   } catch (err) {
     if (seq !== prayersRequestSeq) return;
     if (prayersState !== "pending") prayersState = "error";
@@ -2473,6 +2624,10 @@ function addMeditation() {
 }
 
 function openSheet(kind) {
+  if (currentSheet === "prayer" && kind !== "prayer") {
+    markPrayersSeen();
+    refreshPrayerBadges();
+  }
   const title = document.getElementById("sheet-title");
   const body = document.getElementById("sheet-body");
 
@@ -2504,8 +2659,13 @@ function openSheet(kind) {
 }
 
 function closeSheet() {
+  const wasPrayer = currentSheet === "prayer";
   currentSheet = null;
   document.getElementById("sheet-backdrop").classList.remove("open");
+  if (wasPrayer) {
+    markPrayersSeen();
+    refreshPrayerBadges();
+  }
 }
 
 /* ============================================================
