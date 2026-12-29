@@ -8,7 +8,7 @@
 | `hero.png` | 홈 상단 대문 사진 |
 | `icon-192.png` · `icon-512.png` | 홈 화면에 추가(PWA)용 아이콘 (`hero.png` 가운데를 정사각형으로 잘라 만듦) |
 | `manifest.webmanifest` | PWA 매니페스트 (앱 이름·테마색·아이콘) |
-| `Code.gs` | Google Apps Script에 붙여 넣을 API 코드 (v4, doGet/doPost) |
+| `Code.gs` | Google Apps Script에 붙여 넣을 API 코드 (v5, doGet/doPost) |
 
 ## 구글 시트
 
@@ -45,14 +45,15 @@
    `https://yes32000-glitch.github.io/hanbit-bible-365/` 로 열린다.
 4. 성도님 휴대폰에서 그 주소를 열고, 브라우저 메뉴의 **홈 화면에 추가**로 설치한다.
 
-## API 요약 (v4)
+## API 요약 (v5)
 
 - `GET {API_URL}?action=stats&name=홍길동&pin=1234`
   → `{ ok, church, year, totalMembers, todayDoneCount, avgPct, members:[{name,doneCount,pct,lastUpdated}], myDoneDays:[1,2,…], today, todayDay, updatedAt }`
 - `GET {API_URL}?action=prayers&name=홍길동&pin=1234`
-  → `{ ok, prayers:[{ id, name, text, time, prayCount, myPrayed, comments:[{name,text,time}], photos:[url…] }], count, updatedAt }`
+  → `{ ok, prayers:[{ id, name, text, time, prayCount, myPrayed, isMine, comments:[{name,text,time}], photos:[url…] }], count, updatedAt }`
   · 공개범위가 `교회 공동체`인 기도제목만 최신순. `목회자만`·`비공개 메모`는 절대 포함하지 않음.
   · 구분코드(pin)는 어떤 응답에도 포함하지 않음.
+  · `isMine`은 요청의 `name`+`pin`이 모두 일치하는 항목만 `true`(나머지는 `false`). 그래야 앱이 글쓴이 본인 카드에만 `수정`·`삭제` 버튼을 보여 줌.
   · `photos`는 그 기도제목의 사진 URL 목록(없으면 `[]`). 형식 `https://drive.google.com/thumbnail?id=FILE_ID&sz=w1200`.
 - `POST {API_URL}` · `Content-Type: text/plain;charset=utf-8` · 본문 JSON
   - `{ action:"toggle", name, pin, day, done }` → `{ ok, stats }`
@@ -60,6 +61,11 @@
     · `photos`는 최대 5장(초과분은 앞 5장만 저장). `교회 공동체` 사진만 링크 공개(보기), `목회자만`·`비공개 메모` 사진은 공유하지 않음. `photoCount`는 실제 저장된 사진 수.
   - `{ action:"pray_toggle", name, pin, prayerId }` → `{ ok, stats, prayers }` (이미 눌렀으면 해제)
   - `{ action:"prayer_comment", name, pin, prayerId, text }` → `{ ok, stats, prayers }` (댓글 최대 300자)
+  - `{ action:"prayer_edit", name, pin, prayerId, text }` → `{ ok, id, text, stats, prayers }` (v5 — `이름`+`pin`이 모두 일치하는 본인 글만 내용 수정, 1~1000자)
+    · 남의 글이거나 없는 ID면 `{ ok:false, error:"본인이 작성한 기도제목만 수정할 수 있습니다." }`
+  - `{ action:"prayer_delete", name, pin, prayerId }` → `{ ok, id, deleted:true, stats, prayers }` (v5 — 본인 글만 삭제)
+    · 같이 지우는 것: `기도응원`의 같은 `prayerId` 행(응원·댓글) 전부, 사진 Drive 파일은 휴지통(`setTrashed(true)`, 실패해도 삭제는 계속)
+    · 남의 글이거나 없는 ID면 `{ ok:false, error:"본인이 작성한 기도제목만 삭제할 수 있습니다." }`
   - `pray_toggle` / `prayer_comment`는 대상이 `교회 공동체` 기도제목일 때만 허용.
 - 구분코드(pin, 뒷자리 4자리)는 `members`·`prayers` 어느 응답에도 포함되지 않는다.
 - `doGet?action=ping` 으로 연결 확인 가능.

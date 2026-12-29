@@ -1133,6 +1133,90 @@ html, body {
   vertical-align: 1px;
 }
 
+/* ── 글쓴이 본인 기도제목 수정·삭제 (v5) ── */
+.prayer-head-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prayer-owner-btn {
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--quiet);
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.prayer-owner-btn:active { transform: scale(0.96); }
+.prayer-owner-btn.danger { color: var(--alert); border-color: rgba(194, 65, 59, 0.35); }
+.prayer-owner-btn:disabled { opacity: 0.55; }
+.prayer-edit-input {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 11px 12px;
+  margin: 0 0 8px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.prayer-edit-input:focus { outline: 2px solid var(--key); outline-offset: -1px; }
+.prayer-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.prayer-delete-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid rgba(194, 65, 59, 0.35);
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+.prayer-confirm-btns { display: inline-flex; gap: 6px; }
+.prayer-edit-save,
+.prayer-edit-cancel,
+.prayer-delete-yes {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.prayer-edit-save { border: none; background: var(--key); color: var(--on-key); }
+.prayer-edit-cancel { border: 1px solid var(--edge); background: var(--card); color: var(--quiet); }
+.prayer-delete-yes { border: none; background: var(--alert); color: #FFFFFF; }
+.prayer-edit-save:disabled,
+.prayer-edit-cancel:disabled,
+.prayer-delete-yes:disabled { opacity: 0.6; }
+.prayer-edit-save:active,
+.prayer-edit-cancel:active,
+.prayer-delete-yes:active { transform: scale(0.96); }
+
 /* ── 기도제목 사진 첨부 (최대 5장 · 세로 나열 보기) ── */
 .prayer-photo-area {
   margin: 0 0 12px;
@@ -2241,6 +2325,9 @@ let prayerDraftScope = "교회 공동체";
 let prayersRequestSeq = 0;
 let prayerDraftPhotos = [];   // [{ name, dataUrl }] — 최대 5장, 시트를 다시 열어도 유지
 let prayerPhotoBusy = false;
+let prayerEditId = null;      // 지금 카드 안에서 수정 중인 기도제목 id
+let prayerEditText = "";      // 인라인 편집창에 적고 있는 글
+let prayerDeleteId = null;    // 지금 "정말 삭제할까요?" 확인 중인 기도제목 id
 
 const PRAYER_SCOPES = ["교회 공동체", "목회자만", "비공개 메모"];
 const MAX_PRAYER_PHOTOS = 5;
@@ -2544,10 +2631,32 @@ function prayerCardHtml(p) {
   const comments = Array.isArray(p.comments) ? p.comments : [];
   const open = !!openPrayerComments[id];
   const busy = prayerBusy[id];
+  const isMine = p.isMine === true;
+  const editing = isMine && prayerEditId === id;
+  const deleting = isMine && prayerDeleteId === id;
+  let ownerBtns = "";
+  if (isMine && !editing && !deleting) {
+    ownerBtns = `<button type="button" class="prayer-owner-btn" onclick="startPrayerEdit('${idJs}')"${busy ? " disabled" : ""}>수정</button>` +
+      `<button type="button" class="prayer-owner-btn danger" onclick="startPrayerDelete('${idJs}')"${busy ? " disabled" : ""}>삭제</button>`;
+  }
   let html = `<article class="prayer-card" data-prayer-id="${idAttr}">`;
-  html += `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-time">${esc(fmtUpdated(p.time))}</span></div>`;
-  html += `<p class="prayer-text">${esc(p.text)}</p>`;
+  html += `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-head-right"><span class="prayer-time">${esc(fmtUpdated(p.time))}</span>${ownerBtns}</span></div>`;
+  if (editing) {
+    html += `<textarea id="prayer-edit-input-${idAttr}" class="prayer-edit-input" maxlength="1000" placeholder="기도제목을 고쳐 주세요…" oninput="setPrayerEditText(this.value)">${esc(prayerEditText)}</textarea>`;
+    html += `<div class="prayer-edit-actions">`;
+    html += `<button type="button" class="prayer-edit-save" onclick="savePrayerEdit('${idJs}')"${busy === "edit" ? " disabled" : ""}>${busy === "edit" ? "저장 중…" : "저장"}</button>`;
+    html += `<button type="button" class="prayer-edit-cancel" onclick="cancelPrayerEdit()"${busy === "edit" ? " disabled" : ""}>취소</button>`;
+    html += `</div>`;
+  } else {
+    html += `<p class="prayer-text">${esc(p.text)}</p>`;
+  }
   html += prayerPhotoStackHtml(p.photos);
+  if (deleting) {
+    html += `<div class="prayer-delete-confirm"><span>정말 삭제할까요?</span><span class="prayer-confirm-btns">`;
+    html += `<button type="button" class="prayer-edit-cancel" onclick="cancelPrayerDelete()"${busy === "delete" ? " disabled" : ""}>취소</button>`;
+    html += `<button type="button" class="prayer-delete-yes" onclick="confirmPrayerDelete('${idJs}')"${busy === "delete" ? " disabled" : ""}>${busy === "delete" ? "삭제 중…" : "삭제"}</button>`;
+    html += `</span></div>`;
+  }
   html += `<div class="prayer-actions">`;
   html += `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>`;
   html += `<button type="button" class="pray-comment-btn${open ? " open" : ""}" onclick="togglePrayComments('${idJs}')">💬 댓글 (${comments.length})</button>`;
@@ -2569,6 +2678,15 @@ function prayerCardHtml(p) {
   return html;
 }
 
+/* 구버전 서버(v4 이하)는 prayers 응답에 isMine 이 없습니다. 그동안은 안내만 부드럽게 띄웁니다. */
+function prayerEditSupportedByServer(prayers) {
+  const list = Array.isArray(prayers) ? prayers : [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && typeof list[i].isMine === "boolean") return true;
+  }
+  return false;
+}
+
 function communityPrayerListHtml() {
   const identityBox = hasIdentity() ? "" : `<div class="prayer-id-box"><p>이름과 구분코드를 설정하면 함께 기도하고 댓글을 나눌 수 있습니다.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">이름 · 구분코드 설정</button></div>`;
   let body = "";
@@ -2583,7 +2701,9 @@ function communityPrayerListHtml() {
   } else if (!communityPrayers.length) {
     body = `<div class="prayer-note">아직 함께 나눈 기도제목이 없어요.<br>첫 기도제목을 남겨 주세요.</div>`;
   } else {
-    body = communityPrayers.map(prayerCardHtml).join("");
+    const editReady = prayerEditSupportedByServer(communityPrayers);
+    const editNote = editReady ? "" : `<div class="prayer-note warm">기도제목 수정·삭제 기능을 준비하고 있어요. 조금 뒤 다시 열어 주시면 내가 쓴 기도제목을 고칠 수 있습니다.</div>`;
+    body = editNote + communityPrayers.map(prayerCardHtml).join("");
   }
   return identityBox + body;
 }
@@ -2800,6 +2920,115 @@ async function sendPrayerComment(id) {
     prayerCommentDrafts[id] = "";
   } catch (err) {
     showToast("댓글을 올리지 못했어요. 잠시 후 다시 남겨 주세요.");
+  } finally {
+    delete prayerBusy[id];
+    renderCommunityPrayerList();
+  }
+}
+
+/* ── 글쓴이 본인 기도제목 수정·삭제 (v5) ── */
+function isUnknownActionError(err) {
+  return /알 수 없는 action/i.test(String((err && err.message) || err || ""));
+}
+
+/* 서버가 준 한글 오류(예: 본인 글만 수정)는 그대로 보여 주고, 통신 오류는 빈 문자열 */
+function prayerServerErrorText(err) {
+  const msg = String((err && err.message) || err || "").trim();
+  if (!msg || /^HTTP \d+/.test(msg) || /network|fetch|failed/i.test(msg)) return "";
+  return msg;
+}
+
+function setPrayerEditText(value) {
+  prayerEditText = String(value == null ? "" : value);
+}
+
+function startPrayerEdit(id) {
+  if (prayerBusy[id]) return;
+  const p = communityPrayers.find(x => String(x.id) === String(id));
+  if (!p || p.isMine !== true) return;
+  prayerDeleteId = null;
+  prayerEditId = String(id);
+  prayerEditText = String(p.text == null ? "" : p.text);
+  renderCommunityPrayerList();
+  setTimeout(() => {
+    const el = document.getElementById("prayer-edit-input-" + id);
+    if (el && el.focus) { try { el.focus(); } catch (e) {} }
+  }, 30);
+}
+
+function cancelPrayerEdit() {
+  prayerEditId = null;
+  prayerEditText = "";
+  renderCommunityPrayerList();
+}
+
+async function savePrayerEdit(id) {
+  if (prayerBusy[id]) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 내 기도제목을 고칠 수 있어요."); return; }
+  const text = String(prayerEditText || "").trim();
+  if (!text) { showToast("기도제목 내용을 입력해 주세요."); return; }
+  prayerBusy[id] = "edit";
+  renderCommunityPrayerList();
+  try {
+    const data = await prayerPost({ action: "prayer_edit", prayerId: id, text: text });
+    if (Array.isArray(data.prayers)) {
+      communityPrayers = data.prayers;
+    } else {
+      const p = communityPrayers.find(x => String(x.id) === String(id));
+      if (p) p.text = String(data.text != null ? data.text : text);
+    }
+    prayersState = "ok";
+    prayerEditId = null;
+    prayerEditText = "";
+    showToast("기도제목을 수정했어요.");
+  } catch (err) {
+    if (isUnknownActionError(err)) {
+      showToast("기도제목 수정·삭제 기능을 준비하고 있어요. 조금 뒤 다시 시도해 주세요.");
+    } else {
+      showToast(prayerServerErrorText(err) || "잠시 연결이 원활하지 않았어요. 다시 시도해 주세요.");
+    }
+  } finally {
+    delete prayerBusy[id];
+    renderCommunityPrayerList();
+  }
+}
+
+function startPrayerDelete(id) {
+  if (prayerBusy[id]) return;
+  const p = communityPrayers.find(x => String(x.id) === String(id));
+  if (!p || p.isMine !== true) return;
+  prayerEditId = null;
+  prayerEditText = "";
+  prayerDeleteId = String(id);
+  renderCommunityPrayerList();
+}
+
+function cancelPrayerDelete() {
+  prayerDeleteId = null;
+  renderCommunityPrayerList();
+}
+
+async function confirmPrayerDelete(id) {
+  if (prayerBusy[id]) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 내 기도제목을 지울 수 있어요."); return; }
+  prayerBusy[id] = "delete";
+  renderCommunityPrayerList();
+  try {
+    const data = await prayerPost({ action: "prayer_delete", prayerId: id });
+    if (Array.isArray(data.prayers)) communityPrayers = data.prayers;
+    else communityPrayers = communityPrayers.filter(x => String(x.id) !== String(id));
+    prayersState = "ok";
+    prayerDeleteId = null;
+    delete openPrayerComments[id];
+    delete prayerCommentDrafts[id];
+    showToast("기도제목을 삭제했어요.");
+  } catch (err) {
+    if (isUnknownActionError(err)) {
+      prayerDeleteId = null;
+      showToast("기도제목 수정·삭제 기능을 준비하고 있어요. 조금 뒤 다시 시도해 주세요.");
+    } else {
+      showToast(prayerServerErrorText(err) || "잠시 연결이 원활하지 않았어요. 다시 시도해 주세요.");
+    }
   } finally {
     delete prayerBusy[id];
     renderCommunityPrayerList();
