@@ -7,7 +7,7 @@
 <meta name="description" content="한빛교회 2027 성경통독 앱 — 한빛 말씀동행 365">
 <meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131513" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <meta name="mobile-web-app-capable" content="yes">
@@ -390,46 +390,49 @@ html, body {
 }
 .life-tile:active { transform: scale(0.96); }
 
-/* Photo Gallery 2-grid */
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.gallery-card {
+/* 한빛교회 블로그 바로가기 카드 */
+.blog-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
   background: var(--card);
   border: none;
   border-radius: var(--radius-tile);
-  padding: 18px 16px;
-  min-height: 104px;
+  padding: 16px 16px;
+  min-height: 84px;
   box-shadow: var(--shadow);
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
+  color: var(--text);
+  text-decoration: none;
   font-family: inherit;
   transition: transform 120ms ease-out;
 }
-.gallery-card .glyph {
-  width: 22px;
-  height: 22px;
+.blog-card:active { transform: scale(0.98); }
+.blog-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--key-soft);
   color: var(--key);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
-.gallery-card:active { transform: scale(0.97); }
-.gallery-title {
+.blog-icon .glyph { width: 24px; height: 24px; }
+.blog-body { flex: 1; min-width: 0; }
+.blog-title {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
   color: var(--text);
+  letter-spacing: -0.01em;
 }
-.gallery-sub {
+.blog-sub {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--quiet);
   line-height: 1.4;
 }
+.blog-arrow { color: var(--faint); width: 18px; height: 18px; }
 
 /* Admin Menu Row */
 .admin-card {
@@ -1092,6 +1095,162 @@ html, body {
   vertical-align: 1px;
 }
 
+/* ── 기도제목 사진 첨부 (최대 5장 · 세로 나열 보기) ── */
+.prayer-photo-area {
+  margin: 0 0 12px;
+}
+.prayer-photo-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--key);
+  background: var(--card);
+  color: var(--key);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.prayer-photo-add-btn:active { transform: scale(0.97); }
+.prayer-photo-add-btn:disabled { opacity: 0.55; cursor: default; }
+.prayer-photo-count {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--key);
+}
+.prayer-photo-help {
+  margin: 7px 2px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.prayer-photo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+.prayer-photo-preview:empty { display: none; }
+.prayer-photo-thumb {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.prayer-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.prayer-photo-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 18, 16, 0.72);
+  color: #FFFFFF;
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* 기도제목 목록 사진 — 반드시 위에서 아래로 세로 나열 (가로 슬라이드/캐러셀 금지) */
+.prayer-photo {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  margin-top: 8px;
+  cursor: zoom-in;
+  background: var(--fill);
+}
+.prayer-preview-photo-wrap { margin: 0 0 10px; }
+.prayer-preview-thumb-btn {
+  position: relative;
+  display: inline-block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+  line-height: 0;
+}
+.prayer-preview-thumb {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  background: var(--fill);
+}
+.prayer-preview-count {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  background: rgba(15, 18, 16, 0.72);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+
+/* 전체화면 사진 확대 (라이트박스) */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(10, 12, 11, 0.94);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.photo-lightbox.open { display: flex; }
+.photo-lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  object-fit: contain;
+  background: #0B0D0C;
+}
+.photo-lightbox-close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
 /* Web app additions: community badge · member list · toast */
 .day-badge {
   font-size: 12px;
@@ -1314,30 +1473,23 @@ html, body {
     </div>
 
     <div class="section-head">
-      <h2 class="section-title">사진 갤러리</h2>
+      <h2 class="section-title">한빛교회 블로그</h2>
     </div>
 
-    <div class="gallery-grid">
-      <button class="gallery-card" onclick="openSheet('gallery-church')">
+    <a class="blog-card" href="https://blog.naver.com/miyoun0691" target="_blank" rel="noopener">
+      <span class="blog-icon">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="7" width="13" height="12" rx="2"></rect>
-          <path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"></path>
-          <path d="m3 15 3.5-3.5 3.5 3.5 2-2 4 4"></path>
-          <circle cx="8" cy="11" r="1"></circle>
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"></path>
+          <path d="M8.5 8.5h7"></path>
+          <path d="M8.5 11.5h4.5"></path>
         </svg>
-        <div>
-          <p class="gallery-title">교회 갤러리</p>
-          <p class="gallery-sub">공식 행사와 사역 사진</p>
-        </div>
-      </button>
-      <button class="gallery-card" onclick="openSheet('gallery-free')">
-        <svg class="glyph"><use href="#glyph-camera"></use></svg>
-        <div>
-          <p class="gallery-title">자유 갤러리</p>
-          <p class="gallery-sub">성도들의 사진과 추억</p>
-        </div>
-      </button>
-    </div>
+      </span>
+      <span class="blog-body">
+        <p class="blog-title">한빛교회 블로그</p>
+        <p class="blog-sub">교회 소식 · 주일 이야기 · 사역 사진 보기</p>
+      </span>
+      <svg class="glyph blog-arrow" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
+    </a>
 
     <button class="admin-card" onclick="openSheet('admin')">
       <div class="admin-left">
@@ -1533,6 +1685,12 @@ html, body {
     </div>
     <div class="sheet-body" id="sheet-body"></div>
   </div>
+</div>
+
+<!-- Photo Lightbox -->
+<div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-hidden="true" onclick="if(event.target===this) closePhotoLightbox()">
+  <button type="button" class="photo-lightbox-close" aria-label="사진 닫기" onclick="closePhotoLightbox()">×</button>
+  <img class="photo-lightbox-img" id="photo-lightbox-img" alt="기도제목 사진 크게 보기">
 </div>
 
 <!-- Toast -->
@@ -1787,8 +1945,13 @@ let prayerBusy = {};
 let prayerDraftText = "";
 let prayerDraftScope = "교회 공동체";
 let prayersRequestSeq = 0;
+let prayerDraftPhotos = [];   // [{ name, dataUrl }] — 최대 5장, 시트를 다시 열어도 유지
+let prayerPhotoBusy = false;
 
 const PRAYER_SCOPES = ["교회 공동체", "목회자만", "비공개 메모"];
+const MAX_PRAYER_PHOTOS = 5;
+const PRAYER_PHOTO_MAX_SIDE = 1200;      // 긴 변 최대 1200px
+const PRAYER_PHOTO_JPEG_QUALITY = 0.78;  // JPEG 품질 0.78
 
 function prayerScopeHelp(scope) {
   if (scope === "교회 공동체") return "함께 나누는 기도제목에 올라가요. 성도님들이 함께 기도하고 댓글로 격려할 수 있어요.";
@@ -1796,10 +1959,166 @@ function prayerScopeHelp(scope) {
   return "이 기기에만 조용히 저장돼요. 어디에도 보내지 않아요.";
 }
 
+function prayerPhotoHelp(scope) {
+  if (scope === "비공개 메모") return "비공개 메모는 이 기기에만 저장돼요. 사진은 함께 저장되지 않아요.";
+  if (scope === "목회자만") return "사진은 최대 5장까지 올릴 수 있어요. 목회자님께만 전달되고 함께 나눔 목록에는 보이지 않아요.";
+  return "사진은 최대 5장까지 올릴 수 있어요. 올린 사진은 함께 나눔 목록에 위에서 아래로 차례대로 보여요.";
+}
+
 function onPrayerScopeChange(sel) {
   prayerDraftScope = (sel && sel.value) || "교회 공동체";
   const help = document.getElementById("prayer-scope-help");
   if (help) help.textContent = prayerScopeHelp(prayerDraftScope);
+  const photoHelp = document.getElementById("prayer-photo-help");
+  if (photoHelp) photoHelp.textContent = prayerPhotoHelp(prayerDraftScope);
+}
+
+/* ── 기도제목 사진: 고르기 · 자동 경량 압축(Canvas) · 미리보기/삭제 ── */
+function pickPrayerPhotos() {
+  if (prayerPhotoBusy) { showToast("사진을 준비하고 있어요. 잠시만 기다려 주세요."); return; }
+  if (prayerDraftPhotos.length >= MAX_PRAYER_PHOTOS) {
+    showToast("사진은 최대 5장까지예요. 한 장을 삭제한 뒤 다시 추가해 주세요.");
+    return;
+  }
+  const input = document.getElementById("prayer-photo-input");
+  if (input) input.click();
+}
+
+function compressPrayerPhoto(file) {
+  return new Promise((resolve, reject) => {
+    let url = "";
+    try { url = URL.createObjectURL(file); } catch (e) { reject(e); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const sw = img.naturalWidth || img.width || 0;
+        const sh = img.naturalHeight || img.height || 0;
+        if (!sw || !sh) throw new Error("empty image");
+        const scale = Math.min(1, PRAYER_PHOTO_MAX_SIDE / Math.max(sw, sh));
+        const w = Math.max(1, Math.round(sw * scale));
+        const h = Math.max(1, Math.round(sh * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", PRAYER_PHOTO_JPEG_QUALITY);
+        try { URL.revokeObjectURL(url); } catch (e2) {}
+        if (!dataUrl || dataUrl.indexOf("data:image/") !== 0) { reject(new Error("encode")); return; }
+        resolve(dataUrl);
+      } catch (err) {
+        try { URL.revokeObjectURL(url); } catch (e3) {}
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      try { URL.revokeObjectURL(url); } catch (e4) {}
+      reject(new Error("image load"));
+    };
+    img.src = url;
+  });
+}
+
+function onPrayerPhotosSelected(input) {
+  const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+  try { if (input) input.value = ""; } catch (e) {}
+  if (!files.length) return;
+  const remain = MAX_PRAYER_PHOTOS - prayerDraftPhotos.length;
+  if (remain <= 0) {
+    showToast("사진은 최대 5장까지예요. 한 장을 삭제한 뒤 다시 추가해 주세요.");
+    return;
+  }
+  const take = files.slice(0, remain);
+  const over = files.length > remain;
+  prayerPhotoBusy = true;
+  updatePrayerPhotoUi();
+  const jobs = take.map(f => compressPrayerPhoto(f)
+    .then(dataUrl => ({ ok: true, name: String(f.name || "사진"), dataUrl: dataUrl }))
+    .catch(() => ({ ok: false })));
+  return Promise.all(jobs).then(results => {
+    let failed = 0;
+    results.forEach(r => {
+      if (r.ok && prayerDraftPhotos.length < MAX_PRAYER_PHOTOS) prayerDraftPhotos.push({ name: r.name, dataUrl: r.dataUrl });
+      else failed++;
+    });
+    prayerPhotoBusy = false;
+    updatePrayerPhotoUi();
+    if (failed > 0 && failed === take.length) {
+      showToast("사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+    } else if (over) {
+      showToast("사진은 최대 5장까지예요. " + (take.length - failed) + "장만 추가했어요.");
+    } else if (failed > 0) {
+      showToast("일부 사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+    }
+  });
+}
+
+function removePrayerPhoto(index) {
+  if (index < 0 || index >= prayerDraftPhotos.length) return;
+  prayerDraftPhotos.splice(index, 1);
+  updatePrayerPhotoUi();
+}
+
+function prayerPhotoPreviewHtml() {
+  return prayerDraftPhotos.map((p, i) =>
+    `<div class="prayer-photo-thumb"><img src="${esc(p.dataUrl)}" alt="첨부 사진 ${i + 1}"><button type="button" class="prayer-photo-remove" aria-label="사진 ${i + 1} 삭제" onclick="removePrayerPhoto(${i})">×</button></div>`
+  ).join("");
+}
+
+function updatePrayerPhotoUi() {
+  if (currentSheet !== "prayer") return;
+  const preview = document.getElementById("prayer-photo-preview");
+  if (preview) preview.innerHTML = prayerPhotoPreviewHtml();
+  const btn = document.getElementById("prayer-photo-add-btn");
+  if (btn) {
+    btn.disabled = prayerPhotoBusy;
+    btn.textContent = prayerPhotoBusy ? "사진 준비 중…" : "📷 사진 추가 (최대 5장)";
+  }
+  const countNote = document.getElementById("prayer-photo-count");
+  if (countNote) countNote.textContent = prayerDraftPhotos.length ? `${prayerDraftPhotos.length} / ${MAX_PRAYER_PHOTOS}장 선택됨` : "";
+  const help = document.getElementById("prayer-photo-help");
+  if (help) help.textContent = prayerPhotoHelp(prayerDraftScope);
+}
+
+/* 목록 표시: 위에서 아래로 세로 나열 (가로 캐러셀/슬라이드 금지) */
+function prayerPhotoStackHtml(photos) {
+  if (!Array.isArray(photos) || !photos.length) return "";
+  return photos.map(u => {
+    const url = String(u == null ? "" : u);
+    if (!url) return "";
+    return `<img class="prayer-photo" src="${esc(url)}" alt="기도제목 사진" loading="lazy" onclick="openPhotoLightbox('${jsAttrStr(url)}')">`;
+  }).join("");
+}
+
+function prayerPreviewPhotoHtml(photos) {
+  if (!Array.isArray(photos) || !photos.length) return "";
+  const first = String(photos[0] == null ? "" : photos[0]);
+  if (!first) return "";
+  const n = photos.length;
+  return `<div class="prayer-preview-photo-wrap"><button type="button" class="prayer-preview-thumb-btn" onclick="openPhotoLightbox('${jsAttrStr(first)}')" aria-label="기도제목 사진 크게 보기"><img class="prayer-preview-thumb" src="${esc(first)}" alt="기도제목 사진" loading="lazy">${n > 1 ? `<span class="prayer-preview-count">📷 ${n}장</span>` : ""}</button></div>`;
+}
+
+function openPhotoLightbox(url) {
+  const u = String(url == null ? "" : url);
+  if (!u) return;
+  const box = document.getElementById("photo-lightbox");
+  const img = document.getElementById("photo-lightbox-img");
+  if (!box || !img) return;
+  img.src = u;
+  box.classList.add("open");
+  if (box.setAttribute) box.setAttribute("aria-hidden", "false");
+}
+
+function closePhotoLightbox() {
+  const box = document.getElementById("photo-lightbox");
+  const img = document.getElementById("photo-lightbox-img");
+  if (!box) return;
+  box.classList.remove("open");
+  if (box.setAttribute) box.setAttribute("aria-hidden", "true");
+  if (img && img.removeAttribute) img.removeAttribute("src");
+  else if (img) img.src = "";
 }
 
 function saveLocalPrayer(text, scope, timeLabel, pending) {
@@ -1823,6 +2142,7 @@ function prayerCardHtml(p) {
   let html = `<article class="prayer-card" data-prayer-id="${idAttr}">`;
   html += `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-time">${esc(fmtUpdated(p.time))}</span></div>`;
   html += `<p class="prayer-text">${esc(p.text)}</p>`;
+  html += prayerPhotoStackHtml(p.photos);
   html += `<div class="prayer-actions">`;
   html += `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>`;
   html += `<button type="button" class="pray-comment-btn${open ? " open" : ""}" onclick="togglePrayComments('${idJs}')">💬 댓글 (${comments.length})</button>`;
@@ -1889,6 +2209,7 @@ function homePrayerPreviewHtml() {
     return `<article class="prayer-preview-item">` +
       `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-time">${esc(fmtUpdated(p.time))}</span></div>` +
       `<p class="prayer-preview-text">${esc(p.text)}</p>` +
+      prayerPreviewPhotoHtml(p.photos) +
       `<div class="prayer-actions">` +
       `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>` +
       `<button type="button" class="pray-comment-btn" onclick="openSheet('prayer')">💬 댓글 (${comments.length})</button>` +
@@ -1933,6 +2254,13 @@ function prayerSheetHtml() {
       <label for="prayer-scope" class="prayer-scope-label">공개 범위</label>
       <select id="prayer-scope" class="select-field prayer-scope-select" onchange="onPrayerScopeChange(this)">${options}</select>
       <p class="prayer-scope-help" id="prayer-scope-help">${esc(prayerScopeHelp(sel))}</p>
+      <div class="prayer-photo-area">
+        <input id="prayer-photo-input" type="file" accept="image/*" multiple style="display:none" onchange="onPrayerPhotosSelected(this)">
+        <button type="button" class="prayer-photo-add-btn" id="prayer-photo-add-btn" onclick="pickPrayerPhotos()">📷 사진 추가 (최대 5장)</button>
+        <span class="prayer-photo-count" id="prayer-photo-count">${prayerDraftPhotos.length ? `${prayerDraftPhotos.length} / ${MAX_PRAYER_PHOTOS}장 선택됨` : ""}</span>
+        <p class="prayer-photo-help" id="prayer-photo-help">${esc(prayerPhotoHelp(sel))}</p>
+        <div class="prayer-photo-preview" id="prayer-photo-preview">${prayerPhotoPreviewHtml()}</div>
+      </div>
       <button type="button" class="primary-btn" onclick="addPrayer()">기도제목 등록</button>
     </div>
     <div class="prayer-section-head">
@@ -2078,46 +2406,36 @@ function addPrayer() {
   if (!text) { showToast("기도제목을 입력해 주세요."); return; }
   const scope = (scopeEl && PRAYER_SCOPES.indexOf(scopeEl.value) >= 0) ? scopeEl.value : "교회 공동체";
   const timeLabel = new Date().toLocaleDateString("ko-KR");
+  const photos = prayerDraftPhotos.slice(0, MAX_PRAYER_PHOTOS);
+  const hadPhotos = photos.length > 0;
 
   prayerDraftText = "";
   if (input) input.value = "";
+  prayerDraftPhotos = [];
+  updatePrayerPhotoUi();
 
   if (scope === "비공개 메모") {
     saveLocalPrayer(text, scope, timeLabel, false);
     updateLocalPrayerList();
-    showToast("이 기기에만 조용히 적어 두었어요.");
+    showToast(hadPhotos ? "이 기기에만 조용히 적어 두었어요. 사진은 비공개 메모와 함께 저장되지 않아요." : "이 기기에만 조용히 적어 두었어요.");
     return;
   }
   if (scope === "목회자만") {
     saveLocalPrayer(text, scope, timeLabel, false);
     updateLocalPrayerList();
-    if (API_URL && hasIdentity()) sendPrayer(text, scope, timeLabel);
+    if (API_URL && hasIdentity()) sendPrayer(text, scope, timeLabel, photos);
     else showToast(hasIdentity() ? "이 기기에 저장했어요." : "이 기기에 저장했어요. 이름·구분코드를 설정하면 목회자님께도 전달돼요.");
     return;
   }
   // 교회 공동체
   if (API_URL && hasIdentity()) {
-    sendPrayer(text, scope, timeLabel);
+    sendPrayer(text, scope, timeLabel, photos);
   } else {
     saveLocalPrayer(text, scope, timeLabel, true);
     updateLocalPrayerList();
-    showToast(hasIdentity() ? "이 기기에 저장했어요." : "이름·구분코드를 설정하면 함께 나눔에 올릴 수 있어요. 지금은 이 기기에 저장했어요.");
+    const baseMsg = hasIdentity() ? "이 기기에 저장했어요." : "이름·구분코드를 설정하면 함께 나눔에 올릴 수 있어요. 지금은 이 기기에 저장했어요.";
+    showToast(hadPhotos ? baseMsg + " 사진은 함께 저장되지 않았어요." : baseMsg);
   }
-}
-
-function getGalleryPosts() {
-  try { return JSON.parse(localStorage.getItem("gallery_posts") || "[]"); }
-  catch { return []; }
-}
-
-function addGalleryPost(type) {
-  const input = document.getElementById("gallery-post-input");
-  const title = (input?.value || "").trim();
-  if (!title) return;
-  const list = getGalleryPosts();
-  list.unshift({ type, title, time: new Date().toLocaleDateString("ko-KR") });
-  localStorage.setItem("gallery_posts", JSON.stringify(list));
-  openSheet(type === "교회 갤러리" ? "gallery-church" : "gallery-free");
 }
 
 function getMeditations() {
@@ -2151,9 +2469,7 @@ function openSheet(kind) {
     offering: ["헌금하기", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">마음으로 드리는 헌금을 아래 계좌로 보내실 수 있습니다. 복사 버튼을 누르면 계좌번호가 바로 복사됩니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>국민은행</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">895401-00-036860</span></div><button type="button" onclick="copyAccount('89540100036860','국민은행')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>농협</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">351-1236-5720-93</span></div><button type="button" onclick="copyAccount('3511236572093','농협')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13px;color:var(--quiet);margin:10px 0 0;line-height:1.5;">※ 입금하실 때 성함 뒤에 헌금 종류(십일조, 감사, 주일 등)를 함께 적어 주시면 확인에 큰 도움이 됩니다.</p><a class="link-btn" style="margin-top:12px;" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
     community: ["한빛교회 공동체 통독", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">현재는 개인 기기에서 작동하는 시제품입니다. 전체 성도의 실제 참여 인원과 평균 진도는 회원 로그인 및 공용 데이터베이스 연결 후 집계됩니다.</p><div class="community-stats"><div class="community-stat"><span>참여 성도</span><strong style="font-size:17px;">연결 대기</strong></div><div class="community-stat"><span>오늘 완료</span><strong style="font-size:17px;">연결 대기</strong></div></div>`],
     prayer: ["기도제목", prayerSheetHtml()],
-    "gallery-church": ["교회 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">사진 업로드와 공개 기능은 서버 저장소·관리자 승인 연동 후 사용할 수 있어요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 행사 이름"><button class="outline-btn" onclick="addGalleryPost('교회 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "교회 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>공식 행사와 사역 사진</strong>주일예배, 절기 행사, 전도·사역 사진 (서버 연동 예정)</div>`}</div>`],
-    "gallery-free": ["자유 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">성도들이 사진을 올리고 서로 나누는 공간이에요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 짧은 설명"><button class="outline-btn" onclick="addGalleryPost('자유 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "자유 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>성도들의 사진과 추억</strong>일상 속 감사와 은혜의 순간 (서버 연동 예정)</div>`}</div>`],
-    admin: ["관리자 대시보드", `<p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">실제 성도 계정·권한·게시물 승인 및 공동체 통계는 서버 연동 후 활성화됩니다. 현재 시제품 데이터는 이 기기에 저장됩니다.</p><div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div><div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div><div class="sheet-kv"><strong>갤러리 게시 초안</strong>${getGalleryPosts().length}건</div><div class="sheet-kv"><strong>교회 자료 관리</strong>교회소식 · 예배위원 · 주보 파일 (서버 연동 예정)</div>`]
+    admin: ["관리자 대시보드", `<p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">실제 성도 계정·권한·게시물 승인 및 공동체 통계는 서버 연동 후 활성화됩니다. 현재 시제품 데이터는 이 기기에 저장됩니다.</p><div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div><div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div><div class="sheet-kv"><strong>교회 자료 관리</strong>교회소식 · 예배위원 · 주보 파일 (서버 연동 예정)</div>`]
   };
 
   if (kind === "community") map.community = ["한빛교회 공동체 통독", communitySheetHtml()];
@@ -2381,7 +2697,6 @@ function adminSheetHtml() {
     <div class="sheet-kv"><strong>공동체 요약</strong>${summary}</div>
     <div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div>
     <div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div>
-    <div class="sheet-kv"><strong>갤러리 게시 초안</strong>${getGalleryPosts().length}건</div>
     <div class="sheet-head" style="margin:16px 0 2px;">
       <h4 style="margin:0;font-size:15.5px;font-weight:700;">성도별 통독 현황</h4>
       <button class="mini-nav-btn" onclick="refreshStats()" style="height:34px;">새로고침</button>
@@ -2444,22 +2759,41 @@ async function syncToggle(day, done) {
   }
 }
 
-async function sendPrayer(text, scope, timeLabel) {
+async function sendPrayer(text, scope, timeLabel, photos) {
+  const list = Array.isArray(photos)
+    ? photos.filter(p => p && p.dataUrl).slice(0, MAX_PRAYER_PHOTOS).map(p => ({ name: String(p.name || "사진"), dataUrl: String(p.dataUrl) }))
+    : [];
   try {
-    const data = await prayerPost({ action: "prayer", scope: scope, text: text });
+    const payload = { action: "prayer", scope: scope, text: text };
+    if (list.length) payload.photos = list;
+    const data = await prayerPost(payload);
     syncState = "synced";
     updateCommunityUI();
+    const sentPhotos = list.length;
+    const savedPhotos = (typeof data.photoCount === "number") ? data.photoCount : null;
     if (scope === "교회 공동체") {
       if (Array.isArray(data.prayers)) {
         communityPrayers = data.prayers;
         prayersState = "ok";
-        showToast("기도제목을 함께 나눔에 올렸어요.");
+        if (sentPhotos > 0) {
+          if (savedPhotos === null) showToast("기도제목은 함께 나눔에 올렸어요. 사진은 아직 함께 올라가지 않았어요.");
+          else if (savedPhotos < sentPhotos) showToast(`기도제목은 올렸어요. 사진은 ${savedPhotos}장만 함께 올라갔어요.`);
+          else showToast("사진과 함께 기도제목을 올렸어요.");
+        } else {
+          showToast("기도제목을 함께 나눔에 올렸어요.");
+        }
       } else {
-        showToast("기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요.");
+        showToast(sentPhotos > 0 ? "기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요. 사진은 아직 함께 올라가지 않았어요." : "기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요.");
       }
       renderCommunityPrayerList();
     } else {
-      showToast("기도제목이 목회자님께 잘 전달되었어요.");
+      if (sentPhotos > 0) {
+        if (savedPhotos === null) showToast("기도제목은 목회자님께 전달되었어요. 사진은 아직 함께 전달되지 않았어요.");
+        else if (savedPhotos < sentPhotos) showToast(`기도제목은 목회자님께 전달되었어요. 사진은 ${savedPhotos}장만 함께 전달되었어요.`);
+        else showToast("사진과 함께 목회자님께 잘 전달되었어요.");
+      } else {
+        showToast("기도제목이 목회자님께 잘 전달되었어요.");
+      }
     }
   } catch (err) {
     syncState = "error";
@@ -2467,9 +2801,13 @@ async function sendPrayer(text, scope, timeLabel) {
     if (scope === "교회 공동체") {
       saveLocalPrayer(text, scope, timeLabel || new Date().toLocaleDateString("ko-KR"), true);
       updateLocalPrayerList();
-      showToast("잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 조금 뒤 다시 올려 주세요.");
+      showToast(list.length
+        ? "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 사진은 함께 저장되지 않았어요. 조금 뒤 다시 올려 주세요."
+        : "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 조금 뒤 다시 올려 주세요.");
     } else {
-      showToast("잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요.");
+      showToast(list.length
+        ? "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 사진은 함께 전달되지 않았어요."
+        : "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요.");
     }
   }
 }
@@ -2487,6 +2825,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (API_URL) refreshStats();
   if (API_URL || currentSheet === "prayer") loadCommunityPrayers();
+});
+document.addEventListener("keydown", (e) => {
+  if (e && e.key === "Escape") closePhotoLightbox();
 });
 </script>
 </body>

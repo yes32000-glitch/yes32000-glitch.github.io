@@ -8,7 +8,7 @@
 | `hero.png` | 홈 상단 대문 사진 |
 | `icon-192.png` · `icon-512.png` | 홈 화면에 추가(PWA)용 아이콘 (`hero.png` 가운데를 정사각형으로 잘라 만듦) |
 | `manifest.webmanifest` | PWA 매니페스트 (앱 이름·테마색·아이콘) |
-| `Code.gs` | Google Apps Script에 붙여 넣을 API 코드 (doGet/doPost) |
+| `Code.gs` | Google Apps Script에 붙여 넣을 API 코드 (v4, doGet/doPost) |
 
 ## 구글 시트
 
@@ -17,8 +17,9 @@
 - 시트 ID: `1cjGLuMnaxy49q89cvp2NfioIQuiVqBgyvosKs9XTK58`
 - 탭
   - `통독기록` (A1:E1): 이름 · 구분코드 · 일차 · 완료여부 · 기록시각
-  - `기도제목` (A1:F1): 이름 · 구분코드 · 공개범위 · 내용 · 기록시각 · 기도ID
-    (F가 빈 예전 행은 `legacy_행번호`로 일관되게 취급)
+  - `기도제목` (A1:G1): 이름 · 구분코드 · 공개범위 · 내용 · 기록시각 · 기도ID · 사진JSON
+    (F가 빈 예전 행은 `legacy_행번호`로 일관되게 취급, G는 사진 공개 URL 배열의 JSON 문자열)
+  - 드라이브 폴더 `한빛365_기도사진`: 기도제목 사진 저장 (최대 5장, `교회 공동체` 사진만 링크 공개·보기)
   - `기도응원` (A1:F1): 기도ID · 종류(`pray`|`comment`) · 이름 · 구분코드 · 내용 · 기록시각
     (없으면 자동 생성)
   - `설정` (A1:B2): 교회명 `한빛교회` / 연도 `2027`
@@ -44,17 +45,19 @@
    `https://yes32000-glitch.github.io/hanbit-bible-365/` 로 열린다.
 4. 성도님 휴대폰에서 그 주소를 열고, 브라우저 메뉴의 **홈 화면에 추가**로 설치한다.
 
-## API 요약 (v3)
+## API 요약 (v4)
 
 - `GET {API_URL}?action=stats&name=홍길동&pin=1234`
   → `{ ok, church, year, totalMembers, todayDoneCount, avgPct, members:[{name,doneCount,pct,lastUpdated}], myDoneDays:[1,2,…], today, todayDay, updatedAt }`
 - `GET {API_URL}?action=prayers&name=홍길동&pin=1234`
-  → `{ ok, prayers:[{ id, name, text, time, prayCount, myPrayed, comments:[{name,text,time}] }], count, updatedAt }`
+  → `{ ok, prayers:[{ id, name, text, time, prayCount, myPrayed, comments:[{name,text,time}], photos:[url…] }], count, updatedAt }`
   · 공개범위가 `교회 공동체`인 기도제목만 최신순. `목회자만`·`비공개 메모`는 절대 포함하지 않음.
   · 구분코드(pin)는 어떤 응답에도 포함하지 않음.
+  · `photos`는 그 기도제목의 사진 URL 목록(없으면 `[]`). 형식 `https://drive.google.com/thumbnail?id=FILE_ID&sz=w1200`.
 - `POST {API_URL}` · `Content-Type: text/plain;charset=utf-8` · 본문 JSON
   - `{ action:"toggle", name, pin, day, done }` → `{ ok, stats }`
-  - `{ action:"prayer", name, pin, scope, text }` → `{ ok, stats, prayerId, prayers }`
+  - `{ action:"prayer", name, pin, scope, text, photos?: [{ name, dataUrl }] }` → `{ ok, stats, prayerId, photoCount, prayers }`
+    · `photos`는 최대 5장(초과분은 앞 5장만 저장). `교회 공동체` 사진만 링크 공개(보기), `목회자만`·`비공개 메모` 사진은 공유하지 않음. `photoCount`는 실제 저장된 사진 수.
   - `{ action:"pray_toggle", name, pin, prayerId }` → `{ ok, stats, prayers }` (이미 눌렀으면 해제)
   - `{ action:"prayer_comment", name, pin, prayerId, text }` → `{ ok, stats, prayers }` (댓글 최대 300자)
   - `pray_toggle` / `prayer_comment`는 대상이 `교회 공동체` 기도제목일 때만 허용.
