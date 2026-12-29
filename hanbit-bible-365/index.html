@@ -1037,6 +1037,87 @@ html, body {
   .prayer-preview-item { background: var(--fill); }
   .prayer-preview-note { background: var(--fill); }
 }
+/* ── 홈 화면: 교회소식 미리보기 카드 (최신 공지 1건) ── */
+.home-news-head[hidden],
+.news-preview-card[hidden] { display: none !important; }
+.news-preview-card {
+  background: #F5F3EE;
+  border: 1.5px solid #D1D8D0;
+  border-radius: 22px;
+  padding: 10px;
+  margin-bottom: 18px;
+}
+.news-preview-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 14px 13px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, border-color 140ms ease-out;
+}
+.news-preview-item:active { transform: scale(0.992); }
+.news-preview-item:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.news-preview-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.news-preview-main { flex: 1; min-width: 0; }
+.news-preview-title {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-preview-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--text);
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.news-preview-thumb-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--fill);
+}
+.news-preview-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.news-preview-thumb-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(24, 26, 24, 0.62);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .news-preview-card { background: var(--card); border-color: var(--line); }
+  .news-preview-item { background: var(--fill); }
+}
 .prayer-card {
   background: var(--fill);
   border-radius: 16px;
@@ -1755,7 +1836,8 @@ html, body {
   white-space: pre-wrap;
   word-break: break-word;
 }
-.news-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.news-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.news-edit-btn,
 .news-del-btn {
   border: 1px solid var(--edge);
   background: transparent;
@@ -1766,6 +1848,22 @@ html, body {
   padding: 4px 10px;
   border-radius: 9px;
   cursor: pointer;
+}
+.news-edit-form { margin-top: 8px; }
+.news-edit-title { margin: 0 0 8px; }
+.news-edit-text { min-height: 96px; margin: 0 0 8px; }
+.news-edit-photo-note {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+/* 홈 미리보기에서 이동해 온 공지를 잠깐 강조 */
+.news-card.news-focus-hl {
+  animation-name: prayerFocusGlow;
+  animation-duration: 1.9s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
 }
 .news-del-confirm {
   display: flex;
@@ -1798,7 +1896,7 @@ html, body {
   border-radius: 9px;
   cursor: pointer;
 }
-.news-del-yes:disabled, .news-del-cancel:disabled, .news-del-btn:disabled { opacity: 0.6; cursor: default; }
+.news-del-yes:disabled, .news-del-cancel:disabled, .news-edit-btn:disabled, .news-del-btn:disabled { opacity: 0.6; cursor: default; }
 .news-bulletin-head { margin: 16px 0 6px; font-size: 15px; font-weight: 700; }
 .sg-prayer {
   background: var(--gold-soft);
@@ -1973,6 +2071,13 @@ html, body {
       <p class="progress-meta" style="margin-bottom:14px;" id="community-note">실제 성도 계정과 연결되면 공동체 통계가 표시됩니다.</p>
       <button class="outline-btn" onclick="openSheet('community')">공동체 통독 자세히 보기 →</button>
     </div>
+
+    <div class="section-head home-news-head" id="home-news-head" hidden>
+      <h2 class="section-title">교회소식</h2>
+      <button class="section-link-btn" type="button" onclick="openSheet('news')">전체 보기 →</button>
+    </div>
+
+    <div class="news-preview-card" id="home-news-preview" hidden></div>
 
     <div class="section-head">
       <h2 class="section-title">함께 나누는 기도<span class="prayer-new-chip" id="prayer-new-chip" hidden></span></h2>
@@ -3717,6 +3822,9 @@ let churchNewsRequestSeq = 0;
 let churchNewsAdmin = false;
 let churchNewsBusy = false;
 let churchNewsDeleteId = "";
+let churchNewsEditId = "";
+let churchNewsEditTitle = "";
+let churchNewsEditText = "";
 let newsDraftTitle = "";
 let newsDraftText = "";
 
@@ -3759,23 +3867,43 @@ function churchNewsListHtml() {
     if (!n || typeof n !== "object") return "";
     const id = String(n.id == null ? "" : n.id);
     const idJs = jsAttrStr(id);
+    const idAttr = esc(id);
     const title = String(n.title == null ? "" : n.title).trim();
+    const editing = churchNewsAdmin && churchNewsEditId === id;
     const photos = prayerPhotoStackHtml(n.photos);
+    const hasPhotos = Array.isArray(n.photos) && n.photos.length > 0;
+    const focusLeft = (newsFocusId === id) ? newsFocusUntil - Date.now() : 0;
+    const focusHl = focusLeft > 0;
+    let content = "";
     let actions = "";
-    if (churchNewsAdmin) {
-      if (churchNewsDeleteId === id) {
-        actions = `<div class="news-del-confirm"><span>정말 삭제할까요?</span>` +
-          `<button type="button" class="news-del-cancel" onclick="cancelChurchNewsDelete()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
-          `<button type="button" class="news-del-yes" onclick="confirmChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
-      } else {
-        actions = `<div class="news-actions"><button type="button" class="news-del-btn" onclick="startChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
+    if (editing) {
+      content = `<div class="news-edit-form">` +
+        `<input id="news-edit-title-${idAttr}" class="input-field news-edit-title" type="text" maxlength="80" placeholder="제목 (선택) — 예) 이번 주 수요예배 안내" value="${esc(churchNewsEditTitle)}" oninput="setChurchNewsEditTitle(this.value)">` +
+        `<textarea id="news-edit-text-${idAttr}" class="textarea-field news-edit-text" maxlength="2000" placeholder="교회소식 내용을 적어 주세요" oninput="setChurchNewsEditText(this.value)">${esc(churchNewsEditText)}</textarea>` +
+        (hasPhotos ? `<p class="news-edit-photo-note">사진은 그대로 유지돼요. 사진을 바꾸려면 삭제 후 다시 올려 주세요.</p>` : "") +
+        `<div class="prayer-edit-actions">` +
+        `<button type="button" class="prayer-edit-cancel" onclick="cancelChurchNewsEdit()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
+        `<button type="button" class="prayer-edit-save" onclick="saveChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>${churchNewsBusy ? "저장 중…" : "저장"}</button>` +
+        `</div></div>` + photos;
+    } else {
+      content = (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
+        `<div class="news-text">${esc(n.text)}</div>` +
+        photos;
+      if (churchNewsAdmin) {
+        if (churchNewsDeleteId === id) {
+          actions = `<div class="news-del-confirm"><span>정말 삭제할까요?</span>` +
+            `<button type="button" class="news-del-cancel" onclick="cancelChurchNewsDelete()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
+            `<button type="button" class="news-del-yes" onclick="confirmChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
+        } else {
+          actions = `<div class="news-actions">` +
+            `<button type="button" class="news-edit-btn" onclick="startChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>수정</button>` +
+            `<button type="button" class="news-del-btn" onclick="startChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
+        }
       }
     }
-    return `<article class="news-card" data-news-id="${esc(id)}">` +
+    return `<article class="news-card${focusHl ? " news-focus-hl" : ""}" data-news-id="${idAttr}"${focusHl ? ` style="animation-duration:${Math.max(200, Math.round(focusLeft))}ms"` : ""}>` +
       `<div class="news-card-head"><span class="news-badge">교회소식</span><span class="news-time">${esc(fmtUpdated(n.createdAt))}</span></div>` +
-      (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
-      `<div class="news-text">${esc(n.text)}</div>` +
-      photos +
+      content +
       actions +
       `</article>`;
   }).join("");
@@ -3813,9 +3941,105 @@ function newsSheetHtml() {
 }
 
 function renderChurchNews() {
+  renderNewsPreview();
   if (currentSheet !== "news") return;
   const body = document.getElementById("sheet-body");
   if (body) body.innerHTML = newsSheetHtml();
+  if (newsFocusId && Date.now() < newsFocusUntil) scrollToNewsCard(newsFocusId, true);
+}
+
+/* ── 홈 화면 '교회소식' 미리보기 카드 — 최신 공지 1건 ──
+ * 공지가 없거나 불러오기 전·오류일 때는 섹션 제목과 카드를 조용히 숨깁니다. */
+function homeNewsPreviewHtml(n) {
+  if (!n || typeof n !== "object") return "";
+  const id = String(n.id == null ? "" : n.id);
+  const idJs = jsAttrStr(id);
+  const title = String(n.title == null ? "" : n.title).trim();
+  const text = String(n.text == null ? "" : n.text);
+  const photos = Array.isArray(n.photos) ? n.photos.filter(u => typeof u === "string" && u) : [];
+  let thumb = "";
+  if (photos.length) {
+    const first = photos[0];
+    thumb = `<div class="news-preview-thumb-wrap"><img class="news-preview-thumb" src="${esc(first)}" alt="교회소식 사진" loading="lazy"><span class="news-preview-thumb-badge">📷${photos.length > 1 ? ` ${photos.length}` : ""}</span></div>`;
+  }
+  return `<article class="news-preview-item" role="button" tabindex="0" data-news-id="${esc(id)}" onclick="openNewsDetail('${idJs}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openNewsDetail('${idJs}');}">` +
+    `<div class="news-card-head"><span class="news-badge">교회소식</span><span class="prayer-preview-meta"><span class="news-time">${esc(fmtUpdated(n.createdAt))}</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span></div>` +
+    `<div class="news-preview-body"><div class="news-preview-main">` +
+    (title ? `<h4 class="news-preview-title">${esc(title)}</h4>` : "") +
+    `<p class="news-preview-text">${esc(text)}</p>` +
+    `</div>${thumb}</div>` +
+    `</article>`;
+}
+
+function renderNewsPreview() {
+  const head = document.getElementById("home-news-head");
+  const card = document.getElementById("home-news-preview");
+  if (!head || !card) return;
+  const items = (churchNewsState === "ok" && Array.isArray(churchNews))
+    ? churchNews.filter(n => n && typeof n === "object").slice(0, 1)
+    : [];
+  if (!items.length) {
+    head.hidden = true;
+    card.hidden = true;
+    card.innerHTML = "";
+    return;
+  }
+  head.hidden = false;
+  card.hidden = false;
+  card.innerHTML = homeNewsPreviewHtml(items[0]);
+}
+
+/* ── 홈 미리보기 카드 → 교회소식 시트에서 해당 공지로 바로 이동(스크롤 + 잠깐 강조) ── */
+let newsFocusId = null;
+let newsFocusUntil = 0;
+let newsFocusTimer = null;
+const NEWS_FOCUS_MS = 1900;
+
+function clearNewsFocus() {
+  newsFocusId = null;
+  newsFocusUntil = 0;
+  if (newsFocusTimer) { clearTimeout(newsFocusTimer); newsFocusTimer = null; }
+  const cards = document.querySelectorAll(".news-card.news-focus-hl");
+  for (let i = 0; i < cards.length; i++) cards[i].classList.remove("news-focus-hl");
+}
+
+function scrollToNewsCard(id, smooth) {
+  if (currentSheet !== "news") return false;
+  const list = document.getElementById("church-news-list");
+  if (!list) return false;
+  const sid = String(id == null ? "" : id);
+  if (!sid) return false;
+  if (typeof list.querySelectorAll !== "function") return false;
+  let target = null;
+  const cards = list.querySelectorAll(".news-card");
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].getAttribute("data-news-id") === sid) { target = cards[i]; break; }
+  }
+  if (!target) return false;
+  if (target.scrollIntoView) {
+    try { target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" }); }
+    catch (e) { try { target.scrollIntoView(); } catch (e2) {} }
+  }
+  return true;
+}
+
+function openNewsDetail(id) {
+  const sid = String(id == null ? "" : id).trim();
+  if (!sid) { clearNewsFocus(); openSheet("news"); return; }
+  clearNewsFocus();
+  newsFocusId = sid;
+  newsFocusUntil = Date.now() + NEWS_FOCUS_MS;
+  newsFocusTimer = setTimeout(clearNewsFocus, NEWS_FOCUS_MS);
+  if (currentSheet === "news") {
+    renderChurchNews();
+  } else {
+    openSheet("news");
+  }
+  if (!scrollToNewsCard(sid, true)) {
+    setTimeout(() => {
+      if (newsFocusId === sid) scrollToNewsCard(sid, true);
+    }, 60);
+  }
 }
 
 async function loadChurchNews() {
@@ -3841,6 +4065,9 @@ async function loadChurchNews() {
         churchNews = [];
         churchNewsAdmin = false;
         churchNewsDeleteId = "";
+        churchNewsEditId = "";
+        churchNewsEditTitle = "";
+        churchNewsEditText = "";
       } else {
         throw new Error(msg || "불러오지 못했어요.");
       }
@@ -3850,7 +4077,12 @@ async function loadChurchNews() {
     churchNews = Array.isArray(data.news) ? data.news : [];
     churchNewsUpdatedAt = data.updatedAt || "";
     churchNewsAdmin = data.admin === true;
-    if (!churchNewsAdmin) churchNewsDeleteId = "";
+    if (!churchNewsAdmin) {
+      churchNewsDeleteId = "";
+      churchNewsEditId = "";
+      churchNewsEditTitle = "";
+      churchNewsEditText = "";
+    }
     churchNewsState = "ok";
   } catch (err) {
     if (seq !== churchNewsRequestSeq) return;
@@ -3893,6 +4125,9 @@ async function addChurchNews() {
     } else {
       showToast("교회소식을 올렸어요.");
     }
+    churchNewsEditId = "";
+    churchNewsEditTitle = "";
+    churchNewsEditText = "";
   } catch (err) {
     const msg = String((err && err.message) || "");
     if (/관리자만/.test(msg)) {
@@ -3913,11 +4148,87 @@ async function addChurchNews() {
 function startChurchNewsDelete(id) {
   if (churchNewsBusy) return;
   churchNewsDeleteId = String(id == null ? "" : id);
+  churchNewsEditId = "";
+  churchNewsEditTitle = "";
+  churchNewsEditText = "";
   renderChurchNews();
 }
 
 function cancelChurchNewsDelete() {
   churchNewsDeleteId = "";
+  renderChurchNews();
+}
+
+/* ── 교회소식 관리자 공지 수정 (v7 서버) ── */
+function setChurchNewsEditTitle(v) { churchNewsEditTitle = String(v == null ? "" : v); }
+function setChurchNewsEditText(v) { churchNewsEditText = String(v == null ? "" : v); }
+
+function startChurchNewsEdit(id) {
+  if (churchNewsBusy) return;
+  const sid = String(id == null ? "" : id);
+  const item = churchNews.find(x => x && String(x.id) === sid);
+  if (!churchNewsAdmin || !item) return;
+  churchNewsDeleteId = "";
+  churchNewsEditId = sid;
+  churchNewsEditTitle = String(item.title == null ? "" : item.title);
+  churchNewsEditText = String(item.text == null ? "" : item.text);
+  renderChurchNews();
+  setTimeout(() => {
+    const el = document.getElementById("news-edit-title-" + sid);
+    if (el && el.focus) { try { el.focus(); } catch (e) {} }
+  }, 30);
+}
+
+function cancelChurchNewsEdit() {
+  if (churchNewsBusy) return;
+  churchNewsEditId = "";
+  churchNewsEditTitle = "";
+  churchNewsEditText = "";
+  renderChurchNews();
+}
+
+async function saveChurchNewsEdit(id) {
+  const sid = String(id == null ? "" : id).trim();
+  if (!API_URL || churchNewsBusy || !sid) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 공지를 수정할 수 있어요."); return; }
+  const title = String(churchNewsEditTitle || "").trim().slice(0, 80);
+  const text = String(churchNewsEditText || "").trim();
+  if (!text) { showToast("공지 내용을 입력해 주세요."); return; }
+  churchNewsBusy = true;
+  renderChurchNews();
+  try {
+    const data = await prayerPost({ action: "news_edit", id: sid, title: title, text: text });
+    if (Array.isArray(data.news)) {
+      churchNews = data.news;
+    } else {
+      const item = churchNews.find(x => x && String(x.id) === sid);
+      if (item) {
+        item.title = title;
+        item.text = text;
+      }
+    }
+    if (typeof data.admin === "boolean") churchNewsAdmin = data.admin; else churchNewsAdmin = true;
+    churchNewsState = "ok";
+    churchNewsEditId = "";
+    churchNewsEditTitle = "";
+    churchNewsEditText = "";
+    showToast("공지글을 수정했어요.");
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/관리자만/.test(msg)) {
+      churchNewsAdmin = false;
+      churchNewsEditId = "";
+      churchNewsEditTitle = "";
+      churchNewsEditText = "";
+      showToast("관리자만 교회소식을 수정할 수 있어요.");
+    } else if (isUnknownActionError(err)) {
+      showToast("공지 수정 기능을 준비하고 있어요. (서버 v7 배포 후 바로 열립니다)");
+    } else {
+      showToast("공지글을 수정하지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    churchNewsBusy = false;
+  }
   renderChurchNews();
 }
 
@@ -3932,6 +4243,11 @@ async function confirmChurchNewsDelete(id) {
     if (Array.isArray(data.news)) churchNews = data.news;
     if (typeof data.admin === "boolean") churchNewsAdmin = data.admin; else churchNewsAdmin = true;
     churchNewsDeleteId = "";
+    if (churchNewsEditId === targetId) {
+      churchNewsEditId = "";
+      churchNewsEditTitle = "";
+      churchNewsEditText = "";
+    }
     showToast("교회소식을 삭제했어요.");
   } catch (err) {
     const msg = String((err && err.message) || "");
@@ -4003,6 +4319,12 @@ function openSheet(kind) {
 
 function closeSheet() {
   const wasPrayer = currentSheet === "prayer";
+  if (currentSheet === "news") {
+    churchNewsDeleteId = "";
+    churchNewsEditId = "";
+    churchNewsEditTitle = "";
+    churchNewsEditText = "";
+  }
   currentSheet = null;
   document.getElementById("sheet-backdrop").classList.remove("open");
   if (wasPrayer) {
@@ -4508,12 +4830,15 @@ renderAll();
 renderMe();
 updateCommunityUI();
 renderPrayerPreview();
+renderNewsPreview();
 if (API_URL) refreshStats();
 if (API_URL) loadCommunityPrayers();
+if (API_URL) loadChurchNews();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (API_URL) refreshStats();
   if (API_URL || currentSheet === "prayer") loadCommunityPrayers();
+  if (API_URL) loadChurchNews();
 });
 document.addEventListener("keydown", (e) => {
   if (e && e.key === "Escape") closePhotoLightbox();
