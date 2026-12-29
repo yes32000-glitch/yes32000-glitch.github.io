@@ -1578,6 +1578,228 @@ html, body {
   line-height: 1.62;
   color: var(--quiet);
 }
+/* ── 소그룹 나눔: 질문 아래 개인 메모 (이 기기에만 자동 저장) ── */
+.sg-memo-privacy {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.sg-memo {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.sg-memo:focus { outline: 2px solid var(--key); outline-offset: -1px; }
+.sg-memo::placeholder { color: var(--faint); opacity: 0.85; }
+.sg-memo-foot {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 16px;
+  margin-top: 3px;
+}
+.sg-memo-saved {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--faint);
+}
+/* ── 소그룹 나눔: 맨 아래 전체 공개 소감 댓글 (성도님 모두가 볼 수 있음) ── */
+.sg-cbox {
+  margin-top: 18px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--fill);
+}
+.sg-cbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sg-cbox-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.sg-cbox-public {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--gold);
+}
+.sg-cbox-note {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.sg-cnote {
+  margin: 0 0 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--quiet);
+  text-align: center;
+}
+.sg-cnote.warm { background: var(--gold-soft); color: var(--gold); }
+.sg-cm {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.sg-cm-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.sg-cm-name { font-size: 13.5px; font-weight: 700; color: var(--key); }
+.sg-cm-time { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
+.sg-cm-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.sg-cform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sg-cinput {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.sg-cinput:focus { outline: 2px solid var(--key); outline-offset: -1px; }
+.sg-csend {
+  align-self: flex-end;
+  border: none;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 18px;
+  cursor: pointer;
+}
+.sg-csend:disabled { opacity: 0.6; cursor: default; }
+/* ── 교회소식: 주보 광고·관리자 공지(+사진) ── */
+.news-form-card {
+  background: var(--gold-soft);
+  border-radius: 18px;
+  padding: 14px 14px 13px;
+  margin-bottom: 14px;
+}
+.news-form-lead {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gold);
+}
+.news-title-input { margin: 0 0 8px; }
+.news-text-input { min-height: 80px; margin: 0 0 10px; }
+.news-card {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 13px 14px 12px;
+  margin-bottom: 10px;
+}
+.news-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.news-badge { font-size: 12px; font-weight: 700; color: var(--gold); }
+.news-time { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
+.news-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+}
+.news-text {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.news-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.news-del-btn {
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 4px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.news-del-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+.news-del-yes {
+  border: none;
+  background: var(--alert);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.news-del-cancel {
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.news-del-yes:disabled, .news-del-cancel:disabled, .news-del-btn:disabled { opacity: 0.6; cursor: default; }
+.news-bulletin-head { margin: 16px 0 6px; font-size: 15px; font-weight: 700; }
 .sg-prayer {
   background: var(--gold-soft);
   border: 1px solid var(--line);
@@ -2424,6 +2646,7 @@ let prayerDraftText = "";
 let prayerDraftScope = "교회 공동체";
 let prayersRequestSeq = 0;
 let prayerDraftPhotos = [];   // [{ name, dataUrl }] — 최대 5장, 시트를 다시 열어도 유지
+let prayerDraftPhotosOwner = "prayer"; // "prayer" | "news" — 기도제목·교회소식 사진 초안 분리
 let prayerPhotoBusy = false;
 let prayerEditId = null;      // 지금 카드 안에서 수정 중인 기도제목 id
 let prayerEditText = "";      // 인라인 편집창에 적고 있는 글
@@ -2660,7 +2883,7 @@ function prayerPhotoPreviewHtml() {
 }
 
 function updatePrayerPhotoUi() {
-  if (currentSheet !== "prayer") return;
+  if (currentSheet !== "prayer" && currentSheet !== "news") return;
   const preview = document.getElementById("prayer-photo-preview");
   if (preview) preview.innerHTML = prayerPhotoPreviewHtml();
   const btn = document.getElementById("prayer-photo-add-btn");
@@ -2671,7 +2894,7 @@ function updatePrayerPhotoUi() {
   const countNote = document.getElementById("prayer-photo-count");
   if (countNote) countNote.textContent = prayerDraftPhotos.length ? `${prayerDraftPhotos.length} / ${MAX_PRAYER_PHOTOS}장 선택됨` : "";
   const help = document.getElementById("prayer-photo-help");
-  if (help) help.textContent = prayerPhotoHelp(prayerDraftScope);
+  if (help && currentSheet === "prayer") help.textContent = prayerPhotoHelp(prayerDraftScope);
 }
 
 /* 목록 표시: 위에서 아래로 세로 나열 (가로 캐러셀/슬라이드 금지) */
@@ -3250,24 +3473,68 @@ function addMeditation() {
 }
 
 /* ── 소그룹 나눔지 ── */
-function smallGroupQuestionsHtml(list, plain) {
-  return (list || []).map(it =>
-    `<div class="sg-q${plain ? " sg-q-plain" : ""}"><p class="sg-q-text">${esc(it.q)}</p>` +
-    (it.eg ? `<p class="sg-eg">예: ${esc(it.eg)}</p>` : "") +
-    `</div>`
-  ).join("");
+const SG_MEMO_PREFIX = "hb365_sg_memo_";
+
+/** 가이드 고유 키: 가이드에 id가 있으면 id, 없으면 날짜(date). 새 나눔지가 앞에 붙어도 키가 바뀌지 않습니다. */
+function smallGroupGuideKey(g) {
+  const raw = String((g && (g.id || g.date)) || "");
+  return raw.replace(/[^A-Za-z0-9_-]/g, "_");
+}
+
+function smallGroupMemoKey(guideKey, secIdx, blockSeg, qIdx) {
+  return `${guideKey}_s${secIdx}_b${blockSeg}_q${qIdx}`;
+}
+
+function getSmallGroupMemo(key) {
+  try { return localStorage.getItem(SG_MEMO_PREFIX + key) || ""; } catch (e) { return ""; }
+}
+
+/** 질문별 개인 메모 저장 — 이 기기 localStorage에만 쓰고 서버로 보내지 않습니다. */
+function saveSmallGroupMemo(key, value) {
+  const k = String(key == null ? "" : key);
+  if (!k) return;
+  const v = String(value == null ? "" : value);
+  let ok = true;
+  try {
+    if (v) localStorage.setItem(SG_MEMO_PREFIX + k, v);
+    else localStorage.removeItem(SG_MEMO_PREFIX + k);
+  } catch (e) {
+    ok = false;
+  }
+  const status = document.getElementById("sg-memo-saved-" + k);
+  if (status) status.textContent = ok ? (v ? "자동 저장됨" : "") : "저장하지 못했어요";
+}
+
+function smallGroupQuestionsHtml(list, plain, memoGuideKey, secIdx, blockSeg) {
+  const gKey = String(memoGuideKey == null ? "" : memoGuideKey);
+  return (list || []).map((it, qi) => {
+    const memoKey = gKey ? smallGroupMemoKey(gKey, secIdx, blockSeg, qi) : "";
+    const memoVal = memoKey ? getSmallGroupMemo(memoKey) : "";
+    const keyJs = jsAttrStr(memoKey);
+    let memoHtml = "";
+    if (memoKey) {
+      memoHtml =
+        `<textarea id="sg-memo-${esc(memoKey)}" class="sg-memo" rows="2" data-memo-key="${esc(memoKey)}" placeholder="여기에 내 생각을 짧게 적어 보세요 (내 기기에만 자동 저장)" aria-label="${esc(it.q)} — 내 생각 메모" oninput="saveSmallGroupMemo('${keyJs}', this.value)">${esc(memoVal)}</textarea>` +
+        `<div class="sg-memo-foot"><span class="sg-memo-saved" id="sg-memo-saved-${esc(memoKey)}">${memoVal ? "자동 저장됨" : ""}</span></div>`;
+    }
+    return `<div class="sg-q${plain ? " sg-q-plain" : ""}"><p class="sg-q-text">${esc(it.q)}</p>` +
+      (it.eg ? `<p class="sg-eg">예: ${esc(it.eg)}</p>` : "") +
+      memoHtml +
+      `</div>`;
+  }).join("");
 }
 
 function smallGroupGuideBodyHtml(g) {
+  const gKey = smallGroupGuideKey(g);
   const verse = `<div class="sg-verse">${(g.verses || []).map(v => `<p>${esc(v)}</p>`).join("")}</div>`;
-  const sections = (g.sections || []).map(s => {
+  const sections = (g.sections || []).map((s, si) => {
     const head = `<h4 class="sg-sec">${esc(s.heading)}</h4>`;
     if (s.type === "word") {
-      const blocks = (s.blocks || []).map(b =>
+      const blocks = (s.blocks || []).map((b, bi) =>
         `<div class="sg-block">` +
           `<h5 class="sg-sub">${esc(b.label)} ${esc(b.title)} <span class="sg-ref">${esc(b.ref)}</span></h5>` +
           (b.summary ? `<p class="sg-summary">${esc(b.summary)}</p>` : "") +
-          smallGroupQuestionsHtml(b.questions) +
+          smallGroupQuestionsHtml(b.questions, false, gKey, si, bi + 1) +
         `</div>`
       ).join("");
       return head + blocks;
@@ -3277,9 +3544,135 @@ function smallGroupGuideBodyHtml(g) {
     }
     return head +
       (s.lead ? `<p class="sg-lead">${esc(s.lead)}</p>` : "") +
-      smallGroupQuestionsHtml(s.questions, s.type === "apply");
+      smallGroupQuestionsHtml(s.questions, s.type === "apply", gKey, si, 0);
   }).join("");
-  return verse + sections + (g.signature ? `<p class="sg-sign">${esc(g.signature)}</p>` : "");
+  const sign = g.signature ? `<p class="sg-sign">${esc(g.signature)}</p>` : "";
+  const commentsBox = gKey ? `<div class="sg-cbox" id="sg-comments-${esc(gKey)}">${smallGroupCommentsHtml(gKey)}</div>` : "";
+  return verse + sections + sign + commentsBox;
+}
+
+const SG_COMMENTS_ACTION = "sg_comments";
+let sgComments = {};       // guideId -> [{ name, text, time }]
+let sgCommentsState = {};  // guideId -> idle | loading | ok | pending | error | local
+let sgCommentsReqSeq = {};
+let sgCommentBusy = {};    // guideId -> 등록 중
+let sgCommentDrafts = {};  // guideId -> 입력 중인 글
+
+function setSmallGroupCommentDraft(guideId, value) {
+  sgCommentDrafts[String(guideId == null ? "" : guideId)] = String(value == null ? "" : value);
+}
+
+function smallGroupCommentsHtml(guideId) {
+  const gid = String(guideId == null ? "" : guideId);
+  const gidAttr = esc(gid);
+  const gidJs = jsAttrStr(gid);
+  const state = sgCommentsState[gid] || "idle";
+  const list = Array.isArray(sgComments[gid]) ? sgComments[gid] : [];
+  const busy = !!sgCommentBusy[gid];
+  let head = `<div class="sg-cbox-head"><h4 class="sg-cbox-title">함께 나누는 소감 댓글 <span class="sg-cbox-public">(전체 공개)</span></h4>` +
+    `<button type="button" class="mini-nav-btn" style="height:30px;font-size:12.5px;" onclick="loadSmallGroupComments('${gidJs}')">새로고침</button></div>`;
+  let body = "";
+  if (!API_URL) {
+    body = `<div class="sg-cnote">온라인으로 연결되면 소감 댓글을 함께 나눌 수 있습니다.</div>`;
+  } else if (state === "loading" || state === "idle" || state === "local") {
+    body = `<div class="sg-cnote">소감 댓글을 불러오고 있습니다…</div>`;
+  } else if (state === "pending") {
+    body = `<div class="sg-cnote warm">나눔 댓글 기능을 준비하고 있어요. (서버 v6 배포 후 바로 열립니다)</div>`;
+  } else if (state === "error") {
+    body = `<div class="sg-cnote">소감 댓글을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</div>`;
+  } else if (!list.length) {
+    body = `<div class="sg-cnote">아직 나눈 소감이 없어요. 첫 소감을 남겨 보세요.</div>`;
+  } else {
+    body = list.map(c => {
+      if (!c || typeof c !== "object") return "";
+      return `<div class="sg-cm"><div class="sg-cm-meta"><span class="sg-cm-name">${esc(c.name)}</span><span class="sg-cm-time">${esc(fmtUpdated(c.time))}</span></div><div class="sg-cm-text">${esc(c.text)}</div></div>`;
+    }).join("");
+  }
+  let form = "";
+  if (API_URL && hasIdentity()) {
+    const draft = sgCommentDrafts[gid] || "";
+    form = `<div class="sg-cform">` +
+      `<textarea id="sg-comment-input-${gidAttr}" class="sg-cinput" rows="2" placeholder="소감을 짧게 남겨 주세요 (성도님 모두가 볼 수 있어요)" aria-label="소감 댓글 입력" oninput="setSmallGroupCommentDraft('${gidJs}', this.value)">${esc(draft)}</textarea>` +
+      `<button type="button" class="sg-csend" onclick="sendSmallGroupComment('${gidJs}')"${busy ? " disabled" : ""}>${busy ? "등록 중…" : "등록"}</button>` +
+      `</div>`;
+  } else if (API_URL) {
+    form = `<div class="prayer-id-box"><p>이름과 구분코드를 설정하면 소감을 남길 수 있어요.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">내 정보 설정</button></div>`;
+  }
+  return head + `<p class="sg-cbox-note">여기에 남기는 소감은 성도님들 모두가 볼 수 있습니다.</p>` + body + form;
+}
+
+function renderSmallGroupComments(guideId) {
+  const gid = String(guideId == null ? "" : guideId);
+  const el = document.getElementById("sg-comments-" + gid);
+  if (!el) return;
+  el.innerHTML = smallGroupCommentsHtml(gid);
+}
+
+async function loadSmallGroupComments(guideId) {
+  const gid = String(guideId == null ? "" : guideId);
+  if (!gid) return;
+  if (!API_URL) { sgCommentsState[gid] = "local"; renderSmallGroupComments(gid); return; }
+  const seq = (sgCommentsReqSeq[gid] || 0) + 1;
+  sgCommentsReqSeq[gid] = seq;
+  const cur = sgCommentsState[gid] || "idle";
+  if (!(sgComments[gid] && sgComments[gid].length) && cur !== "pending") {
+    sgCommentsState[gid] = "loading";
+    renderSmallGroupComments(gid);
+  }
+  try {
+    const params = { action: SG_COMMENTS_ACTION, guideId: gid };
+    const res = await fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (sgCommentsReqSeq[gid] !== seq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (sgCommentsReqSeq[gid] !== seq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        sgCommentsState[gid] = "pending";
+        sgComments[gid] = [];
+      } else {
+        throw new Error(msg || "불러오지 못했어요.");
+      }
+      renderSmallGroupComments(gid);
+      return;
+    }
+    sgComments[gid] = Array.isArray(data.comments) ? data.comments : [];
+    sgCommentsState[gid] = "ok";
+  } catch (err) {
+    if (sgCommentsReqSeq[gid] !== seq) return;
+    sgCommentsState[gid] = "error";
+  }
+  renderSmallGroupComments(gid);
+}
+
+async function sendSmallGroupComment(guideId) {
+  const gid = String(guideId == null ? "" : guideId);
+  if (!gid || sgCommentBusy[gid]) return;
+  if (!API_URL) { showToast("온라인으로 연결되면 소감을 남길 수 있어요."); return; }
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 소감을 남길 수 있어요."); return; }
+  const text = String(sgCommentDrafts[gid] || "").trim();
+  if (!text) { showToast("소감 내용을 입력해 주세요."); return; }
+  sgCommentBusy[gid] = true;
+  renderSmallGroupComments(gid);
+  try {
+    const data = await prayerPost({ action: "sg_comment", guideId: gid, text: text });
+    sgCommentDrafts[gid] = "";
+    if (Array.isArray(data.comments)) sgComments[gid] = data.comments;
+    sgCommentsState[gid] = "ok";
+    showToast("소감을 남겼어요. 성도님들과 함께 나눕니다.");
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/알 수 없는 action/i.test(msg)) {
+      sgCommentsState[gid] = "pending";
+      showToast("나눔 댓글 기능을 준비하고 있어요. (서버 v6 배포 후 바로 열립니다)");
+    } else {
+      showToast("소감을 남기지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    sgCommentBusy[gid] = false;
+  }
+  renderSmallGroupComments(gid);
 }
 
 function smallGroupSheetHtml() {
@@ -3289,7 +3682,9 @@ function smallGroupSheetHtml() {
   }
   const latest = list[0];
   const past = list.slice(1);
+  const hint = `<p class="sg-memo-privacy" role="note">🔒 질문 아래에 적는 답은 이 기기에만 저장되어 본인만 볼 수 있습니다.</p>`;
   const latestHtml =
+    hint +
     `<article class="sg-guide">` +
       `<div class="sg-meta"><span class="sg-chip">이번 주 나눔지</span><span class="sg-date">${esc(latest.dateLabel)}</span></div>` +
       `<h3 class="sg-title serif">${esc(latest.title)}</h3>` +
@@ -3310,6 +3705,253 @@ function smallGroupSheetHtml() {
   return `<div class="sg-wrap">${latestHtml}${pastHtml}</div>`;
 }
 
+/* ── 교회소식: 주보 광고 + 관리자 즉흥 공지 (v6 서버) ──
+ * 주보 광고는 CHURCH_BULLETIN_NEWS 배열 앞에 { title, text, date } 로 추가하면
+ * 서버 공지와 같은 화면에 바로 표시됩니다. (예: { title: "이번 주 주보", text: "…", date: "2026-12-30" })
+ * 관리자 작성·삭제 폼은 서버 응답의 admin 플래그(true/false)로만 보여 줍니다. (코드 하드코딩 없음) */
+const CHURCH_BULLETIN_NEWS = [];
+let churchNews = [];
+let churchNewsState = "idle"; // idle | loading | ok | pending | error | local
+let churchNewsUpdatedAt = "";
+let churchNewsRequestSeq = 0;
+let churchNewsAdmin = false;
+let churchNewsBusy = false;
+let churchNewsDeleteId = "";
+let newsDraftTitle = "";
+let newsDraftText = "";
+
+function setNewsDraftTitle(v) { newsDraftTitle = String(v == null ? "" : v); }
+function setNewsDraftText(v) { newsDraftText = String(v == null ? "" : v); }
+
+function churchBulletinCardsHtml() {
+  const list = Array.isArray(CHURCH_BULLETIN_NEWS) ? CHURCH_BULLETIN_NEWS : [];
+  return list.map(b => {
+    if (!b || typeof b !== "object") return "";
+    const t = String(b.title == null ? "" : b.title).trim();
+    const x = String(b.text == null ? "" : b.text).trim();
+    if (!t && !x) return "";
+    const d = String(b.date == null ? "" : b.date).trim();
+    return `<article class="news-card news-bulletin-card">` +
+      `<div class="news-card-head"><span class="news-badge">주보 광고</span>${d ? `<span class="news-time">${esc(fmtUpdated(d))}</span>` : ""}</div>` +
+      (t ? `<h4 class="news-title">${esc(t)}</h4>` : "") +
+      (x ? `<div class="news-text">${esc(x)}</div>` : "") +
+      `</article>`;
+  }).join("");
+}
+
+function churchNewsListHtml() {
+  if (!API_URL) {
+    return `<div class="prayer-note">온라인으로 연결되면 교회소식이 여기에 표시됩니다.</div>`;
+  }
+  if (churchNewsState === "loading" || churchNewsState === "idle" || churchNewsState === "local") {
+    return `<div class="prayer-note">교회소식을 불러오고 있습니다…</div>`;
+  }
+  if (churchNewsState === "pending") {
+    return `<div class="prayer-note warm">교회소식 공지 기능을 준비하고 있어요. (서버 v6 배포 후 바로 열립니다)</div>`;
+  }
+  if (churchNewsState === "error") {
+    return `<div class="prayer-note">교회소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</div>`;
+  }
+  if (!churchNews.length) {
+    return `<div class="prayer-note">등록된 교회소식이 없습니다.</div>`;
+  }
+  return churchNews.map(n => {
+    if (!n || typeof n !== "object") return "";
+    const id = String(n.id == null ? "" : n.id);
+    const idJs = jsAttrStr(id);
+    const title = String(n.title == null ? "" : n.title).trim();
+    const photos = prayerPhotoStackHtml(n.photos);
+    let actions = "";
+    if (churchNewsAdmin) {
+      if (churchNewsDeleteId === id) {
+        actions = `<div class="news-del-confirm"><span>정말 삭제할까요?</span>` +
+          `<button type="button" class="news-del-cancel" onclick="cancelChurchNewsDelete()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
+          `<button type="button" class="news-del-yes" onclick="confirmChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
+      } else {
+        actions = `<div class="news-actions"><button type="button" class="news-del-btn" onclick="startChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
+      }
+    }
+    return `<article class="news-card" data-news-id="${esc(id)}">` +
+      `<div class="news-card-head"><span class="news-badge">교회소식</span><span class="news-time">${esc(fmtUpdated(n.createdAt))}</span></div>` +
+      (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
+      `<div class="news-text">${esc(n.text)}</div>` +
+      photos +
+      actions +
+      `</article>`;
+  }).join("");
+}
+
+function churchNewsAdminFormHtml() {
+  if (!API_URL || !churchNewsAdmin) return "";
+  return `<div class="news-form-card">` +
+    `<p class="news-form-lead">관리자 공지 올리기</p>` +
+    `<input id="news-title-input" class="input-field news-title-input" type="text" maxlength="80" placeholder="제목 (선택) — 예) 이번 주 수요예배 안내" value="${esc(newsDraftTitle)}" oninput="setNewsDraftTitle(this.value)">` +
+    `<textarea id="news-text-input" class="textarea-field news-text-input" placeholder="교회소식 내용을 적어 주세요" oninput="setNewsDraftText(this.value)">${esc(newsDraftText)}</textarea>` +
+    `<div class="prayer-photo-area">` +
+      `<input id="prayer-photo-input" type="file" accept="image/*" multiple style="display:none" onchange="onPrayerPhotosSelected(this)">` +
+      `<button type="button" class="prayer-photo-add-btn" id="prayer-photo-add-btn" onclick="pickPrayerPhotos()">📷 사진 추가 (최대 5장)</button>` +
+      `<span class="prayer-photo-count" id="prayer-photo-count">${prayerDraftPhotos.length ? `${prayerDraftPhotos.length} / ${MAX_PRAYER_PHOTOS}장 선택됨` : ""}</span>` +
+      `<p class="prayer-photo-help">사진은 최대 5장까지 올릴 수 있어요. 올린 사진은 교회소식과 함께 모두에게 공개됩니다.</p>` +
+      `<div class="prayer-photo-preview" id="prayer-photo-preview">${prayerPhotoPreviewHtml()}</div>` +
+    `</div>` +
+    `<button type="button" class="primary-btn" onclick="addChurchNews()"${churchNewsBusy ? " disabled" : ""}>${churchNewsBusy ? "올리는 중…" : "올리기"}</button>` +
+    `</div>`;
+}
+
+function newsSheetHtml() {
+  const bulletin = churchBulletinCardsHtml();
+  return `
+    <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">한빛교회의 이번 주 소식과 공지입니다.</p>
+    ${churchNewsAdminFormHtml()}
+    <div class="sheet-head" style="margin:2px 0 6px;">
+      <h4 style="margin:0;font-size:15.5px;font-weight:700;">교회소식</h4>
+      <button class="mini-nav-btn" onclick="loadChurchNews()" style="height:32px;">새로고침</button>
+    </div>
+    <div id="church-news-list">${churchNewsListHtml()}</div>
+    ${bulletin ? `<h4 class="news-bulletin-head">주보 광고</h4><div id="church-bulletin-list">${bulletin}</div>` : ""}
+    <a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/" target="_blank" rel="noopener">한빛교회 홈페이지에서 더 보기</a>`;
+}
+
+function renderChurchNews() {
+  if (currentSheet !== "news") return;
+  const body = document.getElementById("sheet-body");
+  if (body) body.innerHTML = newsSheetHtml();
+}
+
+async function loadChurchNews() {
+  if (!API_URL) { churchNewsState = "local"; renderChurchNews(); return; }
+  const seq = ++churchNewsRequestSeq;
+  if (!churchNews.length && churchNewsState !== "pending") {
+    churchNewsState = "loading";
+    renderChurchNews();
+  }
+  try {
+    const me = getMe();
+    const params = { action: "news" };
+    if (me.name && me.pin) { params.name = me.name; params.pin = me.pin; }
+    const res = await fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (seq !== churchNewsRequestSeq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (seq !== churchNewsRequestSeq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        churchNewsState = "pending";
+        churchNews = [];
+        churchNewsAdmin = false;
+        churchNewsDeleteId = "";
+      } else {
+        throw new Error(msg || "불러오지 못했어요.");
+      }
+      renderChurchNews();
+      return;
+    }
+    churchNews = Array.isArray(data.news) ? data.news : [];
+    churchNewsUpdatedAt = data.updatedAt || "";
+    churchNewsAdmin = data.admin === true;
+    if (!churchNewsAdmin) churchNewsDeleteId = "";
+    churchNewsState = "ok";
+  } catch (err) {
+    if (seq !== churchNewsRequestSeq) return;
+    churchNewsState = "error";
+  }
+  renderChurchNews();
+}
+
+function newsPhotoPayload() {
+  return prayerDraftPhotos.slice(0, MAX_PRAYER_PHOTOS)
+    .filter(p => p && p.dataUrl)
+    .map(p => ({ name: String(p.name || "사진"), dataUrl: String(p.dataUrl) }));
+}
+
+async function addChurchNews() {
+  if (!API_URL || churchNewsBusy) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 공지를 올릴 수 있어요."); return; }
+  if (!churchNewsAdmin) { showToast("관리자만 교회소식을 올릴 수 있어요."); return; }
+  const text = String(newsDraftText || "").trim();
+  const title = String(newsDraftTitle || "").trim();
+  if (!text) { showToast("공지 내용을 입력해 주세요."); return; }
+  const list = newsPhotoPayload();
+  churchNewsBusy = true;
+  renderChurchNews();
+  try {
+    const payload = { action: "news_add", title: title, text: text };
+    if (list.length) payload.photos = list;
+    const data = await prayerPost(payload);
+    newsDraftTitle = "";
+    newsDraftText = "";
+    prayerDraftPhotos = [];
+    if (Array.isArray(data.news)) churchNews = data.news;
+    if (typeof data.admin === "boolean") churchNewsAdmin = data.admin; else churchNewsAdmin = true;
+    churchNewsState = "ok";
+    const savedPhotos = (typeof data.photoCount === "number") ? data.photoCount : null;
+    if (list.length) {
+      if (savedPhotos === null) showToast("교회소식을 올렸어요. 사진은 아직 함께 올라가지 않았습니다.");
+      else if (savedPhotos < list.length) showToast(`교회소식을 올렸어요. 사진은 ${savedPhotos}장만 함께 올라갔습니다.`);
+      else showToast("사진과 함께 교회소식을 올렸어요.");
+    } else {
+      showToast("교회소식을 올렸어요.");
+    }
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/관리자만/.test(msg)) {
+      churchNewsAdmin = false;
+      showToast("관리자만 교회소식을 올릴 수 있어요.");
+    } else if (/알 수 없는 action/i.test(msg)) {
+      churchNewsState = "pending";
+      showToast("교회소식 공지 기능을 준비하고 있어요. (서버 v6 배포 후 바로 열립니다)");
+    } else {
+      showToast("교회소식을 올리지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    churchNewsBusy = false;
+  }
+  renderChurchNews();
+}
+
+function startChurchNewsDelete(id) {
+  if (churchNewsBusy) return;
+  churchNewsDeleteId = String(id == null ? "" : id);
+  renderChurchNews();
+}
+
+function cancelChurchNewsDelete() {
+  churchNewsDeleteId = "";
+  renderChurchNews();
+}
+
+async function confirmChurchNewsDelete(id) {
+  const targetId = String(id == null ? "" : id);
+  if (!API_URL || churchNewsBusy || !targetId) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 공지를 삭제할 수 있어요."); return; }
+  churchNewsBusy = true;
+  renderChurchNews();
+  try {
+    const data = await prayerPost({ action: "news_delete", id: targetId });
+    if (Array.isArray(data.news)) churchNews = data.news;
+    if (typeof data.admin === "boolean") churchNewsAdmin = data.admin; else churchNewsAdmin = true;
+    churchNewsDeleteId = "";
+    showToast("교회소식을 삭제했어요.");
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/관리자만/.test(msg)) {
+      churchNewsAdmin = false;
+      churchNewsDeleteId = "";
+      showToast("관리자만 교회소식을 삭제할 수 있어요.");
+    } else if (/알 수 없는 action/i.test(msg)) {
+      churchNewsState = "pending";
+      churchNewsDeleteId = "";
+      showToast("교회소식 공지 기능을 준비하고 있어요. (서버 v6 배포 후 바로 열립니다)");
+    } else {
+      showToast("교회소식을 삭제하지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    churchNewsBusy = false;
+  }
+  renderChurchNews();
+}
+
 function openSheet(kind) {
   if (currentSheet === "prayer" && kind !== "prayer") {
     markPrayersSeen();
@@ -3318,11 +3960,20 @@ function openSheet(kind) {
   const title = document.getElementById("sheet-title");
   const body = document.getElementById("sheet-body");
 
+  // 기도제목·교회소식 사진 초안은 서로 섞이지 않게 시트가 바뀔 때 분리합니다.
+  if (kind === "prayer" && prayerDraftPhotosOwner !== "prayer") {
+    prayerDraftPhotos = [];
+    prayerDraftPhotosOwner = "prayer";
+  } else if (kind === "news" && prayerDraftPhotosOwner !== "news") {
+    prayerDraftPhotos = [];
+    prayerDraftPhotosOwner = "news";
+  }
+
   const map = {
     alerts: ["알림", `<div class="sheet-kv"><strong>2027 통독 시작 안내</strong>1월 1일부터 창세기 1–3장으로 365일 말씀 동행을 시작합니다.</div><div class="sheet-kv"><strong>송구영신 예배</strong>12월 31일(목) 밤 11시 40분 · 한빛교회 본당</div>`],
     meditation: ["오늘의 묵상 기록", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);">오늘 읽은 말씀 중 마음에 남은 구절과 깨달음을 짧게 남겨 보세요. (이 기기에 자동 저장됩니다)</p><textarea id="meditation-input" class="textarea-field" placeholder="오늘의 묵상을 적어 주세요..."></textarea><button class="primary-btn" onclick="addMeditation()">묵상 저장</button><div style="margin-top:16px;">${getMeditations().map(m => `<div class="prayer-item"><div style="font-size:12.5px;font-weight:700;color:var(--key);margin-bottom:3px;">${esc(m.passage)}</div>${esc(m.text)}<div class="prayer-meta">${esc(m.time)}</div></div>`).join("") || `<p style="font-size:14px;color:var(--quiet);text-align:center;">아직 기록된 묵상이 없어요.</p>`}</div>`],
     bible: ["성경 전체 (66권)", `<p style="margin-top:0;color:var(--quiet);font-size:14.5px;">구약 39권 · 신약 27권 (총 1,189장)</p><div class="book-grid">${BOOKS.map(([n,c]) => `<div class="book-chip">${n}<div style="font-size:12px;color:var(--quiet);font-weight:500;">${c}장</div></div>`).join("")}</div>`],
-    news: ["교회소식", `<div class="sheet-kv"><strong>주일 세대통합예배</strong>매주 주일 오전 11:00 · 한빛교회</div><div class="sheet-kv"><strong>건빵한봉지 Live</strong>격주 수요일 오후 7:00</div><a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/" target="_blank" rel="noopener">한빛교회 홈페이지에서 더 보기</a>`],
+    news: ["교회소식", newsSheetHtml()],
     servers: ["1월 예배위원 · 주일기도", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">2027년 1월 주일예배 대표기도 순서입니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 3일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">이태경</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 10일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">한겨레</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 17일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김영웅</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 24일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">송소안</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 31일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김환성</span></div>`],
     smallgroup: ["소그룹 나눔", smallGroupSheetHtml()],
     sermon: ["주일설교", `<div class="sheet-kv"><strong>최근 주일예배 설교</strong>유튜브 채널 「한미연의 건빵한봉지」에서 다시 볼 수 있습니다.</div><a class="link-btn" href="https://www.youtube.com/@%ED%95%9C%EB%AF%B8%EC%97%B0%EC%9D%98%EA%B1%B4%EB%B9%B5%ED%95%9C%EB%B4%89%EC%A7%80/streams" target="_blank" rel="noopener">주일설교 영상 보러 가기</a>`],
@@ -3344,6 +3995,10 @@ function openSheet(kind) {
   if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
   if (kind === "prayer" || (kind === "admin" && API_URL)) loadCommunityPrayers();
   if (kind === "admin" && API_URL) loadPastorPrayers();
+  if (kind === "smallgroup" && API_URL) {
+    SMALL_GROUP_GUIDES.forEach(g => loadSmallGroupComments(smallGroupGuideKey(g)));
+  }
+  if (kind === "news" && API_URL) loadChurchNews();
 }
 
 function closeSheet() {
