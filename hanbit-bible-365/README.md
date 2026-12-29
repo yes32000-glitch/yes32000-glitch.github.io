@@ -17,7 +17,10 @@
 - 시트 ID: `1cjGLuMnaxy49q89cvp2NfioIQuiVqBgyvosKs9XTK58`
 - 탭
   - `통독기록` (A1:E1): 이름 · 구분코드 · 일차 · 완료여부 · 기록시각
-  - `기도제목` (A1:E1): 이름 · 구분코드 · 공개범위 · 내용 · 기록시각
+  - `기도제목` (A1:F1): 이름 · 구분코드 · 공개범위 · 내용 · 기록시각 · 기도ID
+    (F가 빈 예전 행은 `legacy_행번호`로 일관되게 취급)
+  - `기도응원` (A1:F1): 기도ID · 종류(`pray`|`comment`) · 이름 · 구분코드 · 내용 · 기록시각
+    (없으면 자동 생성)
   - `설정` (A1:B2): 교회명 `한빛교회` / 연도 `2027`
 
 ## Apps Script 붙여넣기·배포 (사람이 하는 단계)
@@ -41,12 +44,19 @@
    `https://yes32000-glitch.github.io/hanbit-bible-365/` 로 열린다.
 4. 성도님 휴대폰에서 그 주소를 열고, 브라우저 메뉴의 **홈 화면에 추가**로 설치한다.
 
-## API 요약
+## API 요약 (v3)
 
 - `GET {API_URL}?action=stats&name=홍길동&pin=1234`
   → `{ ok, church, year, totalMembers, todayDoneCount, avgPct, members:[{name,doneCount,pct,lastUpdated}], myDoneDays:[1,2,…], today, todayDay, updatedAt }`
+- `GET {API_URL}?action=prayers&name=홍길동&pin=1234`
+  → `{ ok, prayers:[{ id, name, text, time, prayCount, myPrayed, comments:[{name,text,time}] }], count, updatedAt }`
+  · 공개범위가 `교회 공동체`인 기도제목만 최신순. `목회자만`·`비공개 메모`는 절대 포함하지 않음.
+  · 구분코드(pin)는 어떤 응답에도 포함하지 않음.
 - `POST {API_URL}` · `Content-Type: text/plain;charset=utf-8` · 본문 JSON
   - `{ action:"toggle", name, pin, day, done }` → `{ ok, stats }`
-  - `{ action:"prayer", name, pin, scope, text }` → `{ ok, stats }`
-- 구분코드(pin, 뒷자리 4자리)는 `members` 목록에 절대 포함되지 않는다.
+  - `{ action:"prayer", name, pin, scope, text }` → `{ ok, stats, prayerId, prayers }`
+  - `{ action:"pray_toggle", name, pin, prayerId }` → `{ ok, stats, prayers }` (이미 눌렀으면 해제)
+  - `{ action:"prayer_comment", name, pin, prayerId, text }` → `{ ok, stats, prayers }` (댓글 최대 300자)
+  - `pray_toggle` / `prayer_comment`는 대상이 `교회 공동체` 기도제목일 때만 허용.
+- 구분코드(pin, 뒷자리 4자리)는 `members`·`prayers` 어느 응답에도 포함되지 않는다.
 - `doGet?action=ping` 으로 연결 확인 가능.

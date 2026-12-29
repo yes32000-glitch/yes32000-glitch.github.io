@@ -794,6 +794,249 @@ html, body {
 }
 .prayer-meta { font-size: 11.5px; color: var(--quiet); margin-top: 4px; }
 
+/* ── 기도 나눔 게시판 (기도제목 시트) ── */
+.prayer-form-card {
+  background: var(--gold-soft);
+  border-radius: 18px;
+  padding: 14px 14px 13px;
+  margin-bottom: 4px;
+}
+.prayer-form-lead {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gold);
+}
+.prayer-textarea {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  min-height: 86px;
+  margin: 0 0 10px;
+}
+.prayer-scope-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.prayer-scope-select {
+  margin: 6px 0 6px;
+  background: var(--card);
+}
+.prayer-scope-help {
+  margin: 0 2px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.prayer-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 20px 2px 9px;
+}
+.prayer-section-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.prayer-section-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.prayer-refresh-btn {
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--key);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.prayer-note {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--quiet);
+  text-align: center;
+}
+.prayer-note.warm { background: var(--gold-soft); color: var(--gold); }
+.prayer-link-btn {
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--key);
+  border-radius: 999px;
+  padding: 7px 13px;
+  margin-top: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.prayer-id-box {
+  background: var(--gold-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  text-align: center;
+}
+.prayer-id-box p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--gold);
+  font-weight: 600;
+}
+.prayer-id-box .prayer-link-btn { border-color: var(--gold); color: var(--gold); }
+.prayer-card {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 14px 14px 12px;
+  margin-bottom: 10px;
+}
+.prayer-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.prayer-author {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--key);
+}
+.prayer-time {
+  font-size: 12px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.prayer-text {
+  margin: 0 0 11px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.prayer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.pray-btn,
+.pray-comment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 140ms ease-out;
+}
+.pray-btn:active,
+.pray-comment-btn:active { transform: scale(0.96); }
+.pray-btn.active {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+  box-shadow: 0 2px 8px rgba(31, 74, 60, 0.25);
+}
+.pray-btn:disabled, .pray-comment-send:disabled { opacity: 0.6; }
+.pray-comment-btn.open { border-color: var(--key); color: var(--key); }
+.prayer-comments {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--edge);
+}
+.prayer-comment {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+}
+.prayer-comment-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--key);
+  margin-bottom: 3px;
+}
+.prayer-comment-meta span { font-size: 11.5px; font-weight: 500; color: var(--quiet); white-space: nowrap; }
+.prayer-comment-text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.prayer-comment-empty {
+  font-size: 13px;
+  color: var(--quiet);
+  padding: 2px 2px 8px;
+}
+.prayer-comment-form {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.prayer-comment-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+}
+.prayer-comment-input:focus { outline: 2px solid var(--key); outline-offset: -1px; }
+.prayer-comment-send {
+  border: none;
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 14px;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.prayer-comment-send:active { transform: scale(0.96); }
+.prayer-scope-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
 /* Web app additions: community badge · member list · toast */
 .day-badge {
   font-size: 12px;
@@ -1468,20 +1711,282 @@ function getPrayers() {
   catch { return []; }
 }
 
+/* ============================================================
+ *  기도제목 — 함께 나누는 기도 나눔(서버) + 이 기기 메모
+ * ============================================================ */
+let communityPrayers = [];
+let prayersState = "idle"; // idle | loading | ok | pending | error | local
+let prayersUpdatedAt = "";
+let openPrayerComments = {};
+let prayerCommentDrafts = {};
+let prayerBusy = {};
+let prayerDraftText = "";
+let prayerDraftScope = "교회 공동체";
+let prayersRequestSeq = 0;
+
+const PRAYER_SCOPES = ["교회 공동체", "목회자만", "비공개 메모"];
+
+function prayerScopeHelp(scope) {
+  if (scope === "교회 공동체") return "함께 나누는 기도제목에 올라가요. 성도님들이 함께 기도하고 댓글로 격려할 수 있어요.";
+  if (scope === "목회자만") return "목회자님께만 전달돼요. 함께 나누는 목록에는 올라가지 않아요.";
+  return "이 기기에만 조용히 저장돼요. 어디에도 보내지 않아요.";
+}
+
+function onPrayerScopeChange(sel) {
+  prayerDraftScope = (sel && sel.value) || "교회 공동체";
+  const help = document.getElementById("prayer-scope-help");
+  if (help) help.textContent = prayerScopeHelp(prayerDraftScope);
+}
+
+function saveLocalPrayer(text, scope, timeLabel, pending) {
+  const list = getPrayers();
+  list.unshift({ text: text, scope: scope, time: timeLabel, pending: !!pending });
+  localStorage.setItem("prayers_list", JSON.stringify(list));
+}
+
+function jsAttrStr(s) {
+  return esc(String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r/g, "\\r").replace(/\n/g, "\\n"));
+}
+
+function prayerCardHtml(p) {
+  const id = String(p.id == null ? "" : p.id);
+  const idAttr = esc(id);
+  const idJs = jsAttrStr(id);
+  const count = Number(p.prayCount) || 0;
+  const comments = Array.isArray(p.comments) ? p.comments : [];
+  const open = !!openPrayerComments[id];
+  const busy = prayerBusy[id];
+  let html = `<article class="prayer-card" data-prayer-id="${idAttr}">`;
+  html += `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-time">${esc(fmtUpdated(p.time))}</span></div>`;
+  html += `<p class="prayer-text">${esc(p.text)}</p>`;
+  html += `<div class="prayer-actions">`;
+  html += `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>`;
+  html += `<button type="button" class="pray-comment-btn${open ? " open" : ""}" onclick="togglePrayComments('${idJs}')">💬 댓글 (${comments.length})</button>`;
+  html += `</div>`;
+  if (open) {
+    html += `<div class="prayer-comments">`;
+    if (comments.length) {
+      html += comments.map(c => `<div class="prayer-comment"><div class="prayer-comment-meta">${esc(c.name)}<span>${esc(fmtUpdated(c.time))}</span></div><div class="prayer-comment-text">${esc(c.text)}</div></div>`).join("");
+    } else {
+      html += `<div class="prayer-comment-empty">아직 댓글이 없어요. 첫 마음을 남겨 주세요.</div>`;
+    }
+    const draft = prayerCommentDrafts[id] || "";
+    html += `<div class="prayer-comment-form">`;
+    html += `<input id="prayer-comment-input-${idAttr}" class="prayer-comment-input" type="text" maxlength="300" placeholder="격려와 기도의 한마디…" value="${esc(draft)}" oninput="setPrayerCommentDraft('${idJs}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sendPrayerComment('${idJs}');}">`;
+    html += `<button type="button" class="prayer-comment-send" onclick="sendPrayerComment('${idJs}')"${busy === "comment" ? " disabled" : ""}>등록</button>`;
+    html += `</div></div>`;
+  }
+  html += `</article>`;
+  return html;
+}
+
+function communityPrayerListHtml() {
+  const identityBox = hasIdentity() ? "" : `<div class="prayer-id-box"><p>이름과 구분코드를 설정하면 함께 기도하고 댓글을 나눌 수 있어요.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">이름 · 구분코드 설정</button></div>`;
+  let body = "";
+  if (prayersState === "loading" || prayersState === "idle") {
+    body = `<div class="prayer-note">함께 나누는 기도제목을 불러오고 있어요…</div>`;
+  } else if (prayersState === "local") {
+    body = `<div class="prayer-note warm">온라인 기도 나눔은 조금 뒤 열려요. 지금은 이 기기에 기도제목을 적어 두실 수 있어요.</div>`;
+  } else if (prayersState === "pending") {
+    body = `<div class="prayer-note warm">기도 나눔 연결을 준비하고 있어요. 조금 뒤 다시 열어 주세요.</div>`;
+  } else if (prayersState === "error") {
+    body = `<div class="prayer-note">기도제목을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.<br><button type="button" class="prayer-link-btn" onclick="loadCommunityPrayers()">다시 불러오기</button></div>`;
+  } else if (!communityPrayers.length) {
+    body = `<div class="prayer-note">아직 함께 나눈 기도제목이 없어요.<br>첫 기도제목을 남겨 주세요.</div>`;
+  } else {
+    body = communityPrayers.map(prayerCardHtml).join("");
+  }
+  return identityBox + body;
+}
+
+function localPrayerListHtml() {
+  const items = getPrayers().filter(p => p && (p.scope !== "교회 공동체" || p.pending));
+  if (!items.length) return `<p class="prayer-note">아직 이 기기에 적어 둔 기도제목이 없어요.</p>`;
+  return items.map(p => {
+    const label = (p.scope || "기도제목") + (p.pending ? " · 전송 대기" : "");
+    return `<div class="prayer-item"><span class="prayer-scope-tag">${esc(label)}</span>${esc(p.text)}<div class="prayer-meta">${esc(p.time || "")}</div></div>`;
+  }).join("");
+}
+
+function prayerSheetHtml() {
+  const sel = PRAYER_SCOPES.indexOf(prayerDraftScope) >= 0 ? prayerDraftScope : "교회 공동체";
+  const options = PRAYER_SCOPES.map(s => `<option value="${s}"${s === sel ? " selected" : ""}>${s}</option>`).join("");
+  return `
+    <div class="prayer-form-card">
+      <p class="prayer-form-lead">마음에 있는 기도제목을 적어 주세요.</p>
+      <textarea id="prayer-input" class="textarea-field prayer-textarea" maxlength="1000" placeholder="기도제목을 적어 주세요…" oninput="prayerDraftText=this.value">${esc(prayerDraftText)}</textarea>
+      <label for="prayer-scope" class="prayer-scope-label">공개 범위</label>
+      <select id="prayer-scope" class="select-field prayer-scope-select" onchange="onPrayerScopeChange(this)">${options}</select>
+      <p class="prayer-scope-help" id="prayer-scope-help">${esc(prayerScopeHelp(sel))}</p>
+      <button type="button" class="primary-btn" onclick="addPrayer()">기도제목 등록</button>
+    </div>
+    <div class="prayer-section-head">
+      <h4 class="prayer-section-title">함께 나누는 기도제목</h4>
+      <button type="button" class="prayer-refresh-btn" onclick="loadCommunityPrayers()">새로고침</button>
+    </div>
+    <div id="community-prayer-list">${communityPrayerListHtml()}</div>
+    <div class="prayer-section-head">
+      <h4 class="prayer-section-title">내가 적은 비공개·목회자 전달 기도 <span class="prayer-section-sub">(이 기기)</span></h4>
+    </div>
+    <div id="local-prayer-list">${localPrayerListHtml()}</div>`;
+}
+
+function renderCommunityPrayerList() {
+  if (currentSheet !== "prayer") return;
+  const el = document.getElementById("community-prayer-list");
+  if (el) el.innerHTML = communityPrayerListHtml();
+}
+
+function updateLocalPrayerList() {
+  if (currentSheet !== "prayer") return;
+  const el = document.getElementById("local-prayer-list");
+  if (el) el.innerHTML = localPrayerListHtml();
+}
+
+async function loadCommunityPrayers(opts) {
+  if (!API_URL) { prayersState = "local"; renderCommunityPrayerList(); return; }
+  const seq = ++prayersRequestSeq;
+  if (!communityPrayers.length && prayersState !== "pending") {
+    prayersState = "loading";
+    renderCommunityPrayerList();
+  }
+  try {
+    const me = getMe();
+    const params = { action: "prayers" };
+    if (me.name && me.pin) { params.name = me.name; params.pin = me.pin; }
+    const res = await fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (seq !== prayersRequestSeq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        prayersState = "pending";
+        communityPrayers = [];
+        renderCommunityPrayerList();
+        return;
+      }
+      throw new Error(msg || "불러오지 못했어요.");
+    }
+    communityPrayers = Array.isArray(data.prayers) ? data.prayers : [];
+    prayersUpdatedAt = data.updatedAt || "";
+    prayersState = "ok";
+  } catch (err) {
+    if (seq !== prayersRequestSeq) return;
+    if (prayersState !== "pending") prayersState = "error";
+  }
+  renderCommunityPrayerList();
+}
+
+async function prayerPost(payload) {
+  const me = getMe();
+  const bodyObj = Object.assign({ name: me.name, pin: me.pin }, payload);
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(bodyObj),
+    redirect: "follow"
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!data || !data.ok) throw new Error((data && data.error) || "요청을 처리하지 못했어요.");
+  if (data.stats) communityStats = data.stats;
+  return data;
+}
+
+async function togglePray(id) {
+  if (prayerBusy[id]) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 함께 기도할 수 있어요."); return; }
+  const p = communityPrayers.find(x => String(x.id) === String(id));
+  if (!p) return;
+  const prevMy = !!p.myPrayed;
+  const prevCount = Number(p.prayCount) || 0;
+  p.myPrayed = !prevMy;
+  p.prayCount = Math.max(0, prevCount + (p.myPrayed ? 1 : -1));
+  prayerBusy[id] = "pray";
+  renderCommunityPrayerList();
+  try {
+    const data = await prayerPost({ action: "pray_toggle", prayerId: id });
+    if (Array.isArray(data.prayers)) communityPrayers = data.prayers;
+    prayersState = "ok";
+  } catch (err) {
+    p.myPrayed = prevMy;
+    p.prayCount = prevCount;
+    showToast("잠시 연결이 원활하지 않았어요. 다시 눌러 주세요.");
+  } finally {
+    delete prayerBusy[id];
+    renderCommunityPrayerList();
+  }
+}
+
+function togglePrayComments(id) {
+  if (openPrayerComments[id]) delete openPrayerComments[id];
+  else openPrayerComments[id] = true;
+  renderCommunityPrayerList();
+  if (openPrayerComments[id]) {
+    setTimeout(() => {
+      const el = document.getElementById("prayer-comment-input-" + id);
+      if (el && el.focus) { try { el.focus(); } catch (e) {} }
+    }, 30);
+  }
+}
+
+function setPrayerCommentDraft(id, value) {
+  prayerCommentDrafts[id] = String(value == null ? "" : value);
+}
+
+async function sendPrayerComment(id) {
+  if (prayerBusy[id]) return;
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 댓글을 남길 수 있어요."); return; }
+  const text = String(prayerCommentDrafts[id] || "").trim();
+  if (!text) { showToast("댓글 내용을 한 줄 적어 주세요."); return; }
+  prayerBusy[id] = "comment";
+  renderCommunityPrayerList();
+  try {
+    const data = await prayerPost({ action: "prayer_comment", prayerId: id, text: text });
+    if (Array.isArray(data.prayers)) communityPrayers = data.prayers;
+    prayersState = "ok";
+    prayerCommentDrafts[id] = "";
+  } catch (err) {
+    showToast("댓글을 올리지 못했어요. 잠시 후 다시 남겨 주세요.");
+  } finally {
+    delete prayerBusy[id];
+    renderCommunityPrayerList();
+  }
+}
+
 function addPrayer() {
   const input = document.getElementById("prayer-input");
   const scopeEl = document.getElementById("prayer-scope");
-  const text = (input?.value || "").trim();
+  const text = (input && input.value ? input.value : "").trim();
   if (!text) { showToast("기도제목을 입력해 주세요."); return; }
-  const scope = scopeEl?.value || "목회자만";
-  const list = getPrayers();
-  list.unshift({ text, scope, time: new Date().toLocaleDateString("ko-KR") });
-  localStorage.setItem("prayers_list", JSON.stringify(list));
-  if (API_URL) {
-    if (hasIdentity()) sendPrayer(text, scope);
-    else showToast("이 기기에만 저장했어요. 이름·구분코드를 설정하면 교회에도 함께 전달됩니다.");
+  const scope = (scopeEl && PRAYER_SCOPES.indexOf(scopeEl.value) >= 0) ? scopeEl.value : "교회 공동체";
+  const timeLabel = new Date().toLocaleDateString("ko-KR");
+
+  prayerDraftText = "";
+  if (input) input.value = "";
+
+  if (scope === "비공개 메모") {
+    saveLocalPrayer(text, scope, timeLabel, false);
+    updateLocalPrayerList();
+    showToast("이 기기에만 조용히 적어 두었어요.");
+    return;
   }
-  openSheet("prayer");
+  if (scope === "목회자만") {
+    saveLocalPrayer(text, scope, timeLabel, false);
+    updateLocalPrayerList();
+    if (API_URL && hasIdentity()) sendPrayer(text, scope, timeLabel);
+    else showToast(hasIdentity() ? "이 기기에 저장했어요." : "이 기기에 저장했어요. 이름·구분코드를 설정하면 목회자님께도 전달돼요.");
+    return;
+  }
+  // 교회 공동체
+  if (API_URL && hasIdentity()) {
+    sendPrayer(text, scope, timeLabel);
+  } else {
+    saveLocalPrayer(text, scope, timeLabel, true);
+    updateLocalPrayerList();
+    showToast(hasIdentity() ? "이 기기에 저장했어요." : "이름·구분코드를 설정하면 함께 나눔에 올릴 수 있어요. 지금은 이 기기에 저장했어요.");
+  }
 }
 
 function getGalleryPosts() {
@@ -1529,7 +2034,7 @@ function openSheet(kind) {
     sermon: ["주일설교", `<div class="sheet-kv"><strong>최근 주일예배 설교</strong>유튜브 채널 「한미연의 건빵한봉지」에서 다시 볼 수 있습니다.</div><a class="link-btn" href="https://www.youtube.com/@%ED%95%9C%EB%AF%B8%EC%97%B0%EC%9D%98%EA%B1%B4%EB%B9%B5%ED%95%9C%EB%B4%89%EC%A7%80/streams" target="_blank" rel="noopener">주일설교 영상 보러 가기</a>`],
     offering: ["헌금하기", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">마음으로 드리는 헌금을 아래 계좌로 보내실 수 있습니다. 복사 버튼을 누르면 계좌번호가 바로 복사됩니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>국민은행</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">895401-00-036860</span></div><button type="button" onclick="copyAccount('89540100036860','국민은행')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>농협</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">351-1236-5720-93</span></div><button type="button" onclick="copyAccount('3511236572093','농협')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13px;color:var(--quiet);margin:10px 0 0;line-height:1.5;">※ 입금하실 때 성함 뒤에 헌금 종류(십일조, 감사, 주일 등)를 함께 적어 주시면 확인에 큰 도움이 됩니다.</p><a class="link-btn" style="margin-top:12px;" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
     community: ["한빛교회 공동체 통독", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">현재는 개인 기기에서 작동하는 시제품입니다. 전체 성도의 실제 참여 인원과 평균 진도는 회원 로그인 및 공용 데이터베이스 연결 후 집계됩니다.</p><div class="community-stats"><div class="community-stat"><span>참여 성도</span><strong style="font-size:17px;">연결 대기</strong></div><div class="community-stat"><span>오늘 완료</span><strong style="font-size:17px;">연결 대기</strong></div></div>`],
-    prayer: ["기도제목", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">${(API_URL && hasIdentity()) ? "함께 기도받고 싶은 내용을 적어 주시면 소중히 기도할게요." : "함께 기도받고 싶은 내용을 적어 두고 수시로 꺼내 기도하세요. (이 기기에 저장됩니다)"}</p><textarea id="prayer-input" class="textarea-field" placeholder="기도제목을 적어 주세요..."></textarea><label style="display:block;font-size:13.5px;font-weight:700;margin-top:10px;color:var(--text);">공개 범위</label><select id="prayer-scope" class="select-field"><option>목회자만</option><option>교회 공동체</option><option>비공개 메모</option></select><button class="primary-btn" onclick="addPrayer()">기도제목 등록</button><div style="margin-top:16px;">${getPrayers().map(p => `<div class="prayer-item">${esc(p.text)}<div class="prayer-meta">${p.scope ? `공개 범위: ${esc(p.scope)} · ` : ""}${esc(p.time)}</div></div>`).join("") || `<p style="font-size:14px;color:var(--quiet);text-align:center;">아직 저장된 기도제목이 없어요.</p>`}</div>`],
+    prayer: ["기도제목", prayerSheetHtml()],
     "gallery-church": ["교회 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">사진 업로드와 공개 기능은 서버 저장소·관리자 승인 연동 후 사용할 수 있어요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 행사 이름"><button class="outline-btn" onclick="addGalleryPost('교회 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "교회 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>공식 행사와 사역 사진</strong>주일예배, 절기 행사, 전도·사역 사진 (서버 연동 예정)</div>`}</div>`],
     "gallery-free": ["자유 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">성도들이 사진을 올리고 서로 나누는 공간이에요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 짧은 설명"><button class="outline-btn" onclick="addGalleryPost('자유 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "자유 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>성도들의 사진과 추억</strong>일상 속 감사와 은혜의 순간 (서버 연동 예정)</div>`}</div>`],
     admin: ["관리자 대시보드", `<p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">실제 성도 계정·권한·게시물 승인 및 공동체 통계는 서버 연동 후 활성화됩니다. 현재 시제품 데이터는 이 기기에 저장됩니다.</p><div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div><div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div><div class="sheet-kv"><strong>갤러리 게시 초안</strong>${getGalleryPosts().length}건</div><div class="sheet-kv"><strong>교회 자료 관리</strong>교회소식 · 예배위원 · 주보 파일 (서버 연동 예정)</div>`]
@@ -1545,6 +2050,7 @@ function openSheet(kind) {
   body.innerHTML = html;
   document.getElementById("sheet-backdrop").classList.add("open");
   if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
+  if (kind === "prayer") loadCommunityPrayers();
 }
 
 function closeSheet() {
@@ -1821,26 +2327,33 @@ async function syncToggle(day, done) {
   }
 }
 
-async function sendPrayer(text, scope) {
-  const me = getMe();
+async function sendPrayer(text, scope, timeLabel) {
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "prayer", name: me.name, pin: me.pin, scope: scope, text: text }),
-      redirect: "follow"
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    if (!data || !data.ok) throw new Error((data && data.error) || "저장 실패");
-    if (data.stats) communityStats = data.stats;
+    const data = await prayerPost({ action: "prayer", scope: scope, text: text });
     syncState = "synced";
     updateCommunityUI();
-    showToast("기도제목이 잘 저장되었어요.");
+    if (scope === "교회 공동체") {
+      if (Array.isArray(data.prayers)) {
+        communityPrayers = data.prayers;
+        prayersState = "ok";
+        showToast("기도제목을 함께 나눔에 올렸어요.");
+      } else {
+        showToast("기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요.");
+      }
+      renderCommunityPrayerList();
+    } else {
+      showToast("기도제목이 목회자님께 잘 전달되었어요.");
+    }
   } catch (err) {
     syncState = "error";
     renderMe();
-    showToast("잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요.");
+    if (scope === "교회 공동체") {
+      saveLocalPrayer(text, scope, timeLabel || new Date().toLocaleDateString("ko-KR"), true);
+      updateLocalPrayerList();
+      showToast("잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 조금 뒤 다시 올려 주세요.");
+    } else {
+      showToast("잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요.");
+    }
   }
 }
 
@@ -1853,6 +2366,7 @@ updateCommunityUI();
 if (API_URL) refreshStats();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && API_URL) refreshStats();
+  if (document.visibilityState === "visible" && currentSheet === "prayer") loadCommunityPrayers();
 });
 </script>
 </body>
