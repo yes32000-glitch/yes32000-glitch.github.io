@@ -1527,7 +1527,7 @@ function openSheet(kind) {
     servers: ["1월 예배위원 · 주일기도", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">2027년 1월 주일예배 대표기도 순서입니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 3일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">이태경</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 10일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">한겨레</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 17일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김영웅</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 24일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">송소안</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 31일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김환성</span></div>`],
     smallgroup: ["소그룹 나눔", `<div class="sheet-kv"><strong>GBS 나눔 안내</strong>주일예배 후 소그룹별로 모여 말씀과 삶을 나눕니다.</div><p style="font-size:13.5px;color:var(--quiet);">오늘 읽은 말씀 중 가장 마음에 남은 구절과 한 주 실천할 일을 나눠 보세요.</p>`],
     sermon: ["주일설교", `<div class="sheet-kv"><strong>최근 주일예배 설교</strong>유튜브 채널 「한미연의 건빵한봉지」에서 다시 볼 수 있습니다.</div><a class="link-btn" href="https://www.youtube.com/@%ED%95%9C%EB%AF%B8%EC%97%B0%EC%9D%98%EA%B1%B4%EB%B9%B5%ED%95%9C%EB%B4%89%EC%A7%80/streams" target="_blank" rel="noopener">주일설교 영상 보러 가기</a>`],
-    offering: ["헌금하기", `<div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13.5px;color:var(--quiet);">정확한 계좌번호와 온라인 안내 링크는 한빛교회 홈페이지 후원 안내에서 확인하실 수 있습니다.</p><a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
+    offering: ["헌금하기", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">마음으로 드리는 헌금을 아래 계좌로 보내실 수 있습니다. 복사 버튼을 누르면 계좌번호가 바로 복사됩니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>국민은행</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">895401-00-036860</span></div><button type="button" onclick="copyAccount('89540100036860','국민은행')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>농협</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">351-1236-5720-93</span></div><button type="button" onclick="copyAccount('3511236572093','농협')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13px;color:var(--quiet);margin:10px 0 0;line-height:1.5;">※ 입금하실 때 성함 뒤에 헌금 종류(십일조, 감사, 주일 등)를 함께 적어 주시면 확인에 큰 도움이 됩니다.</p><a class="link-btn" style="margin-top:12px;" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
     community: ["한빛교회 공동체 통독", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">현재는 개인 기기에서 작동하는 시제품입니다. 전체 성도의 실제 참여 인원과 평균 진도는 회원 로그인 및 공용 데이터베이스 연결 후 집계됩니다.</p><div class="community-stats"><div class="community-stat"><span>참여 성도</span><strong style="font-size:17px;">연결 대기</strong></div><div class="community-stat"><span>오늘 완료</span><strong style="font-size:17px;">연결 대기</strong></div></div>`],
     prayer: ["기도제목", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">${(API_URL && hasIdentity()) ? "함께 기도받고 싶은 내용을 적어 주시면 소중히 기도할게요." : "함께 기도받고 싶은 내용을 적어 두고 수시로 꺼내 기도하세요. (이 기기에 저장됩니다)"}</p><textarea id="prayer-input" class="textarea-field" placeholder="기도제목을 적어 주세요..."></textarea><label style="display:block;font-size:13.5px;font-weight:700;margin-top:10px;color:var(--text);">공개 범위</label><select id="prayer-scope" class="select-field"><option>목회자만</option><option>교회 공동체</option><option>비공개 메모</option></select><button class="primary-btn" onclick="addPrayer()">기도제목 등록</button><div style="margin-top:16px;">${getPrayers().map(p => `<div class="prayer-item">${esc(p.text)}<div class="prayer-meta">${p.scope ? `공개 범위: ${esc(p.scope)} · ` : ""}${esc(p.time)}</div></div>`).join("") || `<p style="font-size:14px;color:var(--quiet);text-align:center;">아직 저장된 기도제목이 없어요.</p>`}</div>`],
     "gallery-church": ["교회 갤러리", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">사진 업로드와 공개 기능은 서버 저장소·관리자 승인 연동 후 사용할 수 있어요. 시제품에서는 게시글 초안을 미리 등록할 수 있습니다.</p><input id="gallery-post-input" class="input-field" placeholder="사진 제목이나 행사 이름"><button class="outline-btn" onclick="addGalleryPost('교회 갤러리')">게시글 미리 등록</button><div style="margin-top:14px;">${getGalleryPosts().filter(p => p.type === "교회 갤러리").map(p => `<div class="sheet-kv"><strong>${esc(p.title)}</strong>사진 업로드 연결 대기 · ${esc(p.time)}</div>`).join("") || `<div class="sheet-kv"><strong>공식 행사와 사역 사진</strong>주일예배, 절기 행사, 전도·사역 사진 (서버 연동 예정)</div>`}</div>`],
@@ -1559,6 +1559,25 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 let toastTimer = null;
+function copyAccount(num, bank) {
+  const done = () => showToast(`${bank} 계좌번호를 복사했어요!`);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(num).then(done).catch(() => fallbackCopy(num, done));
+  } else {
+    fallbackCopy(num, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  if (cb) cb();
+}
 function showToast(msg) {
   const el = document.getElementById("toast");
   if (!el) return;
