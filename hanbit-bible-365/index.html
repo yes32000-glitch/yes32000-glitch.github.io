@@ -898,6 +898,61 @@ html, body {
   font-weight: 600;
 }
 .prayer-id-box .prayer-link-btn { border-color: var(--gold); color: var(--gold); }
+
+/* ── 홈 화면: 함께 나누는 기도 미리보기 카드 ── */
+.section-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--key);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 6px 2px;
+  margin: -6px 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.prayer-preview-card {
+  background: #F5F3EE;
+  border: 1.5px solid #D1D8D0;
+  border-radius: 22px;
+  padding: 16px 16px 6px;
+  margin-bottom: 18px;
+}
+.prayer-preview-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 14px 12px;
+  margin-bottom: 10px;
+}
+.prayer-preview-text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--text);
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prayer-preview-note {
+  margin: 0 0 10px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--quiet);
+  text-align: center;
+}
+@media (prefers-color-scheme: dark) {
+  .prayer-preview-card { background: var(--card); border-color: var(--line); }
+  .prayer-preview-item { background: var(--fill); }
+  .prayer-preview-note { background: var(--fill); }
+}
 .prayer-card {
   background: var(--fill);
   border-radius: 16px;
@@ -1195,10 +1250,27 @@ html, body {
     </div>
 
     <div class="section-head">
+      <h2 class="section-title">함께 나누는 기도</h2>
+      <button class="section-link-btn" type="button" onclick="openSheet('prayer')">전체 보기 →</button>
+    </div>
+
+    <div class="prayer-preview-card" id="home-prayer-preview">
+      <p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있어요…</p>
+    </div>
+
+    <div class="section-head">
       <h2 class="section-title">교회 생활</h2>
     </div>
 
     <div class="life-grid">
+      <button class="life-tile" onclick="openSheet('prayer')">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3.3c0 5.5-7.5 10.2-7.5 10.2Z"></path>
+          <path d="M12 10.5v4.5"></path>
+          <path d="m9.8 14.5 2.2-2.2 2.2 2.2"></path>
+        </svg>
+        <span>기도제목</span>
+      </button>
       <button class="life-tile" onclick="openSheet('news')">
         <svg class="glyph"><use href="#glyph-megaphone"></use></svg>
         <span>교회소식</span>
@@ -1238,14 +1310,6 @@ html, body {
           <path d="m17 18 3.5-2.5a1.6 1.6 0 0 1 2 2.5L18 22"></path>
         </svg>
         <span>헌금하기</span>
-      </button>
-      <button class="life-tile" onclick="openSheet('prayer')">
-        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3.3c0 5.5-7.5 10.2-7.5 10.2Z"></path>
-          <path d="M12 10.5v4.5"></path>
-          <path d="m9.8 14.5 2.2-2.2 2.2 2.2"></path>
-        </svg>
-        <span>기도제목</span>
       </button>
     </div>
 
@@ -1799,6 +1863,44 @@ function communityPrayerListHtml() {
   return identityBox + body;
 }
 
+/* 홈 화면의 '함께 나누는 기도' 미리보기 카드 — 최신 교회 공동체 기도제목 최대 2건 */
+function homePrayerPreviewHtml() {
+  if (prayersState === "loading" || prayersState === "idle") {
+    return `<p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있어요…</p>`;
+  }
+  if (prayersState === "pending") {
+    return `<p class="prayer-preview-note">기도 나눔을 준비하고 있어요. 조금 뒤 다시 보여 드릴게요.</p>`;
+  }
+  if (prayersState === "error") {
+    return `<p class="prayer-preview-note">기도제목을 불러오지 못했어요. 잠시 후 다시 보여 드릴게요.</p>`;
+  }
+  const items = communityPrayers
+    .filter(p => p && (!p.scope || p.scope === "교회 공동체"))
+    .slice(0, 2);
+  if (!items.length) {
+    return `<p class="prayer-preview-note">아직 함께 나눈 기도제목이 없어요. 첫 기도제목을 남겨 주세요.</p>`;
+  }
+  return items.map(p => {
+    const id = String(p.id == null ? "" : p.id);
+    const idJs = jsAttrStr(id);
+    const count = Number(p.prayCount) || 0;
+    const comments = Array.isArray(p.comments) ? p.comments : [];
+    const busy = prayerBusy[id];
+    return `<article class="prayer-preview-item">` +
+      `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-time">${esc(fmtUpdated(p.time))}</span></div>` +
+      `<p class="prayer-preview-text">${esc(p.text)}</p>` +
+      `<div class="prayer-actions">` +
+      `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>` +
+      `<button type="button" class="pray-comment-btn" onclick="openSheet('prayer')">💬 댓글 (${comments.length})</button>` +
+      `</div></article>`;
+  }).join("");
+}
+
+function renderPrayerPreview() {
+  const el = document.getElementById("home-prayer-preview");
+  if (el) el.innerHTML = homePrayerPreviewHtml();
+}
+
 function deleteLocalPrayer(index) {
   const list = getPrayers();
   if (index < 0 || index >= list.length) return;
@@ -1845,6 +1947,7 @@ function prayerSheetHtml() {
 }
 
 function renderCommunityPrayerList() {
+  renderPrayerPreview();
   if (currentSheet !== "prayer") return;
   const el = document.getElementById("community-prayer-list");
   if (el) el.innerHTML = communityPrayerListHtml();
@@ -2305,6 +2408,7 @@ function updateCommunityUI() {
   const fill = document.getElementById("community-fill");
   if (fill) fill.style.width = (s ? Math.max(0, Math.min(100, Number(s.avgPct) || 0)) : 0) + "%";
   setText("community-note", communityNote());
+  renderPrayerPreview();
   rerenderOpenSheet();
 }
 function rerenderOpenSheet() {
@@ -2376,10 +2480,13 @@ async function sendPrayer(text, scope, timeLabel) {
 renderAll();
 renderMe();
 updateCommunityUI();
+renderPrayerPreview();
 if (API_URL) refreshStats();
+if (API_URL) loadCommunityPrayers();
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && API_URL) refreshStats();
-  if (document.visibilityState === "visible" && currentSheet === "prayer") loadCommunityPrayers();
+  if (document.visibilityState !== "visible") return;
+  if (API_URL) refreshStats();
+  if (API_URL || currentSheet === "prayer") loadCommunityPrayers();
 });
 </script>
 </body>
