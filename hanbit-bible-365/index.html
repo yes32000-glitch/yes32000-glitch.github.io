@@ -1799,12 +1799,25 @@ function communityPrayerListHtml() {
   return identityBox + body;
 }
 
+function deleteLocalPrayer(index) {
+  const list = getPrayers();
+  if (index < 0 || index >= list.length) return;
+  list.splice(index, 1);
+  localStorage.setItem("prayers_list", JSON.stringify(list));
+  updateLocalPrayerList();
+  showToast("이 기기에서 기도제목을 지웠어요.");
+}
+
 function localPrayerListHtml() {
-  const items = getPrayers().filter(p => p && (p.scope !== "교회 공동체" || p.pending));
+  const raw = getPrayers();
+  const items = [];
+  raw.forEach((p, idx) => {
+    if (p && (p.scope !== "교회 공동체" || p.pending)) items.push({ p, idx });
+  });
   if (!items.length) return `<p class="prayer-note">아직 이 기기에 적어 둔 기도제목이 없어요.</p>`;
-  return items.map(p => {
+  return items.map(({ p, idx }) => {
     const label = (p.scope || "기도제목") + (p.pending ? " · 전송 대기" : "");
-    return `<div class="prayer-item"><span class="prayer-scope-tag">${esc(label)}</span>${esc(p.text)}<div class="prayer-meta">${esc(p.time || "")}</div></div>`;
+    return `<div class="prayer-item"><span class="prayer-scope-tag">${esc(label)}</span>${esc(p.text)}<div class="prayer-meta" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><span>${esc(p.time || "")}</span><button type="button" onclick="deleteLocalPrayer(${idx})" style="border:1px solid var(--edge);background:transparent;color:var(--quiet);font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer;">삭제</button></div></div>`;
   }).join("");
 }
 
