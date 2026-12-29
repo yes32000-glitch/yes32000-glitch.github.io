@@ -1414,7 +1414,7 @@ html, body {
     </div>
 
     <div class="prayer-preview-card" id="home-prayer-preview">
-      <p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있어요…</p>
+      <p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있습니다…</p>
     </div>
 
     <div class="section-head">
@@ -1534,7 +1534,7 @@ html, body {
 
       <div class="reading-note-box">
         <div class="reading-note-label">묵상 가이드</div>
-        <div id="read-guide">오늘 본문에서 하나님은 어떤 분으로 나타나시나요? 내 삶에 붙잡고 싶은 말씀 한 절을 골라 마음에 새겨 보세요.</div>
+        <div id="read-guide">오늘 본문에서 하나님은 어떤 분으로 나타나시나요? 내 삶에 붙잡고 싶은 말씀 한 절을 골라 마음에 새겨 보시기 바랍니다.</div>
       </div>
 
       <button class="primary-btn" id="read-toggle-btn" onclick="toggleDayComplete(selectedDay)">
@@ -1954,15 +1954,15 @@ const PRAYER_PHOTO_MAX_SIDE = 1200;      // 긴 변 최대 1200px
 const PRAYER_PHOTO_JPEG_QUALITY = 0.78;  // JPEG 품질 0.78
 
 function prayerScopeHelp(scope) {
-  if (scope === "교회 공동체") return "함께 나누는 기도제목에 올라가요. 성도님들이 함께 기도하고 댓글로 격려할 수 있어요.";
-  if (scope === "목회자만") return "목회자님께만 전달돼요. 함께 나누는 목록에는 올라가지 않아요.";
-  return "이 기기에만 조용히 저장돼요. 어디에도 보내지 않아요.";
+  if (scope === "교회 공동체") return "함께 나누는 기도제목에 올라가요. 성도님들이 함께 기도하고 댓글로 격려할 수 있습니다.";
+  if (scope === "목회자만") return "목회자님께만 전달돼요. 함께 나누는 목록에는 올라가지 않습니다.";
+  return "이 기기에만 조용히 저장돼요. 어디에도 보내지 않습니다.";
 }
 
 function prayerPhotoHelp(scope) {
-  if (scope === "비공개 메모") return "비공개 메모는 이 기기에만 저장돼요. 사진은 함께 저장되지 않아요.";
-  if (scope === "목회자만") return "사진은 최대 5장까지 올릴 수 있어요. 목회자님께만 전달되고 함께 나눔 목록에는 보이지 않아요.";
-  return "사진은 최대 5장까지 올릴 수 있어요. 올린 사진은 함께 나눔 목록에 위에서 아래로 차례대로 보여요.";
+  if (scope === "비공개 메모") return "비공개 메모는 이 기기에만 저장돼요. 사진은 함께 저장되지 않습니다.";
+  if (scope === "목회자만") return "사진은 최대 5장까지 올릴 수 있어요. 목회자님께만 전달되고 함께 나눔 목록에는 보이지 않습니다.";
+  return "사진은 최대 5장까지 올릴 수 있어요. 올린 사진은 함께 나눔 목록에 위에서 아래로 차례대로 보입니다.";
 }
 
 function onPrayerScopeChange(sel) {
@@ -2048,7 +2048,7 @@ function onPrayerPhotosSelected(input) {
     if (failed > 0 && failed === take.length) {
       showToast("사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.");
     } else if (over) {
-      showToast("사진은 최대 5장까지예요. " + (take.length - failed) + "장만 추가했어요.");
+      showToast("사진은 최대 5장까지예요. " + (take.length - failed) + "장만 추가했습니다.");
     } else if (failed > 0) {
       showToast("일부 사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.");
     }
@@ -2165,12 +2165,12 @@ function prayerCardHtml(p) {
 }
 
 function communityPrayerListHtml() {
-  const identityBox = hasIdentity() ? "" : `<div class="prayer-id-box"><p>이름과 구분코드를 설정하면 함께 기도하고 댓글을 나눌 수 있어요.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">이름 · 구분코드 설정</button></div>`;
+  const identityBox = hasIdentity() ? "" : `<div class="prayer-id-box"><p>이름과 구분코드를 설정하면 함께 기도하고 댓글을 나눌 수 있습니다.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">이름 · 구분코드 설정</button></div>`;
   let body = "";
   if (prayersState === "loading" || prayersState === "idle") {
-    body = `<div class="prayer-note">함께 나누는 기도제목을 불러오고 있어요…</div>`;
+    body = `<div class="prayer-note">함께 나누는 기도제목을 불러오고 있습니다…</div>`;
   } else if (prayersState === "local") {
-    body = `<div class="prayer-note warm">온라인 기도 나눔은 조금 뒤 열려요. 지금은 이 기기에 기도제목을 적어 두실 수 있어요.</div>`;
+    body = `<div class="prayer-note warm">온라인 기도 나눔은 조금 뒤 열려요. 지금은 이 기기에 기도제목을 적어 두실 수 있습니다.</div>`;
   } else if (prayersState === "pending") {
     body = `<div class="prayer-note warm">기도 나눔 연결을 준비하고 있어요. 조금 뒤 다시 열어 주세요.</div>`;
   } else if (prayersState === "error") {
@@ -2186,13 +2186,13 @@ function communityPrayerListHtml() {
 /* 홈 화면의 '함께 나누는 기도' 미리보기 카드 — 최신 교회 공동체 기도제목 최대 2건 */
 function homePrayerPreviewHtml() {
   if (prayersState === "loading" || prayersState === "idle") {
-    return `<p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있어요…</p>`;
+    return `<p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있습니다…</p>`;
   }
   if (prayersState === "pending") {
-    return `<p class="prayer-preview-note">기도 나눔을 준비하고 있어요. 조금 뒤 다시 보여 드릴게요.</p>`;
+    return `<p class="prayer-preview-note">기도 나눔을 준비하고 있어요. 조금 뒤 다시 보여 드리겠습니다.</p>`;
   }
   if (prayersState === "error") {
-    return `<p class="prayer-preview-note">기도제목을 불러오지 못했어요. 잠시 후 다시 보여 드릴게요.</p>`;
+    return `<p class="prayer-preview-note">기도제목을 불러오지 못했어요. 잠시 후 다시 보여 드리겠습니다.</p>`;
   }
   const items = communityPrayers
     .filter(p => p && (!p.scope || p.scope === "교회 공동체"))
@@ -2417,14 +2417,14 @@ function addPrayer() {
   if (scope === "비공개 메모") {
     saveLocalPrayer(text, scope, timeLabel, false);
     updateLocalPrayerList();
-    showToast(hadPhotos ? "이 기기에만 조용히 적어 두었어요. 사진은 비공개 메모와 함께 저장되지 않아요." : "이 기기에만 조용히 적어 두었어요.");
+    showToast(hadPhotos ? "이 기기에만 조용히 적어 두었어요. 사진은 비공개 메모와 함께 저장되지 않습니다." : "이 기기에만 조용히 적어 두었어요.");
     return;
   }
   if (scope === "목회자만") {
     saveLocalPrayer(text, scope, timeLabel, false);
     updateLocalPrayerList();
     if (API_URL && hasIdentity()) sendPrayer(text, scope, timeLabel, photos);
-    else showToast(hasIdentity() ? "이 기기에 저장했어요." : "이 기기에 저장했어요. 이름·구분코드를 설정하면 목회자님께도 전달돼요.");
+    else showToast(hasIdentity() ? "이 기기에 저장했어요." : "이 기기에 저장했어요. 이름·구분코드를 설정하면 목회자님께도 전달됩니다.");
     return;
   }
   // 교회 공동체
@@ -2433,8 +2433,8 @@ function addPrayer() {
   } else {
     saveLocalPrayer(text, scope, timeLabel, true);
     updateLocalPrayerList();
-    const baseMsg = hasIdentity() ? "이 기기에 저장했어요." : "이름·구분코드를 설정하면 함께 나눔에 올릴 수 있어요. 지금은 이 기기에 저장했어요.";
-    showToast(hadPhotos ? baseMsg + " 사진은 함께 저장되지 않았어요." : baseMsg);
+    const baseMsg = hasIdentity() ? "이 기기에 저장했어요." : "이름·구분코드를 설정하면 함께 나눔에 올릴 수 있어요. 지금은 이 기기에 저장했습니다.";
+    showToast(hadPhotos ? baseMsg + " 사진은 함께 저장되지 않았습니다." : baseMsg);
   }
 }
 
@@ -2776,20 +2776,20 @@ async function sendPrayer(text, scope, timeLabel, photos) {
         communityPrayers = data.prayers;
         prayersState = "ok";
         if (sentPhotos > 0) {
-          if (savedPhotos === null) showToast("기도제목은 함께 나눔에 올렸어요. 사진은 아직 함께 올라가지 않았어요.");
-          else if (savedPhotos < sentPhotos) showToast(`기도제목은 올렸어요. 사진은 ${savedPhotos}장만 함께 올라갔어요.`);
+          if (savedPhotos === null) showToast("기도제목은 함께 나눔에 올렸어요. 사진은 아직 함께 올라가지 않았습니다.");
+          else if (savedPhotos < sentPhotos) showToast(`기도제목은 올렸어요. 사진은 ${savedPhotos}장만 함께 올라갔습니다.`);
           else showToast("사진과 함께 기도제목을 올렸어요.");
         } else {
           showToast("기도제목을 함께 나눔에 올렸어요.");
         }
       } else {
-        showToast(sentPhotos > 0 ? "기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요. 사진은 아직 함께 올라가지 않았어요." : "기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요.");
+        showToast(sentPhotos > 0 ? "기도제목을 올렸어요. 함께 나눔 목록은 곧 연결돼요. 사진은 아직 함께 올라가지 않았습니다." : "기도제목을 올렸어요. 함께 나눔 목록은 곧 연결됩니다.");
       }
       renderCommunityPrayerList();
     } else {
       if (sentPhotos > 0) {
-        if (savedPhotos === null) showToast("기도제목은 목회자님께 전달되었어요. 사진은 아직 함께 전달되지 않았어요.");
-        else if (savedPhotos < sentPhotos) showToast(`기도제목은 목회자님께 전달되었어요. 사진은 ${savedPhotos}장만 함께 전달되었어요.`);
+        if (savedPhotos === null) showToast("기도제목은 목회자님께 전달되었어요. 사진은 아직 함께 전달되지 않았습니다.");
+        else if (savedPhotos < sentPhotos) showToast(`기도제목은 목회자님께 전달되었어요. 사진은 ${savedPhotos}장만 함께 전달되었습니다.`);
         else showToast("사진과 함께 목회자님께 잘 전달되었어요.");
       } else {
         showToast("기도제목이 목회자님께 잘 전달되었어요.");
@@ -2806,7 +2806,7 @@ async function sendPrayer(text, scope, timeLabel, photos) {
         : "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 조금 뒤 다시 올려 주세요.");
     } else {
       showToast(list.length
-        ? "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 사진은 함께 전달되지 않았어요."
+        ? "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요. 사진은 함께 전달되지 않았습니다."
         : "잠시 연결이 원활하지 않아 이 기기에 먼저 저장했어요.");
     }
   }
