@@ -944,6 +944,29 @@ html, body {
 }
 .prayer-id-box .prayer-link-btn { border-color: var(--gold); color: var(--gold); }
 
+/* ── 관리자 대시보드: 목회자만 기도제목 (v6, 서버에서 관리자 확인 후에만 전달) ── */
+.pastor-prayer-note {
+  margin: -2px 2px 10px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.55;
+}
+.pastor-prayer-card { border: 1px solid var(--line); }
+.pastor-prayer-card .prayer-text:last-child { margin-bottom: 0; }
+.pastor-prayer-photo-item { display: block; margin-top: 8px; }
+.pastor-prayer-photo-item a img { margin-top: 0; }
+.pastor-prayer-photo-fallback {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--key);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+.pastor-prayer-photo-item.failed img { display: none; }
+.pastor-prayer-photo-item.failed .pastor-prayer-photo-fallback { display: inline-block; }
+
 /* ── 홈 화면: 함께 나누는 기도 미리보기 카드 ── */
 .section-link-btn {
   border: none;
@@ -3320,6 +3343,7 @@ function openSheet(kind) {
   document.getElementById("sheet-backdrop").classList.add("open");
   if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
   if (kind === "prayer" || (kind === "admin" && API_URL)) loadCommunityPrayers();
+  if (kind === "admin" && API_URL) loadPastorPrayers();
 }
 
 function closeSheet() {
@@ -3560,6 +3584,120 @@ function adminPrayerSummaryHtml() {
 
 let adminRefreshing = false;
 
+/* ── 관리자 대시보드: '목회자만' 기도제목 (v6) ──
+ * 서버(GET ?action=pastor_prayers)에서 설정 탭의 관리자 이름·구분코드와 일치할 때만
+ * '목회자만' 기도제목을 돌려줍니다. 이 파일에는 관리자 코드·비밀번호를 절대 넣지 않습니다.
+ * 조회에는 이 기기의 '내 정보'(localStorage) 이름·구분코드를 그대로 씁니다. */
+let pastorPrayers = [];
+let pastorPrayersState = "idle"; // idle | loading | ok | pending | denied | unset | error | local
+let pastorPrayersUpdatedAt = "";
+let pastorPrayersRequestSeq = 0;
+
+function drivePhotoViewUrl(url) {
+  const u = String(url == null ? "" : url);
+  const m = /[?&]id=([A-Za-z0-9_-]+)/.exec(u);
+  return m ? `https://drive.google.com/file/d/${m[1]}/view` : u;
+}
+
+function pastorPrayerPhotosHtml(photos) {
+  if (!Array.isArray(photos) || !photos.length) return "";
+  return photos.map((u, i) => {
+    const url = String(u == null ? "" : u);
+    if (!url) return "";
+    const view = drivePhotoViewUrl(url);
+    return `<div class="pastor-prayer-photo-item">` +
+      `<a href="${esc(view)}" target="_blank" rel="noopener" aria-label="목회자만 기도제목 사진 ${i + 1} 크게 보기"><img class="prayer-photo" src="${esc(url)}" alt="목회자만 기도제목 사진 ${i + 1}" loading="lazy" onerror="this.closest('.pastor-prayer-photo-item').classList.add('failed')"></a>` +
+      `<a class="pastor-prayer-photo-fallback" href="${esc(view)}" target="_blank" rel="noopener">드라이브에서 사진 보기</a>` +
+      `</div>`;
+  }).join("");
+}
+
+function pastorPrayerCardHtml(p) {
+  if (!p || typeof p !== "object") return "";
+  const id = String(p.id == null ? "" : p.id);
+  return `<article class="prayer-card pastor-prayer-card" data-pastor-prayer-id="${esc(id)}">` +
+    `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-head-right"><span class="prayer-time">${esc(fmtUpdated(p.createdAt || p.time || ""))}</span></span></div>` +
+    `<p class="prayer-text">${esc(p.text)}</p>` +
+    pastorPrayerPhotosHtml(p.photos) +
+    `</article>`;
+}
+
+function adminPastorPrayersHtml() {
+  if (!API_URL) {
+    return `<div class="prayer-note">온라인으로 연결되면 목회자만 기도제목이 여기에 표시됩니다.</div>`;
+  }
+  if (pastorPrayersState === "unset") {
+    return `<div class="prayer-id-box"><p>내 정보 설정 후 확인할 수 있어요.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">내 정보 설정</button></div>`;
+  }
+  if (pastorPrayersState === "loading" || pastorPrayersState === "idle" || pastorPrayersState === "local") {
+    return `<div class="prayer-note">목회자만 기도제목을 불러오고 있습니다…</div>`;
+  }
+  if (pastorPrayersState === "pending") {
+    return `<div class="prayer-note warm">목회자만 기도제목 연결을 준비하고 있어요. (서버 v6 배포 후 바로 열립니다)</div>`;
+  }
+  if (pastorPrayersState === "denied") {
+    return `<div class="prayer-note">관리자(목사님) 계정으로 설정된 기기에서만 열립니다.</div>`;
+  }
+  if (pastorPrayersState === "error") {
+    return `<div class="prayer-note">목회자만 기도제목을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</div>`;
+  }
+  if (!pastorPrayers.length) {
+    return `<div class="prayer-note">아직 목회자만 전달된 기도제목이 없어요.</div>`;
+  }
+  return pastorPrayers.map(pastorPrayerCardHtml).join("");
+}
+
+function renderAdminPastorSection() {
+  const el = document.getElementById("admin-pastor-prayers");
+  if (!el) return;
+  el.innerHTML = adminPastorPrayersHtml();
+}
+
+async function loadPastorPrayers() {
+  if (!API_URL) { pastorPrayersState = "local"; renderAdminPastorSection(); return; }
+  const me = getMe();
+  if (!me.name || !me.pin) {
+    pastorPrayers = [];
+    pastorPrayersState = "unset";
+    renderAdminPastorSection();
+    return;
+  }
+  const seq = ++pastorPrayersRequestSeq;
+  if (!pastorPrayers.length && pastorPrayersState !== "pending") {
+    pastorPrayersState = "loading";
+    renderAdminPastorSection();
+  }
+  try {
+    const params = { action: "pastor_prayers", name: me.name, pin: me.pin };
+    const res = await fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (seq !== pastorPrayersRequestSeq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (seq !== pastorPrayersRequestSeq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        pastorPrayersState = "pending";
+        pastorPrayers = [];
+      } else if (/관리자만/.test(msg)) {
+        pastorPrayersState = "denied";
+        pastorPrayers = [];
+      } else {
+        throw new Error(msg || "불러오지 못했어요.");
+      }
+      renderAdminPastorSection();
+      return;
+    }
+    pastorPrayers = Array.isArray(data.prayers) ? data.prayers : [];
+    pastorPrayersUpdatedAt = data.updatedAt || "";
+    pastorPrayersState = "ok";
+  } catch (err) {
+    if (seq !== pastorPrayersRequestSeq) return;
+    if (pastorPrayersState !== "pending" && pastorPrayersState !== "denied") pastorPrayersState = "error";
+  }
+  renderAdminPastorSection();
+}
+
 async function refreshAdminDashboard() {
   if (adminRefreshing) return;
   adminRefreshing = true;
@@ -3568,6 +3706,7 @@ async function refreshAdminDashboard() {
     const jobs = [];
     if (API_URL) jobs.push(refreshStats());
     if (API_URL) jobs.push(loadCommunityPrayers());
+    if (API_URL) jobs.push(loadPastorPrayers());
     await Promise.all(jobs);
   } finally {
     adminRefreshing = false;
@@ -3585,11 +3724,16 @@ function adminSheetHtml() {
     <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">${API_URL ? "성도님들의 실시간 통독 현황입니다. '새로고침'을 누르면 최신 상태로 다시 불러옵니다." : "지금은 로컬 모드로 이 기기에만 저장됩니다."}</p>
     <div class="sheet-kv"><strong>공동체 요약</strong>${summary}</div>
     <div class="sheet-kv"><strong>함께 나누는 기도</strong>${adminPrayerSummaryHtml()}</div>
-    <p class="progress-meta" style="margin:-4px 2px 12px;font-size:12.5px;">목회자만·비공개 기도제목은 구글 시트에서 확인하실 수 있습니다.</p>
+    <p class="progress-meta" style="margin:-4px 2px 12px;font-size:12.5px;">비공개 메모는 성도님 개인 메모라 관리자 화면에도 표시되지 않습니다.</p>
     <div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div>
     <div class="sheet-head" style="margin:16px 0 2px;">
-      <h4 style="margin:0;font-size:15.5px;font-weight:700;">성도별 통독 현황</h4>
+      <h4 style="margin:0;font-size:15.5px;font-weight:700;">목회자만 기도제목</h4>
       <button class="mini-nav-btn" onclick="refreshAdminDashboard()" style="height:34px;${adminRefreshing ? "opacity:0.6;cursor:default;" : ""}"${adminRefreshing ? " disabled" : ""}>${adminRefreshing ? "불러오는 중…" : "새로고침"}</button>
+    </div>
+    <p class="pastor-prayer-note">'목회자만'으로 전달된 기도제목만 최신순으로 보입니다.</p>
+    <div id="admin-pastor-prayers">${adminPastorPrayersHtml()}</div>
+    <div class="sheet-head" style="margin:16px 0 2px;">
+      <h4 style="margin:0;font-size:15.5px;font-weight:700;">성도별 통독 현황</h4>
     </div>
     <div id="admin-member-list">${memberListHtml()}</div>`;
 }
