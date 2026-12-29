@@ -1332,6 +1332,164 @@ html, body {
   z-index: 80;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 소그룹 나눔지 (이번 주는 펼쳐짐 · 지난 글은 탭하면 펼쳐짐) ── */
+.sg-wrap { font-size: 15.5px; line-height: 1.68; color: var(--text); }
+.sg-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
+.sg-chip {
+  display: inline-block;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+.sg-date { font-size: 13.5px; font-weight: 600; color: var(--quiet); }
+.sg-title {
+  margin: 0 0 3px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sg-passage {
+  margin: 0 0 14px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--key);
+  letter-spacing: 0.01em;
+}
+.sg-verse {
+  background: var(--gold-soft);
+  border-left: 4px solid var(--key);
+  border-radius: 4px 14px 14px 4px;
+  padding: 14px 16px 13px;
+}
+.sg-verse p {
+  margin: 0 0 9px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.sg-verse p:last-child { margin-bottom: 0; }
+.sg-sec {
+  margin: 24px 0 12px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid var(--key);
+  font-family: Hahmlet, Pretendard, Georgia, serif;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--key);
+}
+.sg-lead { margin: 0 0 10px; font-size: 15.5px; line-height: 1.68; color: var(--text); }
+.sg-block + .sg-block { margin-top: 18px; }
+.sg-sub {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  background: var(--key-soft);
+  border-radius: 10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--key);
+  letter-spacing: -0.01em;
+}
+.sg-ref { white-space: nowrap; }
+.sg-summary { margin: 0 0 10px; font-size: 15.5px; line-height: 1.68; color: var(--text); }
+.sg-q { margin: 0 0 11px; }
+.sg-q:last-child { margin-bottom: 0; }
+.sg-q-text {
+  position: relative;
+  margin: 0;
+  padding-left: 15px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.62;
+  color: var(--text);
+}
+.sg-q-text::before {
+  content: "•";
+  position: absolute;
+  left: 1px;
+  top: 0;
+  color: var(--key);
+  font-weight: 800;
+}
+.sg-q-plain .sg-q-text { padding-left: 0; font-weight: 700; }
+.sg-q-plain .sg-q-text::before { content: none; }
+.sg-eg {
+  margin: 4px 0 0;
+  padding-left: 15px;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--quiet);
+}
+.sg-prayer {
+  background: var(--gold-soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 15px 17px;
+  margin: 0 0 14px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.sg-sign {
+  margin: 0;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--key);
+}
+.sg-past-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--key);
+}
+.sg-past-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.sg-past-item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--ground);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.sg-past-item > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+}
+.sg-past-item > summary::-webkit-details-marker { display: none; }
+.sg-past-item > summary:focus-visible { outline: 2px solid var(--key); outline-offset: -2px; }
+.sg-past-name { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.45; color: var(--text); }
+.sg-past-sub { display: block; margin-top: 2px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+.sg-past-chev { width: 18px; height: 18px; color: var(--faint); transition: transform 160ms ease; }
+.sg-past-item[open] .sg-past-chev { transform: rotate(90deg); }
+.sg-past-body { padding: 14px 14px 16px; border-top: 1px solid var(--line); }
+.sg-past-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--quiet);
+}
 </style>
 </head>
 <body>
@@ -1759,6 +1917,86 @@ html, body {
 //  실시간 동기화가 켜집니다. 비어 있으면 이 기기에만 저장하는 로컬 모드로 동작합니다.
 // ─────────────────────────────────────────────────────────────
 const API_URL = "https://script.google.com/macros/s/AKfycbw5e2C7ePhujdZBYQ-Ip8bLzznjqoUeGRc2jRhpzS_ooJfjzW-XpH-4sPMsk3pzFB23IA/exec";
+
+// ─────────────────────────────────────────────────────────────
+//  소그룹 나눔지 (매주 새 나눔지를 이 배열에 추가하면 최신 날짜가 맨 위에 펼쳐지고
+//  지난 나눔지는 아래 목록에 차곡차곡 쌓입니다. 배열 순서와 상관없이 date 최신순으로 보입니다.)
+//  · date: "YYYY-MM-DD" · verses: 성경 본문 줄 · questions: [{ q: 질문, eg: 예시 }]
+//  · sections type: "open" | "word"(blocks) | "apply" | "prayer"(text)
+// ─────────────────────────────────────────────────────────────
+const SMALL_GROUP_GUIDES = [
+  {
+    date: "2026-12-27",
+    dateLabel: "2026년 12월 27일",
+    title: "끝까지 충성하라",
+    passage: "요한계시록 2:8~11",
+    verses: [
+      "8 서머나 교회의 사자에게 편지하라 처음이며 마지막이요 죽었다가 살아나신 이가 이르시되",
+      "9 내가 네 환난과 궁핍을 알거니와 실상은 네가 부요한 자니라 자칭 유대인이라 하는 자들의 비방도 알거니와 실상은 유대인이 아니요 사탄의 회당이라",
+      "10 너는 장차 받을 고난을 두려워하지 말라 볼지어다 마귀가 장차 너희 가운데에서 몇 사람을 옥에 던져 시험을 받게 하리니 너희가 십 일 동안 환난을 받으리라 네가 죽도록 충성하라 그리하면 내가 생명의 관을 네게 주리라",
+      "11 귀 있는 자는 성령이 교회들에게 하시는 말씀을 들을지어다 이기는 자는 둘째 사망의 해를 받지 아니하리라"
+    ],
+    sections: [
+      {
+        type: "open",
+        heading: "1. 마음 열기",
+        lead: "한 주간 나의 마음을 돌아보며 함께 나누어 봅시다.",
+        questions: [
+          { q: "올 한 해를 돌아볼 때 가장 감사한 일은 무엇인가요?", eg: "가족이 건강했던 것, 함께 예배드릴 사람이 생긴 것" }
+        ]
+      },
+      {
+        type: "word",
+        heading: "2. 말씀으로 나누기",
+        blocks: [
+          {
+            label: "①",
+            title: "주님은 처음과 나중이시며 죽음을 이기신 분입니다",
+            ref: "(2:8)",
+            summary: "역사의 주인은 로마 황제가 아니라 주님이십니다. 우리가 끝까지 충성할 수 있는 근거는 내 의지가 아니라 죽음을 이기신 주님입니다.",
+            questions: [
+              { q: "요즘 나에게 ‘황제’처럼 크게 느껴지는 것은 무엇인가요?", eg: "직장 상사의 평가, 경제 문제, 건강에 대한 염려" },
+              { q: "올해 계획대로 되지 않았을 때, 주님이 붙들어 주셨다고 느낀 일이 있나요?", eg: "막혔던 일 때문에 오히려 기도를 다시 시작하게 된 것" }
+            ]
+          },
+          {
+            label: "②",
+            title: "가난해도 믿음으로 사는 자가 진짜 부요한 자입니다",
+            ref: "(2:9)",
+            summary: "서머나 교회는 부유한 도시에서 몹시 가난했습니다. 그러나 주님은 믿음을 지킨 그들을 “부요한 자”라고 하셨습니다.",
+            questions: [
+              { q: "돈이 없어도 내가 이미 가진 ‘믿음의 부요함’은 무엇인가요?", eg: "기도할 수 있는 것, 천국 소망, 함께하는 믿음의 식구들" },
+              { q: "편하려고 믿음을 타협하기 쉬운 순간은 언제인가요?", eg: "피곤해서 예배를 미룰 때, 손해 보기 싫어 정직을 양보할 때" }
+            ]
+          },
+          {
+            label: "③",
+            title: "끝까지 충성하는 자는 생명의 면류관을 받습니다",
+            ref: "(2:10~11)",
+            summary: "주님은 고난이 없다고 하지 않으시고 “두려워하지 말라”고 하셨습니다. 알아주는 사람이 없어도 끝까지 주님을 신뢰하는 것이 충성입니다.",
+            questions: [
+              { q: "신앙생활이나 섬김에서 지치거나 그만두고 싶었던 때는 언제인가요?", eg: "수고를 알아주지 않을 때, 기도 응답이 더디게 느껴질 때" },
+              { q: "그럴 때 나를 다시 일으켜 준 것은 무엇이었나요?", eg: "갈라디아서 6:9 말씀, 지체의 따뜻한 한마디" }
+            ]
+          }
+        ]
+      },
+      {
+        type: "apply",
+        heading: "3. 삶에 적용하기",
+        questions: [
+          { q: "이번 한 주간 내가 실천할 한 가지는 무엇인가요?", eg: "새해에도 지킬 예배 시간을 정하기, 지친 지체에게 격려 문자 보내기" }
+        ]
+      },
+      {
+        type: "prayer",
+        heading: "4. 마무리 기도",
+        text: "처음과 나중이 되시는 주님, 올 한 해도 우리를 붙들어 주셔서 감사합니다. 두려운 일 앞에서 죽음을 이기신 주님을 바라보게 해 주세요. 가진 것이 적어 보여도 믿음으로 부요하게 살게 해 주세요. 새해에도 맡겨 주신 자리에서 끝까지 충성하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘."
+      }
+    ],
+    signature: "한빛교회"
+  }
+];
 
 const BOOKS = [
   ["창세기",50],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],
@@ -2623,6 +2861,67 @@ function addMeditation() {
   openSheet("meditation");
 }
 
+/* ── 소그룹 나눔지 ── */
+function smallGroupQuestionsHtml(list, plain) {
+  return (list || []).map(it =>
+    `<div class="sg-q${plain ? " sg-q-plain" : ""}"><p class="sg-q-text">${esc(it.q)}</p>` +
+    (it.eg ? `<p class="sg-eg">예: ${esc(it.eg)}</p>` : "") +
+    `</div>`
+  ).join("");
+}
+
+function smallGroupGuideBodyHtml(g) {
+  const verse = `<div class="sg-verse">${(g.verses || []).map(v => `<p>${esc(v)}</p>`).join("")}</div>`;
+  const sections = (g.sections || []).map(s => {
+    const head = `<h4 class="sg-sec">${esc(s.heading)}</h4>`;
+    if (s.type === "word") {
+      const blocks = (s.blocks || []).map(b =>
+        `<div class="sg-block">` +
+          `<h5 class="sg-sub">${esc(b.label)} ${esc(b.title)} <span class="sg-ref">${esc(b.ref)}</span></h5>` +
+          (b.summary ? `<p class="sg-summary">${esc(b.summary)}</p>` : "") +
+          smallGroupQuestionsHtml(b.questions) +
+        `</div>`
+      ).join("");
+      return head + blocks;
+    }
+    if (s.type === "prayer") {
+      return head + `<div class="sg-prayer">${esc(s.text)}</div>`;
+    }
+    return head +
+      (s.lead ? `<p class="sg-lead">${esc(s.lead)}</p>` : "") +
+      smallGroupQuestionsHtml(s.questions, s.type === "apply");
+  }).join("");
+  return verse + sections + (g.signature ? `<p class="sg-sign">${esc(g.signature)}</p>` : "");
+}
+
+function smallGroupSheetHtml() {
+  const list = [...SMALL_GROUP_GUIDES].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!list.length) {
+    return `<p class="sg-past-empty">아직 등록된 소그룹 나눔지가 없습니다.</p>`;
+  }
+  const latest = list[0];
+  const past = list.slice(1);
+  const latestHtml =
+    `<article class="sg-guide">` +
+      `<div class="sg-meta"><span class="sg-chip">이번 주 나눔지</span><span class="sg-date">${esc(latest.dateLabel)}</span></div>` +
+      `<h3 class="sg-title serif">${esc(latest.title)}</h3>` +
+      `<p class="sg-passage">${esc(latest.passage)}</p>` +
+      smallGroupGuideBodyHtml(latest) +
+    `</article>`;
+  const pastHtml = past.length
+    ? `<h4 class="sg-past-head">지난 나눔지</h4>` + past.map(g =>
+        `<details class="sg-past-item">` +
+          `<summary>` +
+            `<span><span class="sg-past-name">${esc(g.title)}</span><span class="sg-past-sub">${esc(g.dateLabel)} · ${esc(g.passage)}</span></span>` +
+            `<svg class="glyph sg-past-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>` +
+          `</summary>` +
+          `<div class="sg-past-body">${smallGroupGuideBodyHtml(g)}</div>` +
+        `</details>`
+      ).join("")
+    : `<h4 class="sg-past-head">지난 나눔지</h4><p class="sg-past-empty">지난 나눔지는 이곳에 차곡차곡 쌓입니다.</p>`;
+  return `<div class="sg-wrap">${latestHtml}${pastHtml}</div>`;
+}
+
 function openSheet(kind) {
   if (currentSheet === "prayer" && kind !== "prayer") {
     markPrayersSeen();
@@ -2637,7 +2936,7 @@ function openSheet(kind) {
     bible: ["성경 전체 (66권)", `<p style="margin-top:0;color:var(--quiet);font-size:14.5px;">구약 39권 · 신약 27권 (총 1,189장)</p><div class="book-grid">${BOOKS.map(([n,c]) => `<div class="book-chip">${n}<div style="font-size:12px;color:var(--quiet);font-weight:500;">${c}장</div></div>`).join("")}</div>`],
     news: ["교회소식", `<div class="sheet-kv"><strong>주일 세대통합예배</strong>매주 주일 오전 11:00 · 한빛교회</div><div class="sheet-kv"><strong>건빵한봉지 Live</strong>격주 수요일 오후 7:00</div><a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/" target="_blank" rel="noopener">한빛교회 홈페이지에서 더 보기</a>`],
     servers: ["1월 예배위원 · 주일기도", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">2027년 1월 주일예배 대표기도 순서입니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 3일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">이태경</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 10일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">한겨레</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 17일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김영웅</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 24일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">송소안</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 31일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김환성</span></div>`],
-    smallgroup: ["소그룹 나눔", `<div class="sheet-kv"><strong>GBS 나눔 안내</strong>주일예배 후 소그룹별로 모여 말씀과 삶을 나눕니다.</div><p style="font-size:13.5px;color:var(--quiet);">오늘 읽은 말씀 중 가장 마음에 남은 구절과 한 주 실천할 일을 나눠 보세요.</p>`],
+    smallgroup: ["소그룹 나눔", smallGroupSheetHtml()],
     sermon: ["주일설교", `<div class="sheet-kv"><strong>최근 주일예배 설교</strong>유튜브 채널 「한미연의 건빵한봉지」에서 다시 볼 수 있습니다.</div><a class="link-btn" href="https://www.youtube.com/@%ED%95%9C%EB%AF%B8%EC%97%B0%EC%9D%98%EA%B1%B4%EB%B9%B5%ED%95%9C%EB%B4%89%EC%A7%80/streams" target="_blank" rel="noopener">주일설교 영상 보러 가기</a>`],
     offering: ["헌금하기", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">마음으로 드리는 헌금을 아래 계좌로 보내실 수 있습니다. 복사 버튼을 누르면 계좌번호가 바로 복사됩니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>국민은행</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">895401-00-036860</span></div><button type="button" onclick="copyAccount('89540100036860','국민은행')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>농협</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">351-1236-5720-93</span></div><button type="button" onclick="copyAccount('3511236572093','농협')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13px;color:var(--quiet);margin:10px 0 0;line-height:1.5;">※ 입금하실 때 성함 뒤에 헌금 종류(십일조, 감사, 주일 등)를 함께 적어 주시면 확인에 큰 도움이 됩니다.</p><a class="link-btn" style="margin-top:12px;" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
     community: ["한빛교회 공동체 통독", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">현재는 개인 기기에서 작동하는 시제품입니다. 전체 성도의 실제 참여 인원과 평균 진도는 회원 로그인 및 공용 데이터베이스 연결 후 집계됩니다.</p><div class="community-stats"><div class="community-stat"><span>참여 성도</span><strong style="font-size:17px;">연결 대기</strong></div><div class="community-stat"><span>오늘 완료</span><strong style="font-size:17px;">연결 대기</strong></div></div>`],
