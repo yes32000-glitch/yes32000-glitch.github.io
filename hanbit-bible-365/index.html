@@ -2936,6 +2936,7 @@ function prayerSheetHtml() {
 function renderCommunityPrayerList() {
   renderPrayerPreview();
   refreshPrayerBadges();
+  if (currentSheet === "admin") { rerenderOpenSheet(); return; }
   if (currentSheet !== "prayer") return;
   const el = document.getElementById("community-prayer-list");
   if (el) el.innerHTML = communityPrayerListHtml();
@@ -3305,7 +3306,7 @@ function openSheet(kind) {
     offering: ["헌금하기", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">마음으로 드리는 헌금을 아래 계좌로 보내실 수 있습니다. 복사 버튼을 누르면 계좌번호가 바로 복사됩니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>국민은행</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">895401-00-036860</span></div><button type="button" onclick="copyAccount('89540100036860','국민은행')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>농협</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);letter-spacing:0.2px;">351-1236-5720-93</span></div><button type="button" onclick="copyAccount('3511236572093','농협')" style="border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;">복사</button></div><div class="sheet-kv"><strong>예금주</strong>영등포(순)한빛교회</div><p style="font-size:13px;color:var(--quiet);margin:10px 0 0;line-height:1.5;">※ 입금하실 때 성함 뒤에 헌금 종류(십일조, 감사, 주일 등)를 함께 적어 주시면 확인에 큰 도움이 됩니다.</p><a class="link-btn" style="margin-top:12px;" href="https://yes32000-glitch.github.io/hanbit-church/#giving" target="_blank" rel="noopener">한빛교회 후원 안내 열기</a>`],
     community: ["한빛교회 공동체 통독", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);line-height:1.6;">현재는 개인 기기에서 작동하는 시제품입니다. 전체 성도의 실제 참여 인원과 평균 진도는 회원 로그인 및 공용 데이터베이스 연결 후 집계됩니다.</p><div class="community-stats"><div class="community-stat"><span>참여 성도</span><strong style="font-size:17px;">연결 대기</strong></div><div class="community-stat"><span>오늘 완료</span><strong style="font-size:17px;">연결 대기</strong></div></div>`],
     prayer: ["기도제목", prayerSheetHtml()],
-    admin: ["관리자 대시보드", `<p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">실제 성도 계정·권한·게시물 승인 및 공동체 통계는 서버 연동 후 활성화됩니다. 현재 시제품 데이터는 이 기기에 저장됩니다.</p><div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div><div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div><div class="sheet-kv"><strong>교회 자료 관리</strong>교회소식 · 예배위원 · 주보 파일 (서버 연동 예정)</div>`]
+    admin: ["관리자 대시보드", ""]
   };
 
   if (kind === "community") map.community = ["한빛교회 공동체 통독", communitySheetHtml()];
@@ -3318,7 +3319,7 @@ function openSheet(kind) {
   body.innerHTML = html;
   document.getElementById("sheet-backdrop").classList.add("open");
   if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
-  if (kind === "prayer") loadCommunityPrayers();
+  if (kind === "prayer" || (kind === "admin" && API_URL)) loadCommunityPrayers();
 }
 
 function closeSheet() {
@@ -3528,6 +3529,53 @@ function memberListHtml() {
       <div class="member-count">${Number(m.doneCount) || 0}일 · ${Number(m.pct) || 0}%</div>
     </div>`).join("");
 }
+function adminPrayerSummaryHtml() {
+  let online;
+  if (prayersState === "ok") {
+    const list = Array.isArray(communityPrayers) ? communityPrayers : [];
+    const count = list.length;
+    if (!count) {
+      online = "0건";
+    } else {
+      let cheerCount = 0;
+      let commentCount = 0;
+      list.forEach(p => {
+        if (!p) return;
+        cheerCount += Math.max(0, Number(p.prayCount) || 0);
+        if (Array.isArray(p.comments)) commentCount += p.comments.length;
+      });
+      online = `${count}건 (응원 ${cheerCount}회 · 댓글 ${commentCount}개)`;
+    }
+  } else if (prayersState === "loading" || prayersState === "idle") {
+    online = "불러오는 중…";
+  } else {
+    online = "불러오지 못했어요";
+  }
+  const localCount = getPrayers().length;
+  const localLine = localCount > 0
+    ? `<div class="prayer-meta" style="margin-top:4px;font-size:12.5px;">이 기기 메모 ${localCount}건</div>`
+    : "";
+  return online + localLine;
+}
+
+let adminRefreshing = false;
+
+async function refreshAdminDashboard() {
+  if (adminRefreshing) return;
+  adminRefreshing = true;
+  rerenderOpenSheet();
+  try {
+    const jobs = [];
+    if (API_URL) jobs.push(refreshStats());
+    if (API_URL) jobs.push(loadCommunityPrayers());
+    await Promise.all(jobs);
+  } finally {
+    adminRefreshing = false;
+  }
+  if (currentSheet === "admin") rerenderOpenSheet();
+  showToast("최신 현황으로 새로고침했어요.");
+}
+
 function adminSheetHtml() {
   const s = communityStats;
   const summary = s
@@ -3536,11 +3584,12 @@ function adminSheetHtml() {
   return `
     <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">${API_URL ? "성도님들의 실시간 통독 현황입니다. '새로고침'을 누르면 최신 상태로 다시 불러옵니다." : "지금은 로컬 모드로 이 기기에만 저장됩니다."}</p>
     <div class="sheet-kv"><strong>공동체 요약</strong>${summary}</div>
+    <div class="sheet-kv"><strong>함께 나누는 기도</strong>${adminPrayerSummaryHtml()}</div>
+    <p class="progress-meta" style="margin:-4px 2px 12px;font-size:12.5px;">목회자만·비공개 기도제목은 구글 시트에서 확인하실 수 있습니다.</p>
     <div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div>
-    <div class="sheet-kv"><strong>등록된 기도제목</strong>${getPrayers().length}건</div>
     <div class="sheet-head" style="margin:16px 0 2px;">
       <h4 style="margin:0;font-size:15.5px;font-weight:700;">성도별 통독 현황</h4>
-      <button class="mini-nav-btn" onclick="refreshStats()" style="height:34px;">새로고침</button>
+      <button class="mini-nav-btn" onclick="refreshAdminDashboard()" style="height:34px;${adminRefreshing ? "opacity:0.6;cursor:default;" : ""}"${adminRefreshing ? " disabled" : ""}>${adminRefreshing ? "불러오는 중…" : "새로고침"}</button>
     </div>
     <div id="admin-member-list">${memberListHtml()}</div>`;
 }
