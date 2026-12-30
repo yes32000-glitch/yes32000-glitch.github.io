@@ -1037,87 +1037,66 @@ html, body {
   .prayer-preview-item { background: var(--fill); }
   .prayer-preview-note { background: var(--fill); }
 }
-/* ── 홈 화면: 교회소식 미리보기 카드 (최신 공지 1건) — '교회 생활' 제목 아래, 메뉴 그리드 위 ── */
-.section-head.home-news-head { margin: 0 2px 10px; }
-.home-news-head[hidden],
+/* ── 홈 화면: 교회소식 미리보기 — 최신 공지 최대 2건, 제목만 초슬림 2줄 — '교회 생활' 제목 아래, 메뉴 그리드 위 ── */
 .news-preview-card[hidden] { display: none !important; }
 .news-preview-card {
   background: #F5F3EE;
   border: 1.5px solid #D1D8D0;
-  border-radius: 22px;
-  padding: 10px;
-  margin-bottom: 18px;
-}
-.news-preview-item {
-  background: var(--card);
-  border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 13px 14px 13px;
-  cursor: pointer;
-  transition: transform 120ms ease-out, border-color 140ms ease-out;
+  padding: 4px 14px 3px;
+  margin: 0 0 12px;
 }
-.news-preview-item:active { transform: scale(0.992); }
-.news-preview-item:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
-.news-preview-body {
+.news-preview-top {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0 2px;
 }
-.news-preview-main { flex: 1; min-width: 0; }
-.news-preview-title {
-  margin: 0 0 4px;
-  font-size: 15.5px;
+.news-preview-more {
+  border: none;
+  background: transparent;
+  color: var(--key);
+  font-family: inherit;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1.45;
-  color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  padding: 4px 0 4px 8px;
+  cursor: pointer;
+  white-space: nowrap;
 }
-.news-preview-text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.58;
+.news-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: transparent;
   color: var(--text);
-  white-space: pre-wrap;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
+}
+.news-preview-row:active { opacity: 0.65; }
+.news-preview-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 8px; }
+.news-preview-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.news-preview-thumb-wrap {
-  position: relative;
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--fill);
-}
-.news-preview-thumb {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.news-preview-thumb-badge {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: rgba(24, 26, 24, 0.62);
-  color: #FFFFFF;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.5;
-  white-space: nowrap;
-}
+.news-preview-row .prayer-preview-chev { flex-shrink: 0; }
 @media (prefers-color-scheme: dark) {
   .news-preview-card { background: var(--card); border-color: var(--line); }
-  .news-preview-item { background: var(--fill); }
 }
 .prayer-card {
   background: var(--fill);
@@ -2084,11 +2063,6 @@ html, body {
 
     <div class="section-head">
       <h2 class="section-title">교회 생활</h2>
-    </div>
-
-    <div class="section-head home-news-head" id="home-news-head" hidden>
-      <h2 class="section-title">교회소식</h2>
-      <button class="section-link-btn" type="button" onclick="openSheet('news')">전체 보기 →</button>
     </div>
 
     <div class="news-preview-card" id="home-news-preview" hidden></div>
@@ -3949,45 +3923,51 @@ function renderChurchNews() {
   if (newsFocusId && Date.now() < newsFocusUntil) scrollToNewsCard(newsFocusId, true);
 }
 
-/* ── 홈 화면 '교회소식' 미리보기 카드 — 최신 공지 1건 ──
- * 공지가 없거나 불러오기 전·오류일 때는 섹션 제목과 카드를 조용히 숨깁니다. */
-function homeNewsPreviewHtml(n) {
+/* ── 홈 화면 '교회소식' 미리보기 — 최신 공지 최대 2건, 제목만 초슬림 2줄 ──
+ * · 각 줄: 제목 1줄 말줄임(nowrap/ellipsis) + 우측 ›, 누르면 openNewsDetail(id)
+ * · 제목이 비어 있는 공지는 본문 첫 줄을 대신 보여 줍니다.
+ * · 공지가 없거나 불러오기 전·오류일 때는 카드를 조용히 숨깁니다. */
+function newsPreviewTitle(n) {
+  const title = String(n && n.title != null ? n.title : "").trim();
+  if (title) return title;
+  const lines = String(n && n.text != null ? n.text : "").split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line) return line;
+  }
+  return "(제목 없음)";
+}
+
+function newsPreviewRowHtml(n) {
   if (!n || typeof n !== "object") return "";
   const id = String(n.id == null ? "" : n.id);
   const idJs = jsAttrStr(id);
-  const title = String(n.title == null ? "" : n.title).trim();
-  const text = String(n.text == null ? "" : n.text);
-  const photos = Array.isArray(n.photos) ? n.photos.filter(u => typeof u === "string" && u) : [];
-  let thumb = "";
-  if (photos.length) {
-    const first = photos[0];
-    thumb = `<div class="news-preview-thumb-wrap"><img class="news-preview-thumb" src="${esc(first)}" alt="교회소식 사진" loading="lazy"><span class="news-preview-thumb-badge">📷${photos.length > 1 ? ` ${photos.length}` : ""}</span></div>`;
-  }
-  return `<article class="news-preview-item" role="button" tabindex="0" data-news-id="${esc(id)}" onclick="openNewsDetail('${idJs}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openNewsDetail('${idJs}');}">` +
-    `<div class="news-card-head"><span class="news-badge">교회소식</span><span class="prayer-preview-meta"><span class="news-time">${esc(fmtUpdated(n.createdAt))}</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span></div>` +
-    `<div class="news-preview-body"><div class="news-preview-main">` +
-    (title ? `<h4 class="news-preview-title">${esc(title)}</h4>` : "") +
-    `<p class="news-preview-text">${esc(text)}</p>` +
-    `</div>${thumb}</div>` +
-    `</article>`;
+  return `<button type="button" class="news-preview-row" data-news-id="${esc(id)}" onclick="openNewsDetail('${idJs}')">` +
+    `<span class="news-preview-title">${esc(newsPreviewTitle(n))}</span>` +
+    `<span class="prayer-preview-chev" aria-hidden="true">›</span></button>`;
+}
+
+function homeNewsPreviewHtml(items) {
+  const list = Array.isArray(items) ? items.filter(n => n && typeof n === "object").slice(0, 2) : [];
+  if (!list.length) return "";
+  return `<div class="news-preview-top"><span class="news-badge">교회소식</span>` +
+    `<button type="button" class="news-preview-more" onclick="openSheet('news')">전체 보기 →</button></div>` +
+    list.map(newsPreviewRowHtml).join("");
 }
 
 function renderNewsPreview() {
-  const head = document.getElementById("home-news-head");
   const card = document.getElementById("home-news-preview");
-  if (!head || !card) return;
+  if (!card) return;
   const items = (churchNewsState === "ok" && Array.isArray(churchNews))
-    ? churchNews.filter(n => n && typeof n === "object").slice(0, 1)
+    ? churchNews.filter(n => n && typeof n === "object").slice(0, 2)
     : [];
   if (!items.length) {
-    head.hidden = true;
     card.hidden = true;
     card.innerHTML = "";
     return;
   }
-  head.hidden = false;
   card.hidden = false;
-  card.innerHTML = homeNewsPreviewHtml(items[0]);
+  card.innerHTML = homeNewsPreviewHtml(items);
 }
 
 /* ── 홈 미리보기 카드 → 교회소식 시트에서 해당 공지로 바로 이동(스크롤 + 잠깐 강조) ── */
