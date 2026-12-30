@@ -1584,6 +1584,7 @@ function submitTransaction(type){
     var signed=editing.amount<0?-amount:amount;
     editing.date=date;editing.amount=signed;editing.category=category;editing.account=account;editing.memo=memo;
     if(type==='income')editing.donor=donor;
+    if(type==='income')donorMemSet(editing.id,donor);
     if(photos.length)editing.receipt=true;
     var eid=editing.id;
     var origPhotoCache=(photoSupported?photosOf(eid).slice():[]);
@@ -1597,6 +1598,7 @@ function submitTransaction(type){
   if(type==='expense'&&balance()[account]<amount&&!confirm('해당 계정의 장부 잔액보다 지출액이 큽니다. 그래도 저장할까요?'))return false;
   var newTx={id:genId(),type:type,date:date,amount:amount,category:category,account:account,memo:memo,donor:donor,needsCheck:false,receipt:(type==='income')};
   if(photos.length)newTx.receipt=true;
+  donorMemSet(newTx.id,newTx.donor);
   db.transactions.push(newTx);
   clearForm(type);
   if(photoSupported&&photos.length)savePhotos(newTx.id,photos).then(function(){render()}).catch(function(){toast('영수증 사진을 저장하지 못했습니다.')});
@@ -1691,6 +1693,7 @@ function deleteTx(id){
   var item=db.transactions[idx];
   if(!confirm(item.date+' · '+item.category+' · '+won(item.amount)+' 내역을 삭제할까요?'))return false;
   db.transactions.splice(idx,1);
+  donorMemDel(id);
   if(photoSupported)removePhotos(id);
   if(editTx&&String(editTx.id)===String(id))clearForm(editTx.type);
   save();
@@ -2118,7 +2121,7 @@ function restore(){
     var res=restoreFromText(r.result);
     if(!res.ok){toast(res.error);return}
     if(!confirm('현재 장부 데이터를 백업 파일 내용으로 교체할까요?'))return;
-    db=res.db;editTx=null;editTr=null;
+    db=res.db;editTx=null;editTr=null;rebuildDonorMem();
     draftPhotos={income:[],expense:[]};renderPhotoThumbs('income');renderPhotoThumbs('expense');
     save();
     fillOpeningInputs();fillBudgetInputs();
@@ -2172,7 +2175,7 @@ function saveBudgetFromInput(inputId){
 }
 function clearAll(){
   if(!confirm('모든 거래·이체·기초 잔액과 첨부한 영수증 사진을 지우고 빈 장부로 시작할까요? 이 작업은 되돌릴 수 없습니다.'))return false;
-  db=emptyDb();editTx=null;editTr=null;
+  db=emptyDb();editTx=null;editTr=null;donorMem={};saveDonorMem();
   draftPhotos={income:[],expense:[]};renderPhotoThumbs('income');renderPhotoThumbs('expense');
   if(photoSupported)clearAllPhotos();
   save();
@@ -2514,6 +2517,7 @@ function applyCloudData(d,isConnect){
   if(!d||d.ok!==true)return false;
   var raw={version:3,opening:d.opening||{kb:0,nh:0,cash:0},budget:d.budget,closedWeeks:d.closedWeeks||{},transactions:d.transactions||[],transfers:d.transfers||[]};
   db=normalizeDb(raw);
+  applyDonorMem();
   editTx=null;editTr=null;
   draftPhotos={income:[],expense:[]};
   save();
@@ -2996,6 +3000,37 @@ var ORG_KEY='hanbitFinanceOrg_v1';
 var ORG_DEFAULT={ceo:'한미연',repNo:'',addr:'서울 서대문구 연세로5가길 20 지하'};
 var donQuery='',donSort='amount',donPick=null,donReceiptName=null;
 var donorOrg=loadDonorOrg();
+/* 헌금자 이름 로컬 기억: 구글 시트(기존 Code.gs)가 donor 열을 아직 저장하지 않아도
+   이 기기의 새로고침에서 이름이 사라지지 않게 txId→donor 를 localStorage 에만 따로 기억한다. */
+var DONOR_MEM_KEY='hanbitFinanceDonorMem_v1';
+var donorMem=loadDonorMem();
+function loadDonorMem(){
+  try{var x=JSON.parse(localStorage.getItem(DONOR_MEM_KEY)||'null');if(x&&typeof x==='object')return x}catch(e){}
+  return {};
+}
+function saveDonorMem(){try{localStorage.setItem(DONOR_MEM_KEY,JSON.stringify(donorMem))}catch(e){}}
+function donorMemSet(id,donor){
+  var k=String(id),v=String(donor==null?'':donor).trim();
+  if(v)donorMem[k]=v;else if(donorMem[k]!==undefined)delete donorMem[k];
+  saveDonorMem();
+}
+function donorMemDel(id){var k=String(id);if(donorMem[k]!==undefined){delete donorMem[k];saveDonorMem()}}
+function applyDonorMem(){
+  if(!db||!db.transactions)return 0;
+  var n=0;
+  db.transactions.forEach(function(t){
+    if(t.type!=='income')return;
+    if(String(t.donor||'').trim())return;
+    var v=donorMem[String(t.id)];
+    if(v){t.donor=v;n++}
+  });
+  return n;
+}
+function rebuildDonorMem(){
+  var m={};
+  db.transactions.forEach(function(t){if(t.type==='income'&&String(t.donor||'').trim())m[String(t.id)]=String(t.donor).trim()});
+  donorMem=m;saveDonorMem();
+}
 
 function isDonationCat(cat){
   var c=String(cat||'').trim();
@@ -3514,6 +3549,7 @@ if(typeof window!=='undefined'){
     reportModel:reportModel,openFormalPreview:openFormalPreview,closeFormalPreview:closeFormalPreview,toggleRepGroup:function(k){repCollapsed[k]=!repCollapsed[k];renderReport()},formalReportHtml:formalReportHtml,
     isDonationCat:isDonationCat,donorSummary:donorSummary,donationReceiptHtml:donationReceiptHtml,openDonationReceipt:openDonationReceipt,closeDonationReceipt:closeDonationReceipt,
     cloudTxPayload:cloudTxPayload,DONOR_NONE:DONOR_NONE,ORG_KEY:ORG_KEY,getDonorOrg:function(){return donorOrg},
+    DONOR_MEM_KEY:DONOR_MEM_KEY,getDonorMem:function(){return donorMem},applyDonorMem:applyDonorMem,rebuildDonorMem:rebuildDonorMem,
     PHOTO_DB:PHOTO_DB,PHOTO_STORE:PHOTO_STORE,photoSupported:photoSupported,photosOf:photosOf,savePhotos:savePhotos,removePhotos:removePhotos,clearAllPhotos:clearAllPhotos,loadPhotoCache:loadPhotoCache,compressedMax:1280,
     openLightbox:openLightbox,closeLightbox:closeLightbox,deleteLightboxPhoto:deleteLightboxPhoto
   };
