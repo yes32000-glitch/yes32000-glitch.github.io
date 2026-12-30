@@ -1484,11 +1484,11 @@ var editTr=null;   /* id */
 var currentPage='dashboard';
 var txFlag='all', txType='all', bankSel='kb', entryMode='income';
 
-function showGate(id){var el=$(id);if(el)el.classList.remove('hidden')}
-function hideGate(id){var el=$(id);if(el)el.classList.add('hidden')}
+function showGate(id){var el=$(id);if(el)el.classList.remove('hidden');if(el&&hfIsOverlay(id))hfOverlayOpen(id)}
+function hideGate(id){var el=$(id);if(el)el.classList.add('hidden');if(el&&hfIsOverlay(id))hfOverlayClose(id)}
 function setMsg(id,msg){setText(id,msg||'')}
-function openSheet(id){var el=$(id);if(el)el.classList.remove('hidden')}
-function closeSheet(id){var el=$(id);if(el)el.classList.add('hidden')}
+function openSheet(id){var el=$(id);if(el)el.classList.remove('hidden');if(el&&hfIsOverlay(id))hfOverlayOpen(id)}
+function closeSheet(id){var el=$(id);if(el)el.classList.add('hidden');if(el&&hfIsOverlay(id))hfOverlayClose(id)}
 function refreshPinUi(){
   var en=pinEnabled();
   setText('pinStatus',en?'PIN 잠금 사용 중 · 앱을 열 때 비밀번호를 묻습니다.':'PIN 잠금 설정 안 됨');
@@ -1658,6 +1658,7 @@ function submitTransaction(type){
     save();
     if(cloudEnabled())cloudTxEdit(editing,origPhotoCache,photos);
     toast('수정했습니다.');
+    hfAfterSaveTx(editing);
     return true;
   }
   if(type==='expense'&&balance()[account]<amount&&!confirm('해당 계정의 장부 잔액보다 지출액이 큽니다. 그래도 저장할까요?'))return false;
@@ -1670,6 +1671,7 @@ function submitTransaction(type){
   save();
   if(cloudEnabled())cloudTxAdd(newTx,photos);
   toast(type==='income'?'수입을 저장했습니다.':'지출을 저장했습니다.');
+  hfAfterSaveTx(newTx);
   return true;
 }
 function submitTransfer(){
@@ -1693,6 +1695,7 @@ function submitTransfer(){
     save();
     if(cloudEnabled())cloudTransferEdit(editing);
     toast('자산 이동을 수정했습니다.');
+    hfAfterSaveTransfer(editing);
     return true;
   }
   if(balance()[from]<amount&&!confirm('보내는 곳의 장부 잔액보다 큰 금액입니다. 그래도 저장할까요?'))return false;
@@ -1702,6 +1705,7 @@ function submitTransfer(){
   save();
   if(cloudEnabled())cloudTransferAdd(newTr);
   toast('자산 이동을 저장했습니다.');
+  hfAfterSaveTransfer(newTr);
   return true;
 }
 function startEditTx(id){
@@ -3042,9 +3046,10 @@ function bindReportActions(){
 function openFormalPreview(){
   renderReport();
   var el=$('formalModal');if(el)el.classList.remove('hidden');
+  hfOverlayOpen('formalModal');
   return true;
 }
-function closeFormalPreview(){var el=$('formalModal');if(el)el.classList.add('hidden');return true}
+function closeFormalPreview(){var el=$('formalModal');if(el)el.classList.add('hidden');hfOverlayClose('formalModal');return true}
 function printReport(){
   openFormalPreview();
   try{window.print()}catch(e){}
@@ -3369,6 +3374,7 @@ function openDonationReceipt(name){
   var year=val('donYear')||ensureDonorYearSelect();
   if(!year||!renderDonationReceiptFor(name,year)){toast('이 헌금자의 기부금 영수증을 만들 수 없습니다.');return false}
   var el=$('donationReceiptModal');if(el)el.classList.remove('hidden');
+  hfOverlayOpen('donationReceiptModal');
   document.body.classList.add('donor-receipt-open');
   var t=$('donReceiptTitle');if(t)t.textContent='🧾 기부금 영수증 미리보기 · '+name+' ('+year+'년)';
   try{el.scrollTop=0}catch(e){}
@@ -3376,6 +3382,7 @@ function openDonationReceipt(name){
 }
 function closeDonationReceipt(){
   var el=$('donationReceiptModal');if(el)el.classList.add('hidden');
+  hfOverlayClose('donationReceiptModal');
   document.body.classList.remove('donor-receipt-open');
   return true;
 }
@@ -3541,8 +3548,9 @@ function bindReportDrill(){
 
 /* ---------- 탭 / 이벤트 ---------- */
 var topTabBtns=[],bottomTabBtns=[];
-function show(id){
+function show(id,opts){
   if(PAGES.indexOf(id)<0)id='dashboard';
+  var hfSame=(id===currentPage),hfOpts=opts||{};
   currentPage=id;
   PAGES.forEach(function(p){var el=$(p);if(el)el.classList.toggle('active',p===id)});
   topTabBtns.forEach(function(b){b.classList.toggle('active',b.getAttribute('data-page')===TOP_MAP[id])});
@@ -3555,6 +3563,7 @@ function show(id){
   if(id==='more')render();
   if(id==='dashboard')renderDashboard();
   try{window.scrollTo(0,0)}catch(e){}
+  if(!hfOpts.fromPop&&!hfSame)hfHistorySet(id,!!hfOpts.replace);
 }
 function scrollFlash(id){
   var el=$(id);if(!el)return;
@@ -3759,7 +3768,96 @@ if(typeof window!=='undefined'){
   };
 }
 
+/* =========================================================
+   v9 — 저장 후 목록 이동 · 갤럭시(안드로이드) 뒤로 가기(popstate) 지원
+   ========================================================= */
+var HF_OVERLAYS=['photoModal','donationReceiptModal','formalModal','menuSheet','settingsSheet','pinModal'];
+function hfIsOverlay(id){return HF_OVERLAYS.indexOf(id)>=0}
+function hfHistoryState(page,overlay){return {hfPage:page,hfOverlay:overlay||null}}
+function hfHistorySet(page,replace){
+  try{
+    if(typeof history==='undefined'||!history.pushState)return;
+    var st=hfHistoryState(page,null);
+    if(replace)history.replaceState(st,'',location.href);
+    else history.pushState(st,'',location.href);
+  }catch(e){}
+}
+function hfInitHistory(){
+  try{
+    if(typeof history==='undefined'||!history.replaceState)return;
+    history.replaceState(hfHistoryState(currentPage,null),'',location.href);
+  }catch(e){}
+}
+function hfOverlayOpen(id){
+  try{
+    if(!hfIsOverlay(id))return;
+    if(typeof history==='undefined'||!history.pushState)return;
+    if(history.state&&history.state.hfOverlay===id)return;
+    history.pushState(hfHistoryState(currentPage,id),'',location.href);
+  }catch(e){}
+}
+function hfOverlayClose(id){
+  try{
+    if(!hfIsOverlay(id))return;
+    if(history.state&&history.state.hfOverlay===id)history.replaceState(hfHistoryState(currentPage,null),'',location.href);
+  }catch(e){}
+}
+function hfOpenOverlay(){
+  for(var i=0;i<HF_OVERLAYS.length;i++){
+    var el=$(HF_OVERLAYS[i]);
+    if(el&&!el.classList.contains('hidden'))return HF_OVERLAYS[i];
+  }
+  return null;
+}
+function hfCloseOverlayDom(id){
+  try{
+    if(id==='photoModal')closeLightbox();
+    else if(id==='donationReceiptModal')closeDonationReceipt();
+    else if(id==='formalModal')closeFormalPreview();
+    else if(id==='menuSheet')closeSheet('menuSheet');
+    else if(id==='settingsSheet')closeSheet('settingsSheet');
+    else if(id==='pinModal')closePinModal();
+  }catch(e){}
+  try{if(history.state&&history.state.hfOverlay)history.replaceState(hfHistoryState(currentPage,null),'',location.href)}catch(e){}
+}
+function hfOnPopState(e){
+  var ov=hfOpenOverlay();
+  if(ov){hfCloseOverlayDom(ov);return}
+  var st=e&&e.state;
+  if(st&&st.hfPage&&PAGES.indexOf(st.hfPage)>=0){show(st.hfPage,{fromPop:true});return}
+  if(currentPage!=='dashboard')show('dashboard',{fromPop:true});
+}
+/* 저장한 거래가 목록에 반드시 보이게: 필터 초기화 + 그 거래의 월 선택 + 수입·지출 탭 이동(replace) */
+function hfAfterSaveTx(tx){
+  try{
+    var m=String((tx&&tx.date)||'').slice(0,7);
+    txFlag='all';txType='all';
+    setVal('txKw','');
+    refreshMonthOptions();
+    setVal('txMonth',/^\d{4}-\d{2}$/.test(m)?m:'');
+    show('transactions',{replace:true});
+  }catch(e){}
+}
+/* 자산 이동 저장: 저장한 달의 통장 내역 + 통장관리 탭 이동(replace) */
+function hfAfterSaveTransfer(tr){
+  try{
+    var m=String((tr&&tr.date)||'').slice(0,7);
+    if(/^\d{4}-\d{2}$/.test(m))setVal('bankMonth',m);
+    show('banks',{replace:true});
+  }catch(e){}
+}
+if(typeof window!=='undefined'){
+  if(window.__hf){
+    window.__hf.historyState=function(){try{return (typeof history!=='undefined')?history.state:null}catch(e){return null}};
+    window.__hf.hfOverlays=HF_OVERLAYS.slice();
+    window.__hf.hfOpenOverlay=hfOpenOverlay;
+    window.__hf.hfAfterSaveTx=hfAfterSaveTx;
+  }
+  if(window.addEventListener)window.addEventListener('popstate',hfOnPopState);
+}
+
 boot();
+hfInitHistory();
 </script>
 </body>
 </html>
