@@ -173,6 +173,83 @@ html, body {
   padding: 20px;
   margin-bottom: 18px;
 }
+/* ── 홈 화면: 공동체 읽기 현황 — 슬림 1~2줄 요약 카드 ──
+ * 윗줄: 참여 N명 · 오늘 M명 완료 (좌) / 평균 P% (우, 굵게)
+ * 아래: 얇은 진행률 바(7px, 올리브그린 #1F4A3C) + 한 줄 기준 안내 */
+.community-card.community-slim {
+  border-radius: 16px;
+  padding: 12px 16px 10px;
+  margin-bottom: 14px;
+}
+.community-slim-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.community-slim-line {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.community-slim-line strong {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--key);
+}
+.community-slim-pct {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.community-slim-pct strong {
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--key);
+}
+.community-slim-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+  margin: 8px 0 5px;
+}
+.community-slim-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #1F4A3C;
+  transition: width 280ms ease-out;
+}
+.community-slim-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-color-scheme: dark) {
+  .community-slim-fill { background: var(--key); }
+}
+/* 홈 화면만 섹션 간격을 조여 한눈에 더 많이 보이도록 */
+#view-home .section-head { margin: 16px 2px 8px; }
+#view-home .section-head.first { margin-top: 4px; }
+#view-home .hero-media { margin-bottom: 12px; }
+#view-home .quick-grid { margin-top: 10px; }
+#view-home .reading-card { padding: 16px 18px 16px; }
+#view-home .reading-card .reading-date { margin-bottom: 4px; font-size: 13.5px; }
+#view-home .reading-card .reading-theme { margin: 4px 0 12px; font-size: 14.5px; }
+#view-home .reading-card .progress-head { margin-bottom: 6px; }
+#view-home .reading-card .progress-meta { margin-bottom: 12px; font-size: 13.5px; }
+#view-home .reading-card .primary-btn { min-height: 48px; }
 .community-sub {
   margin: 0 0 14px;
   font-size: 14px;
@@ -588,6 +665,172 @@ html, body {
 }
 .link-btn:active { transform: scale(0.98); }
 
+/* ── 통독 탭: 오늘의 묵상 노트 (나만 보기 = 이 기기 · 교회 공동체와 나누기 = v7 sg_comments 재사용) ── */
+.med-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px 16px 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.med-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.med-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.med-scope-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+.med-scope-btn {
+  min-height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  padding: 6px 6px;
+  cursor: pointer;
+}
+.med-scope-btn.active {
+  background: var(--card);
+  color: var(--key);
+  font-weight: 750;
+  box-shadow: 0 1px 2px rgba(24, 26, 24, 0.08);
+}
+.med-scope-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+.med-scope-help {
+  margin: 9px 2px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.med-input {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 11px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.med-input:focus { outline: 2px solid var(--key); outline-offset: -1px; }
+.med-input::placeholder { color: var(--faint); opacity: 0.85; }
+.med-private-foot {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 16px;
+  margin-top: 4px;
+}
+.med-saved-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.med-share-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.med-char-count { font-size: 11.5px; font-weight: 600; color: var(--faint); }
+.med-send-btn {
+  border: none;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 20px;
+  cursor: pointer;
+}
+.med-send-btn:disabled { opacity: 0.6; cursor: default; }
+.med-shared-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--edge);
+}
+.med-shared-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.med-shared-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.med-refresh-btn { height: 30px; font-size: 12.5px; }
+.med-note {
+  margin: 0 0 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--quiet);
+  text-align: center;
+}
+.med-note.warm { background: var(--gold-soft); color: var(--gold); }
+.med-empty {
+  padding: 12px 4px 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-align: center;
+}
+.med-cm {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.med-cm:last-child { margin-bottom: 0; }
+.med-cm-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.med-cm-name { font-size: 13.5px; font-weight: 700; color: var(--key); }
+.med-cm-time { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
+.med-cm-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.med-id-box { margin-top: 2px; }
+
 .plan-row {
   width: 100%;
   background: var(--card);
@@ -667,6 +910,21 @@ html, body {
 .cal-cell.today { background: var(--gold-soft); color: var(--gold); }
 .cal-cell.done { background: var(--key); color: var(--on-key); }
 .cal-cell:not(.empty):active { transform: scale(0.92); }
+/* 묵상 메모가 있는 날 — 작은 점 표시 */
+.cal-med-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+.cal-cell.done .cal-med-dot { background: var(--on-key); opacity: 0.9; }
+.cal-med-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+}
 
 /* Profile tab */
 .stat-row {
@@ -967,7 +1225,9 @@ html, body {
 .pastor-prayer-photo-item.failed img { display: none; }
 .pastor-prayer-photo-item.failed .pastor-prayer-photo-fallback { display: inline-block; }
 
-/* ── 홈 화면: 함께 나누는 기도 미리보기 카드 ── */
+/* ── 홈 화면: 함께 나누는 기도 미리보기 — 교회소식과 통일된 슬림 1줄 리스트 ──
+ * 최대 2건, 각 줄: 작성자 이름(굵게) + 기도제목 1줄 말줄임 + [📷] + 🙏 N + ›
+ * 누르면 openPrayerDetail(id) → 기도제목 시트의 해당 기도로 이동(스크롤·강조) */
 .section-link-btn {
   border: none;
   background: transparent;
@@ -983,25 +1243,66 @@ html, body {
 .prayer-preview-card {
   background: #F5F3EE;
   border: 1.5px solid #D1D8D0;
-  border-radius: 22px;
-  padding: 16px 16px 6px;
-  margin-bottom: 18px;
-}
-.prayer-preview-item {
-  background: var(--card);
-  border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 13px 14px 12px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  transition: transform 120ms ease-out, border-color 140ms ease-out;
+  padding: 4px 14px 3px;
+  margin-bottom: 16px;
 }
-.prayer-preview-item:active { transform: scale(0.992); }
-.prayer-preview-item:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
-.prayer-preview-meta {
+.home-prayer-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
+}
+.home-prayer-row + .home-prayer-row { border-top: 1px solid var(--line); }
+.home-prayer-row:active { opacity: 0.65; }
+.home-prayer-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 8px; }
+.home-prayer-name {
+  flex-shrink: 0;
+  max-width: 33%;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--key);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-prayer-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-prayer-photo { flex-shrink: 0; font-size: 11px; line-height: 1; }
+.home-prayer-right {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+}
+.home-prayer-pray {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--key);
+  background: var(--key-soft);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
 }
 .prayer-preview-chev {
   color: var(--faint);
@@ -1010,31 +1311,18 @@ html, body {
   line-height: 1;
   transform: translateY(-1px);
 }
-.prayer-preview-text {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.58;
-  color: var(--text);
-  white-space: pre-wrap;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .prayer-preview-note {
-  margin: 0 0 10px;
-  padding: 14px 12px;
-  border-radius: 14px;
+  margin: 6px 0 8px;
+  padding: 12px 10px;
+  border-radius: 12px;
   background: var(--card);
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--quiet);
   text-align: center;
 }
 @media (prefers-color-scheme: dark) {
   .prayer-preview-card { background: var(--card); border-color: var(--line); }
-  .prayer-preview-item { background: var(--fill); }
   .prayer-preview-note { background: var(--fill); }
 }
 /* ── 홈 화면: 교회소식 — 성경책 히어로 그림 바로 아래 · 오늘의 말씀 위 ──
@@ -1432,39 +1720,6 @@ html, body {
   cursor: zoom-in;
   background: var(--fill);
 }
-.prayer-preview-photo-wrap { margin: 0 0 10px; }
-.prayer-preview-thumb-btn {
-  position: relative;
-  display: inline-block;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: 12px;
-  overflow: hidden;
-  cursor: zoom-in;
-  line-height: 0;
-}
-.prayer-preview-thumb {
-  width: 76px;
-  height: 76px;
-  object-fit: cover;
-  border-radius: 12px;
-  display: block;
-  background: var(--fill);
-}
-.prayer-preview-count {
-  position: absolute;
-  right: 5px;
-  bottom: 5px;
-  background: rgba(15, 18, 16, 0.72);
-  color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  padding: 3px 6px;
-  border-radius: 999px;
-}
-
 /* 전체화면 사진 확대 (라이트박스) */
 .photo-lightbox {
   position: fixed;
@@ -2130,30 +2385,17 @@ html, body {
 
     <div class="section-head">
       <h2 class="section-title">공동체 읽기 현황</h2>
-      <span class="day-badge">한빛교회</span>
+      <button class="section-link-btn" type="button" onclick="openSheet('community')">더보기 →</button>
     </div>
 
-    <div class="community-card">
-      <p class="community-sub">함께 읽고, 함께 성장하는 한빛교회</p>
-      <div class="community-stats">
-        <div class="community-stat">
-          <span>통독 참여 성도</span>
-          <strong id="community-members">--명</strong>
-        </div>
-        <div class="community-stat">
-          <span>오늘 읽기 완료</span>
-          <strong id="community-today">--명</strong>
-        </div>
+    <!-- 공동체 읽기 현황 — 슬림 1~2줄 요약 카드 (참여 N명 · 오늘 M명 완료 / 평균 P% + 얇은 진행률 바) -->
+    <div class="community-card community-slim" id="community-card">
+      <div class="community-slim-top">
+        <p class="community-slim-line">참여 <strong id="community-members">--명</strong> · 오늘 <strong id="community-today">--명</strong> 완료</p>
+        <span class="community-slim-pct">평균 <strong id="community-pct">--%</strong></span>
       </div>
-      <div class="progress-head">
-        <span class="progress-label">공동체 평균 진행률</span>
-        <span class="progress-pct" id="community-pct">--%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="community-fill" style="width:0%"></div>
-      </div>
-      <p class="progress-meta" style="margin-bottom:14px;" id="community-note">실제 성도 계정과 연결되면 공동체 통계가 표시됩니다.</p>
-      <button class="outline-btn" onclick="openSheet('community')">공동체 통독 자세히 보기 →</button>
+      <div class="community-slim-track" aria-hidden="true"><div class="community-slim-fill" id="community-fill" style="width:0%"></div></div>
+      <p class="community-slim-note" id="community-note">공동체 현황을 불러오는 중입니다…</p>
     </div>
 
     <div class="section-head">
@@ -2312,6 +2554,31 @@ html, body {
         <svg class="glyph" style="width:17px;height:17px;"><use href="#glyph-link"></use></svg>
         <span>성경플랫폼에서 본문 바로 읽기</span>
       </a>
+    </div>
+
+    <!-- 오늘의 묵상 노트 — 나만 보기(이 기기 localStorage) / 교회 공동체와 나누기(v7 sg_comments·sg_comment 재사용) -->
+    <div class="med-card" id="med-card">
+      <div class="med-head">
+        <h2 class="med-title serif">오늘의 묵상 노트</h2>
+        <span class="day-pill" id="med-day-pill">DAY 001</span>
+      </div>
+      <div class="med-scope-seg" role="radiogroup" aria-label="묵상 공개 범위">
+        <button type="button" class="med-scope-btn active" id="med-scope-private" role="radio" aria-checked="true" onclick="setMedScope('private')">나만 보기</button>
+        <button type="button" class="med-scope-btn" id="med-scope-share" role="radio" aria-checked="false" onclick="setMedScope('share')">교회 공동체와 나누기</button>
+      </div>
+      <p class="med-scope-help" id="med-scope-help">이 기기에만 저장되며 다른 분께 보이지 않습니다.</p>
+      <div id="med-private-pane">
+        <textarea id="med-private-input" class="med-input" maxlength="2000" placeholder="오늘 읽은 말씀 중 마음에 남은 구절과 깨달음을 적어 보세요…" aria-label="나만 보는 묵상 노트" oninput="onMedPrivateInput(this.value)"></textarea>
+        <div class="med-private-foot"><span class="med-saved-status" id="med-saved-status" aria-live="polite"></span></div>
+      </div>
+      <div id="med-share-pane" hidden></div>
+      <div class="med-shared-wrap">
+        <div class="med-shared-head">
+          <h3 class="med-shared-title">함께 나누는 묵상</h3>
+          <button type="button" class="mini-nav-btn med-refresh-btn" onclick="loadMedShared(selectedDay)">새로고침</button>
+        </div>
+        <div id="med-shared-list"></div>
+      </div>
     </div>
 
     <div class="section-head first">
@@ -2703,6 +2970,9 @@ function renderAll() {
     tLbl.textContent = "오늘의 말씀 읽기 완료";
   }
 
+  // 오늘의 묵상 노트 (일차 변경 시 입력칸·함께 나누는 묵상 목록 갱신)
+  renderMeditationUi(false);
+
   // 14-day window
   const start = Math.max(1, selectedDay - 2);
   const end = Math.min(365, start + 13);
@@ -2754,8 +3024,10 @@ function renderCalendar() {
     const startOfYear = new Date(year, 0, 1);
     const dayNum = Math.round((dObj - startOfYear) / 86400000) + 1;
     const btn = document.createElement("button");
-    btn.className = "cal-cell" + (isDone(dayNum) ? " done" : "") + (dayNum === selectedDay && !isDone(dayNum) ? " today" : "");
-    btn.textContent = date;
+    const hasNote = hasMedNote(dayNum);
+    btn.className = "cal-cell" + (isDone(dayNum) ? " done" : "") + (dayNum === selectedDay && !isDone(dayNum) ? " today" : "") + (hasNote ? " has-med" : "");
+    btn.innerHTML = date + (hasNote ? `<span class="cal-med-dot" aria-label="묵상 메모 있음"></span>` : "");
+    if (btn.setAttribute) btn.setAttribute("aria-label", date + "일" + (hasNote ? " · 묵상 메모 있음" : ""));
     btn.onclick = () => { selectedDay = dayNum; renderAll(); };
     grid.appendChild(btn);
   }
@@ -2763,11 +3035,13 @@ function renderCalendar() {
   const p = PLAN[selectedDay - 1];
   document.getElementById("cal-selected-heading").textContent = `${p.dateLabel} 말씀`;
   const done = isDone(selectedDay);
+  const hasSelNote = hasMedNote(selectedDay);
   document.getElementById("cal-selected-card").innerHTML = `
     <div class="plan-row" style="margin-bottom:0;" onclick="switchTab('read')">
       <div class="plan-row-left">
         <div class="plan-row-meta">DAY ${pad3(p.day)} · 눌러서 상세 보기</div>
         <div class="plan-row-title">${p.passage}</div>
+        ${hasSelNote ? `<div class="cal-med-meta">✍️ 묵상 노트 있음</div>` : ""}
       </div>
       <span class="check-circle ${done ? "checked" : ""}" onclick="event.stopPropagation(); toggleDayComplete(${p.day});">
         <svg class="glyph"><use href="#glyph-check"></use></svg>
@@ -2808,6 +3082,8 @@ function switchTab(tab) {
   document.getElementById("view-" + tab).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (tab === "calendar") renderCalendar();
+  if (tab === "read") renderMeditationUi(false);
 }
 
 function getPrayers() {
@@ -3090,14 +3366,6 @@ function prayerPhotoStackHtml(photos, altText) {
   }).join("");
 }
 
-function prayerPreviewPhotoHtml(photos) {
-  if (!Array.isArray(photos) || !photos.length) return "";
-  const first = String(photos[0] == null ? "" : photos[0]);
-  if (!first) return "";
-  const n = photos.length;
-  return `<div class="prayer-preview-photo-wrap"><button type="button" class="prayer-preview-thumb-btn" onclick="event.stopPropagation();openPhotoLightbox('${jsAttrStr(first)}')" aria-label="기도제목 사진 크게 보기"><img class="prayer-preview-thumb" src="${esc(first)}" alt="기도제목 사진" loading="lazy">${n > 1 ? `<span class="prayer-preview-count">📷 ${n}장</span>` : ""}</button></div>`;
-}
-
 function openPhotoLightbox(url) {
   const u = String(url == null ? "" : url);
   if (!u) return;
@@ -3216,7 +3484,27 @@ function communityPrayerListHtml() {
   return identityBox + body;
 }
 
-/* 홈 화면의 '함께 나누는 기도' 미리보기 카드 — 최신 교회 공동체 기도제목 최대 2건 */
+/* 홈 화면의 '함께 나누는 기도' 미리보기 — 교회소식과 통일된 슬림 1줄 리스트 (최신 교회 공동체 기도제목 최대 2건)
+ * 각 줄: 작성자 이름(굵게) + 기도제목 1줄 말줄임 + [📷] + 🙏 N + ›
+ * 누르면 openPrayerDetail(id) → 기도제목 시트의 해당 기도로 이동(스크롤·강조)
+ * 본문 전체·사진·응원·댓글·수정/삭제는 기도제목 시트 안에서 그대로 제공 */
+const HOME_PRAYER_MAX = 2;
+
+function homePrayerRowHtml(p) {
+  if (!p || typeof p !== "object") return "";
+  const id = String(p.id == null ? "" : p.id);
+  const idJs = jsAttrStr(id);
+  const count = Math.max(0, Number(p.prayCount) || 0);
+  const hasPhoto = Array.isArray(p.photos) && p.photos.some(u => !!String(u == null ? "" : u));
+  const oneLine = String(p.text == null ? "" : p.text).replace(/\s+/g, " ").trim();
+  return `<button type="button" class="home-prayer-row" data-prayer-id="${esc(id)}" onclick="openPrayerDetail('${idJs}')">` +
+    `<span class="home-prayer-name">${esc(p.name)}</span>` +
+    `<span class="home-prayer-text">${esc(oneLine)}</span>` +
+    (hasPhoto ? `<span class="home-prayer-photo" aria-label="사진 있음">📷</span>` : "") +
+    `<span class="home-prayer-right"><span class="home-prayer-pray" aria-label="함께 기도 ${count}명">🙏 ${count}</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span>` +
+    `</button>`;
+}
+
 function homePrayerPreviewHtml() {
   if (prayersState === "loading" || prayersState === "idle") {
     return `<p class="prayer-preview-note">함께 나누는 기도제목을 불러오고 있습니다…</p>`;
@@ -3229,25 +3517,11 @@ function homePrayerPreviewHtml() {
   }
   const items = communityPrayers
     .filter(p => p && (!p.scope || p.scope === "교회 공동체"))
-    .slice(0, 2);
+    .slice(0, HOME_PRAYER_MAX);
   if (!items.length) {
     return `<p class="prayer-preview-note">아직 함께 나눈 기도제목이 없어요. 첫 기도제목을 남겨 주세요.</p>`;
   }
-  return items.map(p => {
-    const id = String(p.id == null ? "" : p.id);
-    const idJs = jsAttrStr(id);
-    const count = Number(p.prayCount) || 0;
-    const comments = Array.isArray(p.comments) ? p.comments : [];
-    const busy = prayerBusy[id];
-    return `<article class="prayer-preview-item" role="button" tabindex="0" data-prayer-id="${esc(id)}" onclick="openPrayerDetail('${idJs}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openPrayerDetail('${idJs}');}">` +
-      `<div class="prayer-card-head"><span class="prayer-author">${esc(p.name)}</span><span class="prayer-preview-meta"><span class="prayer-time">${esc(fmtUpdated(p.time))}</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span></div>` +
-      `<p class="prayer-preview-text">${esc(p.text)}</p>` +
-      prayerPreviewPhotoHtml(p.photos) +
-      `<div class="prayer-actions">` +
-      `<button type="button" class="pray-btn${p.myPrayed ? " active" : ""}" onclick="event.stopPropagation();togglePray('${idJs}')"${busy === "pray" ? " disabled" : ""} aria-pressed="${p.myPrayed ? "true" : "false"}">🙏 함께 기도해요 (${count})</button>` +
-      `<button type="button" class="pray-comment-btn" onclick="event.stopPropagation();openPrayerDetail('${idJs}', {openComments:true})">💬 댓글 (${comments.length})</button>` +
-      `</div></article>`;
-  }).join("");
+  return items.map(homePrayerRowHtml).join("");
 }
 
 function renderPrayerPreview() {
@@ -3856,6 +4130,235 @@ async function sendSmallGroupComment(guideId) {
     sgCommentBusy[gid] = false;
   }
   renderSmallGroupComments(gid);
+}
+
+/* ── 통독 탭: 오늘의 묵상 노트 ──────────────────────────────────
+ * · 나만 보기(기본): localStorage["hanbit365_meditation_notes_v1"][day] 에 자동 저장 (서버로 보내지 않음)
+ * · 교회 공동체와 나누기: v7 서버의 sg_comments / sg_comment 재사용
+ *   guideId = "med_day_" + pad3(day) (예: med_day_001) → 소그룹 나눔·교회소식·기도제목 댓글과 섞이지 않음
+ * · 개인 메모와 나눔 글은 완전히 분리: 나누기 버튼을 눌렀을 때만 서버로 전송 */
+const MED_NOTES_KEY = "hanbit365_meditation_notes_v1";
+const MED_SHARE_PREFIX = "med_day_";
+const MED_SHARE_MAX = 300;
+let medScope = "private";        // private(나만 보기) | share(교회 공동체와 나누기)
+let medNoteDay = 0;              // 지금 입력칸에 표시 중인 일차
+let medShareComments = {};       // day -> [{ name, text, time }]
+let medShareState = {};          // day -> idle | loading | ok | pending | error | local
+let medShareReqSeq = {};
+let medShareBusy = {};           // day -> 등록 중
+let medShareDrafts = {};         // day -> 입력 중인 글
+let medSharePaneSig = "";
+
+function getMedNotes() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MED_NOTES_KEY) || "{}");
+    return (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+  } catch (e) { return {}; }
+}
+function getMedNote(day) {
+  const notes = getMedNotes();
+  const v = notes[String(day)];
+  return typeof v === "string" ? v : "";
+}
+function hasMedNote(day) {
+  return !!getMedNote(day).trim();
+}
+function saveMedNote(day, value) {
+  const k = String(day);
+  const v = String(value == null ? "" : value);
+  const notes = getMedNotes();
+  let ok = true;
+  try {
+    if (v.trim()) notes[k] = v;
+    else delete notes[k];
+    localStorage.setItem(MED_NOTES_KEY, JSON.stringify(notes));
+  } catch (e) { ok = false; }
+  return ok;
+}
+function medGuideId(day) { return MED_SHARE_PREFIX + pad3(day); }
+
+function setMedScope(scope) {
+  medScope = (scope === "share") ? "share" : "private";
+  renderMeditationUi(true);
+}
+
+function onMedPrivateInput(value) {
+  const v = String(value == null ? "" : value);
+  const ok = saveMedNote(selectedDay, v);
+  const st = document.getElementById("med-saved-status");
+  if (st) st.textContent = ok ? (v.trim() ? "자동 저장됨" : "") : "저장하지 못했어요";
+  medNoteDay = selectedDay;
+}
+
+function setMedShareDraft(value) {
+  const v = String(value == null ? "" : value);
+  medShareDrafts[selectedDay] = v;
+  const c = document.getElementById("med-share-count");
+  if (c) c.textContent = v.length + " / " + MED_SHARE_MAX;
+}
+
+function medSharePaneHtml() {
+  if (!API_URL) {
+    return `<div class="med-note">온라인으로 연결되면 묵상을 나눌 수 있습니다.</div>`;
+  }
+  if (!hasIdentity()) {
+    return `<div class="prayer-id-box med-id-box"><p>이름과 구분코드를 등록하면 묵상을 나눌 수 있습니다.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">내 정보 설정</button></div>`;
+  }
+  const day = selectedDay;
+  const draft = medShareDrafts[day] || "";
+  const busy = !!medShareBusy[day];
+  return `<div class="med-share-box">` +
+    `<textarea id="med-share-input" class="med-input med-share-input" rows="3" maxlength="${MED_SHARE_MAX}" placeholder="오늘 묵상을 성도님들과 짧게 나눠 보세요 (최대 300자)" aria-label="교회 공동체와 나누는 묵상" oninput="setMedShareDraft(this.value)">${esc(draft)}</textarea>` +
+    `<div class="med-share-foot"><span class="med-char-count" id="med-share-count">${draft.length} / ${MED_SHARE_MAX}</span>` +
+    `<button type="button" class="med-send-btn" id="med-send-btn" onclick="sendMedShared(selectedDay)"${busy ? " disabled" : ""}>${busy ? "등록 중…" : "나누기"}</button></div>` +
+    `</div>`;
+}
+
+function medSharedListHtml(day) {
+  const d = Number(day) || selectedDay;
+  if (!API_URL) {
+    return `<div class="med-note">온라인으로 연결되면 성도님들과 묵상을 나눌 수 있습니다.</div>`;
+  }
+  const state = medShareState[d] || "idle";
+  const list = Array.isArray(medShareComments[d]) ? medShareComments[d] : [];
+  if (state === "loading" || state === "idle" || state === "local") {
+    return `<div class="med-note">함께 나누는 묵상을 불러오고 있습니다…</div>`;
+  }
+  if (state === "pending") {
+    return `<div class="med-note warm">묵상 나눔 기능을 준비하고 있어요. 조금 뒤 다시 확인해 주세요.</div>`;
+  }
+  if (state === "error") {
+    return `<div class="med-note">묵상을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.<br><button type="button" class="prayer-link-btn" onclick="loadMedShared(${d})">다시 불러오기</button></div>`;
+  }
+  if (!list.length) {
+    return `<div class="med-empty">아직 나눈 묵상이 없습니다. 첫 한 줄을 남겨 보세요.</div>`;
+  }
+  // 서버는 작성순 → 화면에는 최신순으로 보여 줍니다.
+  return list.slice().reverse().map(c => {
+    if (!c || typeof c !== "object") return "";
+    return `<div class="med-cm"><div class="med-cm-meta"><span class="med-cm-name">${esc(c.name)}</span><span class="med-cm-time">${esc(fmtUpdated(c.time))}</span></div><div class="med-cm-text">${esc(c.text)}</div></div>`;
+  }).join("");
+}
+
+function renderMedSharePane(force) {
+  const pane = document.getElementById("med-share-pane");
+  if (!pane) return;
+  const hidden = medScope !== "share";
+  pane.hidden = hidden;
+  if (hidden) { pane.innerHTML = ""; medSharePaneSig = ""; return; }
+  const sig = selectedDay + "|" + (hasIdentity() ? "id" : "noid") + "|" + (medShareBusy[selectedDay] ? "busy" : "idle") + "|" + (API_URL ? "api" : "local");
+  if (!force && sig === medSharePaneSig) return;
+  medSharePaneSig = sig;
+  pane.innerHTML = medSharePaneHtml();
+}
+
+function renderMedSharedList() {
+  const el = document.getElementById("med-shared-list");
+  if (el) el.innerHTML = medSharedListHtml(selectedDay);
+  renderMedSharePane(false);
+}
+
+function renderMeditationUi(force) {
+  if (!document.getElementById("med-card")) return;
+  const pill = document.getElementById("med-day-pill");
+  if (pill) pill.textContent = "DAY " + pad3(selectedDay);
+
+  const bp = document.getElementById("med-scope-private");
+  const bs = document.getElementById("med-scope-share");
+  if (bp) { bp.classList.toggle("active", medScope === "private"); bp.setAttribute("aria-checked", medScope === "private" ? "true" : "false"); }
+  if (bs) { bs.classList.toggle("active", medScope === "share"); bs.setAttribute("aria-checked", medScope === "share" ? "true" : "false"); }
+  const help = document.getElementById("med-scope-help");
+  if (help) help.textContent = medScope === "share"
+    ? "등록하면 성도님들 모두가 함께 볼 수 있습니다."
+    : "이 기기에만 저장되며 다른 분께 보이지 않습니다.";
+
+  const privPane = document.getElementById("med-private-pane");
+  if (privPane) privPane.hidden = medScope !== "private";
+  const privInput = document.getElementById("med-private-input");
+  if (privInput && (force || medNoteDay !== selectedDay)) privInput.value = getMedNote(selectedDay);
+  if (force || medNoteDay !== selectedDay) {
+    const st = document.getElementById("med-saved-status");
+    if (st) st.textContent = getMedNote(selectedDay).trim() ? "자동 저장됨" : "";
+    medNoteDay = selectedDay;
+  }
+
+  renderMedSharePane(force);
+  const listEl = document.getElementById("med-shared-list");
+  if (listEl) listEl.innerHTML = medSharedListHtml(selectedDay);
+
+  if (API_URL) {
+    const state = medShareState[selectedDay] || "idle";
+    if (state === "idle") loadMedShared(selectedDay);
+  }
+}
+
+async function loadMedShared(day) {
+  const d = Number(day) || selectedDay;
+  if (!API_URL) { medShareState[d] = "local"; renderMedSharedList(); return; }
+  const seq = (medShareReqSeq[d] || 0) + 1;
+  medShareReqSeq[d] = seq;
+  const cur = medShareState[d] || "idle";
+  if (!(medShareComments[d] && medShareComments[d].length) && cur !== "pending") {
+    medShareState[d] = "loading";
+    renderMedSharedList();
+  }
+  try {
+    const res = await fetch(apiGetUrl({ action: SG_COMMENTS_ACTION, guideId: medGuideId(d) }), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (medShareReqSeq[d] !== seq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (medShareReqSeq[d] !== seq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        medShareState[d] = "pending";
+        medShareComments[d] = [];
+      } else {
+        throw new Error(msg || "불러오지 못했어요.");
+      }
+    } else {
+      medShareComments[d] = Array.isArray(data.comments) ? data.comments : [];
+      medShareState[d] = "ok";
+    }
+  } catch (err) {
+    if (medShareReqSeq[d] !== seq) return;
+    if (medShareState[d] !== "pending") medShareState[d] = "error";
+  }
+  renderMedSharedList();
+}
+
+async function sendMedShared(day) {
+  const d = Number(day) || selectedDay;
+  if (medShareBusy[d]) return;
+  if (!API_URL) { showToast("온라인으로 연결되면 묵상을 나눌 수 있습니다."); return; }
+  if (!hasIdentity()) { showToast("이름과 구분코드를 등록하면 묵상을 나눌 수 있습니다."); return; }
+  let text = String(medShareDrafts[d] || "").trim();
+  if (!text) { showToast("나눌 묵상 내용을 한 줄 적어 주세요."); return; }
+  if (text.length > MED_SHARE_MAX) text = text.slice(0, MED_SHARE_MAX);
+  medShareBusy[d] = true;
+  renderMeditationUi(false);
+  try {
+    const data = await prayerPost({ action: "sg_comment", guideId: medGuideId(d), text: text });
+    medShareDrafts[d] = "";
+    if (Array.isArray(data.comments)) medShareComments[d] = data.comments;
+    else {
+      const prev = Array.isArray(medShareComments[d]) ? medShareComments[d] : [];
+      medShareComments[d] = prev.concat([{ name: getMe().name, text: text, time: "" }]);
+    }
+    medShareState[d] = "ok";
+    showToast("묵상을 나누었어요.");
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/알 수 없는 action/i.test(msg)) {
+      medShareState[d] = "pending";
+      showToast("묵상 나눔 기능을 준비하고 있어요. 조금 뒤 다시 시도해 주세요.");
+    } else {
+      showToast("묵상을 나누지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    medShareBusy[d] = false;
+  }
+  renderMeditationUi(true);
 }
 
 function smallGroupSheetHtml() {
@@ -4761,6 +5264,7 @@ function saveIdentity() {
   localStorage.setItem("hb365_name", name);
   localStorage.setItem("hb365_pin", pin);
   renderMe();
+  renderMeditationUi(false);
   closeSheet();
   if (API_URL) {
     showToast("내 정보를 저장했어요. 내 통독 기록을 불러옵니다.");
