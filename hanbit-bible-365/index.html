@@ -821,11 +821,12 @@ html, body {
 .med-cm:last-child { margin-bottom: 0; }
 .med-cm-meta {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 3px;
 }
+.med-cm-who { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; }
 .med-cm-name { font-size: 13.5px; font-weight: 700; color: var(--key); }
 .med-cm-time { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
 .med-cm-text {
@@ -1343,6 +1344,49 @@ html, body {
   border-radius: 999px;
   padding: 2px 7px;
   white-space: nowrap;
+}
+/* ── 공개 묵상 좋아요(❤️) 버튼 — 통독 탭 묵상 카드 · 홈 '함께 나누는 묵상' 슬림 줄 ──
+ * 안 누르면 🤍 N (은은한 로즈빛 외곽), 누르면 ❤️ N (테라코타/로즈 톤 강조) */
+.med-like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  border: 1px solid #E8D6D3;
+  background: #FBF4F3;
+  color: #8C5A55;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 999px;
+  padding: 4px 9px;
+  min-height: 28px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 110ms ease-out, background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+.med-like-btn:active { transform: scale(0.92); }
+.med-like-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.med-like-heart { font-size: 13px; line-height: 1; }
+.med-like-count { font-variant-numeric: tabular-nums; min-width: 8px; text-align: center; }
+.med-like-btn.liked {
+  background: #FCEAE7;
+  border-color: #E7B4AE;
+  color: #B23B34;
+}
+.med-like-chip {
+  min-height: 0;
+  height: 22px;
+  padding: 0 7px;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1;
+}
+.med-like-chip .med-like-heart { font-size: 11.5px; }
+@media (prefers-color-scheme: dark) {
+  .med-like-btn { background: rgba(226, 116, 106, 0.12); border-color: rgba(226, 116, 106, 0.28); color: #E5A39C; }
+  .med-like-btn.liked { background: rgba(226, 116, 106, 0.26); border-color: rgba(226, 116, 106, 0.5); color: #FFC2BB; }
 }
 .home-meditation-empty {
   display: block;
@@ -2621,16 +2665,17 @@ html, body {
         <h2 class="med-title serif">오늘의 묵상 노트</h2>
         <span class="day-pill" id="med-day-pill">DAY 001</span>
       </div>
+      <!-- 공개(교회 공동체와 나누기)가 첫 번째 · 기본 선택값 -->
       <div class="med-scope-seg" role="radiogroup" aria-label="묵상 공개 범위">
-        <button type="button" class="med-scope-btn active" id="med-scope-private" role="radio" aria-checked="true" onclick="setMedScope('private')">나만 보기</button>
-        <button type="button" class="med-scope-btn" id="med-scope-share" role="radio" aria-checked="false" onclick="setMedScope('share')">교회 공동체와 나누기</button>
+        <button type="button" class="med-scope-btn active" id="med-scope-share" role="radio" aria-checked="true" onclick="setMedScope('share')">교회 공동체와 나누기</button>
+        <button type="button" class="med-scope-btn" id="med-scope-private" role="radio" aria-checked="false" onclick="setMedScope('private')">나만 보기</button>
       </div>
-      <p class="med-scope-help" id="med-scope-help">이 기기에만 저장되며 다른 분께 보이지 않습니다.</p>
-      <div id="med-private-pane">
+      <p class="med-scope-help" id="med-scope-help">등록하면 성도님들 모두가 함께 볼 수 있습니다.</p>
+      <div id="med-share-pane"></div>
+      <div id="med-private-pane" hidden>
         <textarea id="med-private-input" class="med-input" maxlength="2000" placeholder="오늘 읽은 말씀 중 마음에 남은 구절과 깨달음을 적어 보세요…" aria-label="나만 보는 묵상 노트" oninput="onMedPrivateInput(this.value)"></textarea>
         <div class="med-private-foot"><span class="med-saved-status" id="med-saved-status" aria-live="polite"></span></div>
       </div>
-      <div id="med-share-pane" hidden></div>
       <div class="med-shared-wrap">
         <div class="med-shared-head">
           <h3 class="med-shared-title">함께 나누는 묵상</h3>
@@ -3591,7 +3636,8 @@ function renderPrayerPreview() {
 /* 홈 화면의 '함께 나누는 묵상' 미리보기 — 함께 나누는 기도와 같은 슬림 1줄 리스트 (최신 공개 묵상 최대 2건)
  * · 통독 탭 '오늘의 묵상 노트 → 교회 공동체와 나누기'가 저장한 v7 sg_comments(med_day_XXX)를 그대로 읽습니다.
  * · 오늘 일차 · 선택 일차 · 어제 · 그제(1일차 이상) 중 중복을 뺀 최대 4개 일차만 가볍게 병렬 조회합니다.
- * · 각 줄: 작성자 이름(굵게) + 묵상 1줄 말줄임 + 우측 N일차 + ›
+ * · 각 줄: 작성자 이름(굵게) + 묵상 1줄 말줄임 + 우측 ❤️ N(좋아요) · N일차 + ›
+ * · 좋아요 버튼은 stopPropagation으로 이동하지 않고 그 자리에서 좋아요만 누릅니다. (나머지 줄 영역 → 이동)
  * · 누르면 openMeditationDetail(day) → 통독 탭 해당 일차 오늘의 묵상 노트로 이동(스크롤·강조)
  * · 개별 일차 조회가 실패해도 나머지 일차 결과는 그대로 보여 줍니다. */
 const HOME_MEDITATION_MAX = 2;
@@ -3652,7 +3698,11 @@ async function loadHomeMeditation() {
     renderHomeMeditationPreview();
   }
   const days = homeMedDays();
-  const results = await Promise.all(days.map(fetchHomeMedDay));
+  // 묵상 목록(med_day_XXX)과 날짜별 좋아요(med_like_XXX)를 함께 병렬로 불러옵니다. (개별 실패 격리)
+  const [results] = await Promise.all([
+    Promise.all(days.map(fetchHomeMedDay)),
+    Promise.all(days.map(d => loadMedLikes(d).catch(() => {})))
+  ]);
   if (seq !== homeMedReqSeq) return;
   const items = [];
   const seen = {};
@@ -3677,7 +3727,8 @@ async function loadHomeMeditation() {
       seen[id] = true;
       const name = String(c.name == null ? "" : c.name).replace(/\s+/g, " ").trim() || "성도";
       const time = String(c.time != null ? c.time : (c.createdAt != null ? c.createdAt : "")).trim();
-      items.push({ id: id, day: r.day, name: name, text: text, time: time, order: j });
+      const key = medKeyFrom(c.name, text, time);
+      items.push({ id: id, day: r.day, name: name, text: text, time: time, order: j, key: key });
     }
   }
   if (!okDays) {
@@ -3695,11 +3746,12 @@ function homeMeditationRowHtml(item) {
   if (!item || typeof item !== "object") return "";
   const dayNum = Math.max(1, Math.min(365, Number(item.day) || 1));
   const idAttr = esc(String(item.id == null ? "" : item.id));
-  return `<button type="button" class="home-prayer-row home-meditation-row" data-med-day="${dayNum}" data-med-id="${idAttr}" onclick="openMeditationDetail(${dayNum})">` +
+  const key = String(item.key || medKeyFrom(item.name, item.text, item.time));
+  return `<div class="home-prayer-row home-meditation-row" role="button" tabindex="0" data-med-day="${dayNum}" data-med-id="${idAttr}" onclick="openMeditationDetail(${dayNum})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMeditationDetail(${dayNum});}">` +
     `<span class="home-prayer-name">${esc(item.name)}</span>` +
     `<span class="home-prayer-text">${esc(item.text)}</span>` +
-    `<span class="home-prayer-right"><span class="home-med-day">${dayNum}일차</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span>` +
-    `</button>`;
+    `<span class="home-prayer-right">${medLikeButtonHtml(dayNum, key, "chip")}<span class="home-med-day">${dayNum}일차</span><span class="prayer-preview-chev" aria-hidden="true">›</span></span>` +
+    `</div>`;
 }
 
 function homeMeditationPreviewHtml() {
@@ -4369,14 +4421,16 @@ async function sendSmallGroupComment(guideId) {
 }
 
 /* ── 통독 탭: 오늘의 묵상 노트 ──────────────────────────────────
- * · 나만 보기(기본): localStorage["hanbit365_meditation_notes_v1"][day] 에 자동 저장 (서버로 보내지 않음)
- * · 교회 공동체와 나누기: v7 서버의 sg_comments / sg_comment 재사용
+ * · 교회 공동체와 나누기(기본): v7 서버의 sg_comments / sg_comment 재사용
  *   guideId = "med_day_" + pad3(day) (예: med_day_001) → 소그룹 나눔·교회소식·기도제목 댓글과 섞이지 않음
+ * · 나만 보기: localStorage["hanbit365_meditation_notes_v1"][day] 에 자동 저장 (서버로 보내지 않음)
+ * · 공개 묵상 좋아요(❤️): 같은 서버의 guideId = "med_like_" + pad3(day) 버킷 재사용 (본문과 완전히 분리)
  * · 개인 메모와 나눔 글은 완전히 분리: 나누기 버튼을 눌렀을 때만 서버로 전송 */
 const MED_NOTES_KEY = "hanbit365_meditation_notes_v1";
 const MED_SHARE_PREFIX = "med_day_";
 const MED_SHARE_MAX = 300;
-let medScope = "private";        // private(나만 보기) | share(교회 공동체와 나누기)
+const MED_LIKE_PREFIX = "med_like_";
+let medScope = "share";          // share(교회 공동체와 나누기 · 첫 번째·기본) | private(나만 보기)
 let medNoteDay = 0;              // 지금 입력칸에 표시 중인 일차
 let medShareComments = {};       // day -> [{ name, text, time }]
 let medShareState = {};          // day -> idle | loading | ok | pending | error | local
@@ -4412,6 +4466,166 @@ function saveMedNote(day, value) {
   return ok;
 }
 function medGuideId(day) { return MED_SHARE_PREFIX + pad3(day); }
+
+/* ── 공개 묵상 좋아요(❤️) — v7 서버의 sg_comments·sg_comment 재사용 ──
+ * · guideId = "med_like_" + pad3(day) (예: med_like_001) → med_day_XXX와 접두사가 달라 절대 섞이지 않습니다.
+ * · 각 행: { name: 누른 성도, text: medKey(어느 묵상 글인지 식별), time }
+ * · medKey = "ml_" + 해시(이름 + 시각 + 내용) — 어느 기기에서나 같은 글이면 항상 같은 값이 나옵니다.
+ * · medKey별 고유 이름(name) 집합으로 세어 같은 성도가 여러 번 눌러도 한 번만 셉니다.
+ * · 누르면 낙관 반영(즉시 +1 · ❤️) → 저장 실패 시 롤백 + 안내. v7 서버에 삭제 API가 없어 한 번 누르면 유지됩니다. */
+let medLikeRows = {};        // day -> [{ name, text(medKey), time }]
+let medLikeState = {};       // day -> idle | loading | ok | pending | error | local
+let medLikeReqSeq = {};      // day -> 조회 순번
+let medLikePending = {};     // day -> { medKey: 내 이름 } 낙관 반영(전송 중) 좋아요
+
+function medLikeGuideId(day) { return MED_LIKE_PREFIX + pad3(day); }
+function medNormText(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+
+function medKeyFrom(name, text, time) {
+  const base = medNormText(name) + "\u241F" + String(time == null ? "" : time).trim() + "\u241F" + medNormText(text);
+  let h1 = 0x811c9dc5;
+  let h2 = (0x9e3779b9 ^ base.length) >>> 0;
+  for (let i = 0; i < base.length; i++) {
+    const c = base.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= (c + i + 1) & 0xffff;
+    h2 = Math.imul(h2 ^ (h2 >>> 13), 0x5bd1e995) >>> 0;
+  }
+  h2 = (h2 ^ (h2 >>> 15)) >>> 0;
+  return "ml_" + h1.toString(36) + h2.toString(36);
+}
+
+function medKeyOf(c) {
+  if (!c || typeof c !== "object") return "";
+  const time = c.time != null ? c.time : (c.createdAt != null ? c.createdAt : "");
+  return medKeyFrom(c.name, c.text, time);
+}
+
+function medKeySafe(k) { return String(k == null ? "" : k).replace(/[^A-Za-z0-9_]/g, ""); }
+
+function medLikeNamesFor(day, key) {
+  const d = Math.floor(Number(day)) || 0;
+  const k = String(key == null ? "" : key).trim();
+  const names = [];
+  if (!k) return names;
+  const rows = Array.isArray(medLikeRows[d]) ? medLikeRows[d] : [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || typeof r !== "object") continue;
+    if (String(r.text == null ? "" : r.text).trim() !== k) continue;
+    const nm = medNormText(r.name);
+    if (nm && names.indexOf(nm) < 0) names.push(nm);
+  }
+  const pend = medLikePending[d];
+  if (pend && pend[k]) {
+    const pn = medNormText(pend[k]);
+    if (pn && names.indexOf(pn) < 0) names.push(pn);
+  }
+  return names;
+}
+
+function medLikeCount(day, key) { return medLikeNamesFor(day, key).length; }
+
+function medIsLikedByMe(day, key) {
+  const me = getMe();
+  if (!me.name || !me.pin) return false;
+  return medLikeNamesFor(day, key).indexOf(medNormText(me.name)) >= 0;
+}
+
+function medLikeButtonHtml(day, key, variant) {
+  const d = Math.max(1, Math.min(365, Math.floor(Number(day)) || 1));
+  const k = medKeySafe(key);
+  if (!k) return "";
+  const liked = medIsLikedByMe(d, k);
+  const count = medLikeCount(d, k);
+  const cls = "med-like-btn" + (variant === "chip" ? " med-like-chip" : "") + (liked ? " liked" : "");
+  return `<button type="button" class="${cls}" data-med-like-day="${d}" data-med-like-key="${esc(k)}" ` +
+    `aria-pressed="${liked ? "true" : "false"}" aria-label="묵상 좋아요 ${count}명${liked ? ", 눌렀어요" : ""}" ` +
+    `onclick="onMedLikeClick(event, ${d}, '${k}')">` +
+    `<span class="med-like-heart" aria-hidden="true">${liked ? "❤️" : "🤍"}</span><span class="med-like-count">${count}</span></button>`;
+}
+
+/* 줄 클릭(이동)과 좋아요 버튼 클릭이 겹치지 않도록 버튼 쪽에서 이벤트 전파를 막습니다. */
+function onMedLikeClick(event, day, key) {
+  if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+  toggleMedLike(day, key);
+}
+
+async function toggleMedLike(day, key) {
+  const d = Math.max(1, Math.min(365, Math.floor(Number(day)) || 1));
+  const k = medKeySafe(key);
+  if (!k) return;
+  if (!API_URL) { showToast("온라인으로 연결되면 묵상에 좋아요를 누를 수 있습니다."); return; }
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 묵상에 좋아요를 누를 수 있어요."); return; }
+  if (medLikePending[d] && medLikePending[d][k]) return;   // 전송 중 중복 클릭 차단
+  if (medIsLikedByMe(d, k)) { showToast("이미 좋아요를 눌렀어요."); return; }
+  const me = getMe();
+  if (!medLikePending[d]) medLikePending[d] = {};
+  medLikePending[d][k] = me.name;                          // 낙관 반영: 누르는 즉시 +1 · ❤️
+  renderMedLikeSurfaces(d);
+  try {
+    const data = await prayerPost({ action: "sg_comment", guideId: medLikeGuideId(d), text: k });
+    const rows = (data && Array.isArray(data.comments)) ? data.comments : null;
+    if (rows) {
+      medLikeRows[d] = rows;
+    } else {
+      const prev = Array.isArray(medLikeRows[d]) ? medLikeRows[d] : [];
+      medLikeRows[d] = prev.concat([{ name: me.name, text: k, time: "" }]);
+    }
+    medLikeState[d] = "ok";
+    showToast("묵상에 좋아요를 눌렀어요.");
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/알 수 없는 action/i.test(msg)) {
+      medLikeState[d] = "pending";
+      showToast("좋아요 기능을 준비하고 있어요. 잠시 후 다시 시도해 주세요.");
+    } else {
+      showToast("좋아요를 누르지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    if (medLikePending[d]) delete medLikePending[d][k];    // 실패 시 여기서 롤백됩니다.
+  }
+  renderMedLikeSurfaces(d);
+}
+
+function renderMedLikeSurfaces(day) {
+  const d = Math.floor(Number(day)) || 0;
+  if (d === selectedDay) renderMedSharedList();
+  renderHomeMeditationPreview();
+}
+
+async function loadMedLikes(day) {
+  const d = Math.max(1, Math.min(365, Math.floor(Number(day)) || 1));
+  if (!API_URL) { medLikeState[d] = "local"; return; }
+  const seq = (medLikeReqSeq[d] || 0) + 1;
+  medLikeReqSeq[d] = seq;
+  const cur = medLikeState[d] || "idle";
+  if (!Array.isArray(medLikeRows[d]) && cur !== "pending") medLikeState[d] = "loading";
+  try {
+    const res = await fetch(apiGetUrl({ action: SG_COMMENTS_ACTION, guideId: medLikeGuideId(d) }), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (medLikeReqSeq[d] !== seq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (medLikeReqSeq[d] !== seq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        medLikeState[d] = "pending";
+        medLikeRows[d] = [];
+      } else {
+        throw new Error(msg || "불러오지 못했어요.");
+      }
+    } else {
+      medLikeRows[d] = Array.isArray(data.comments) ? data.comments : [];
+      medLikeState[d] = "ok";
+    }
+  } catch (err) {
+    if (medLikeReqSeq[d] !== seq) return;
+    if (medLikeState[d] !== "pending") medLikeState[d] = "error";
+  }
+  renderMedLikeSurfaces(d);
+}
 
 function setMedScope(scope) {
   medScope = (scope === "share") ? "share" : "private";
@@ -4472,7 +4686,8 @@ function medSharedListHtml(day) {
   // 서버는 작성순 → 화면에는 최신순으로 보여 줍니다.
   return list.slice().reverse().map(c => {
     if (!c || typeof c !== "object") return "";
-    return `<div class="med-cm"><div class="med-cm-meta"><span class="med-cm-name">${esc(c.name)}</span><span class="med-cm-time">${esc(fmtUpdated(c.time))}</span></div><div class="med-cm-text">${esc(c.text)}</div></div>`;
+    const key = medKeyOf(c);
+    return `<div class="med-cm"><div class="med-cm-meta"><span class="med-cm-who"><span class="med-cm-name">${esc(c.name)}</span><span class="med-cm-time">${esc(fmtUpdated(c.time))}</span></span>${medLikeButtonHtml(d, key, "card")}</div><div class="med-cm-text">${esc(c.text)}</div></div>`;
   }).join("");
 }
 
@@ -4530,7 +4745,9 @@ function renderMeditationUi(force) {
 
 async function loadMedShared(day) {
   const d = Number(day) || selectedDay;
-  if (!API_URL) { medShareState[d] = "local"; renderMedSharedList(); return; }
+  if (!API_URL) { medShareState[d] = "local"; medLikeState[d] = "local"; renderMedSharedList(); return; }
+  // 공개 묵상 본문(med_day_XXX)과 날짜별 좋아요(med_like_XXX)를 병렬로 조회 — 한쪽 실패가 다른 쪽을 막지 않습니다.
+  const likesPromise = loadMedLikes(d);
   const seq = (medShareReqSeq[d] || 0) + 1;
   medShareReqSeq[d] = seq;
   const cur = medShareState[d] || "idle";
@@ -4561,6 +4778,7 @@ async function loadMedShared(day) {
     if (medShareState[d] !== "pending") medShareState[d] = "error";
   }
   renderMedSharedList();
+  await likesPromise;
 }
 
 async function sendMedShared(day) {
