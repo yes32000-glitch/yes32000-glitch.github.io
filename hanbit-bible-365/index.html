@@ -1037,7 +1037,8 @@ html, body {
   .prayer-preview-item { background: var(--fill); }
   .prayer-preview-note { background: var(--fill); }
 }
-/* ── 홈 화면: 교회소식 미리보기 카드 (최신 공지 1건) ── */
+/* ── 홈 화면: 교회소식 미리보기 카드 (최신 공지 1건) — '교회 생활' 제목 아래, 메뉴 그리드 위 ── */
+.section-head.home-news-head { margin: 0 2px 10px; }
 .home-news-head[hidden],
 .news-preview-card[hidden] { display: none !important; }
 .news-preview-card {
@@ -2072,13 +2073,6 @@ html, body {
       <button class="outline-btn" onclick="openSheet('community')">공동체 통독 자세히 보기 →</button>
     </div>
 
-    <div class="section-head home-news-head" id="home-news-head" hidden>
-      <h2 class="section-title">교회소식</h2>
-      <button class="section-link-btn" type="button" onclick="openSheet('news')">전체 보기 →</button>
-    </div>
-
-    <div class="news-preview-card" id="home-news-preview" hidden></div>
-
     <div class="section-head">
       <h2 class="section-title">함께 나누는 기도<span class="prayer-new-chip" id="prayer-new-chip" hidden></span></h2>
       <button class="section-link-btn" type="button" onclick="openSheet('prayer')">전체 보기 →</button>
@@ -2091,6 +2085,13 @@ html, body {
     <div class="section-head">
       <h2 class="section-title">교회 생활</h2>
     </div>
+
+    <div class="section-head home-news-head" id="home-news-head" hidden>
+      <h2 class="section-title">교회소식</h2>
+      <button class="section-link-btn" type="button" onclick="openSheet('news')">전체 보기 →</button>
+    </div>
+
+    <div class="news-preview-card" id="home-news-preview" hidden></div>
 
     <div class="life-grid">
       <button class="life-tile" onclick="openSheet('prayer')">
