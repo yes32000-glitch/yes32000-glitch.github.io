@@ -302,6 +302,22 @@ input[type=month]{min-height:35px}
 /* v11: 목록 삭제 버튼 제거 → 수정 화면 하단의 빨간 아웃라인 삭제 버튼(수정 모드에서만 표시) */
 .deledit{display:block;width:100%;margin-top:16px;background:#FFF5F5;color:#B3261E;border:1px solid #E0A3A6;border-radius:10px;padding:11px;font-size:13px;font-weight:800}
 .deledit:active{opacity:.85}
+/* ---------- v13: 기기 지문인식(WebAuthn) 잠금 + PIN 백업 ---------- */
+.biocard{margin-top:10px;border:1px solid #D6E2F0;border-radius:12px;padding:11px 11px 7px;background:#F7FAFD}
+.biocard .bio-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.biocard .bio-title{font-size:13px;font-weight:900;color:var(--navy)}
+.bio-badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#E5F5EC;color:#0F7B4A;border:1px solid #9CDBBB}
+.bio-badge.off{background:#EEF2F7;color:#5B6C82;border-color:#D3DCE8}
+.biocard .bio-sub{font-size:11.5px;color:#51647C;line-height:1.55;margin:6px 0 2px}
+.biocard .setbtns{margin-top:8px}
+.bio-msg{min-height:15px;font-size:11.5px;color:#B3261E;margin-top:6px;line-height:1.45}
+.bio-msg.ok{color:#0F7B4A}
+.bio-main{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:4px 0 2px;padding:16px 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#2F7CF6,#1E5FD0);color:#fff;font-size:17px;font-weight:900;letter-spacing:-.2px;box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:pointer}
+.bio-main .bio-ico{font-size:22px;line-height:1}
+.bio-main:active{transform:scale(.985);opacity:.92}
+.bio-main.busy{opacity:.65}
+.bio-divider{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:#9FB4CD;font-size:11px;font-weight:700;white-space:nowrap}
+.bio-divider::before,.bio-divider::after{content:"";flex:1;height:1px;background:#3A5A85}
 /* ---------- v12: 하단 5탭(현금관리 제거) · 대시보드 개편 · 수입·지출 날짜 기간 검색 ---------- */
 .bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 .bottomnav button{font-size:10.5px;padding:7px 0 6px}
@@ -1106,6 +1122,19 @@ input[type=month]{min-height:35px}
         <button type="button" id="settingsLockBtn" class="dark">지금 잠금</button>
       </div>
     </div>
+    <div class="biocard" id="bioCard">
+      <div class="bio-head">
+        <span class="bio-title" id="bioTitle">지문인식 잠금</span>
+        <span class="bio-badge off" id="bioBadge">꺼짐</span>
+      </div>
+      <div class="bio-sub" id="bioSub">휴대폰에 이미 등록된 지문(삼성페이·잠금화면)을 그대로 연동해요. 최초 1번 승인하면 다음부터 지문으로 바로 열려요.</div>
+      <div class="setbtns single" id="bioBtns">
+        <button type="button" id="bioConnectBtn">지문인식 연결</button>
+        <button type="button" id="bioDisconnectBtn" class="dark hidden">지문인식 해제</button>
+        <button type="button" id="bioTestBtn" class="hidden">지문 테스트</button>
+      </div>
+      <div class="bio-msg" id="bioMsg"></div>
+    </div>
     <button type="button" class="ghostbtn" id="settingsCloseBtn">닫기</button>
   </div>
 </div>
@@ -1115,7 +1144,9 @@ input[type=month]{min-height:35px}
   <div class="gate-card">
     <div class="gate-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
     <h2 id="lockTitle">한빛교회 재정관리</h2>
-    <p class="lead">비밀번호를 입력하면 내용을 볼 수 있습니다.</p>
+    <p class="lead" id="lockLead">비밀번호를 입력하면 내용을 볼 수 있습니다.</p>
+    <button type="button" class="bio-main hidden" id="bioUnlockBtn"><span class="bio-ico">👆</span>지문인식으로 열기</button>
+    <div class="bio-divider hidden" id="bioDivider"><span>또는 PIN 번호로 열기</span></div>
     <label for="lockPin">비밀번호</label>
     <input type="password" id="lockPin" maxlength="12" autocomplete="off" placeholder="비밀번호 입력">
     <div class="gate-msg" id="lockMsg"></div>
@@ -1543,6 +1574,7 @@ function setMsg(id,msg){setText(id,msg||'')}
 function openSheet(id){var el=$(id);if(el)el.classList.remove('hidden');if(el&&hfIsOverlay(id))hfOverlayOpen(id)}
 function closeSheet(id){var el=$(id);if(el)el.classList.add('hidden');if(el&&hfIsOverlay(id))hfOverlayClose(id)}
 function refreshPinUi(){
+  if(typeof refreshBioUi==='function')refreshBioUi();
   var en=pinEnabled();
   setText('pinStatus',en?'PIN 잠금 사용 중 · 앱을 열 때 비밀번호를 묻습니다.':'PIN 잠금 설정 안 됨');
   setText('morePinBtn',en?'비밀번호 변경':'PIN 설정');
@@ -1582,6 +1614,7 @@ function saveSetupPin(){
     hideGate('setupScreen');
     render();
     toast('비밀번호를 설정했습니다. 다음부터 앱을 열면 비밀번호를 묻습니다.');
+    if(typeof bioAfterPinSetup==='function')bioAfterPinSetup();
     return true;
   });
 }
@@ -1613,6 +1646,7 @@ function lockNow(){
   setMsg('lockMsg','');setMsg('pinModalMsg','');
   showGate('lockScreen');
   try{el.focus()}catch(e){}
+  if(typeof hfBioLockInit==='function')hfBioLockInit();
 }
 function openPinModal(){
   if(!pinEnabled()){openSetup();return}
@@ -3792,6 +3826,7 @@ function boot(){
     document.body.classList.add('locked');
     showGate('lockScreen');
     try{$('lockPin').focus()}catch(e){}
+    if(typeof hfBioLockInit==='function')hfBioLockInit();
     render();
   }else{
     render();
@@ -4243,6 +4278,291 @@ if(typeof window!=='undefined'&&window.__hf){
   window.__hf.hfOpenThisWeekTx=hfOpenThisWeekTx;
   window.__hf.hfTxRangeText=hfTxRangeText;
 }
+
+/* =========================================================
+   v13 — 기기 지문인식(WebAuthn Platform Authenticator) 잠금 + PIN 백업
+   ========================================================= */
+var BIO_KEY='hanbitFinanceBio_v1';
+var bioState=(function(){try{var x=JSON.parse(localStorage.getItem(BIO_KEY)||'null');if(x&&typeof x==='object'&&x.credId)return x}catch(e){}return null})();
+var bioSupportState='unknown'; /* unknown | yes | no */
+var bioSupportPromise=null;
+var bioAuthInFlight=false;
+var bioAutoTried=false;
+var bioRegInFlight=false;
+
+function bioB64u(bytes){
+  var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+  s=btoa(s);return s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function bioFromB64u(str){
+  var s=String(str||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4)s+='=';
+  var bin=atob(s),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function bioRand(n){
+  var a=new Uint8Array(n);
+  if(typeof crypto!=='undefined'&&crypto&&crypto.getRandomValues){crypto.getRandomValues(a);return a}
+  for(var i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);
+  return a;
+}
+function bioSaveState(st){
+  bioState=st;
+  try{if(st)localStorage.setItem(BIO_KEY,JSON.stringify(st));else localStorage.removeItem(BIO_KEY)}catch(e){}
+}
+function bioEnabled(){return !!(bioState&&bioState.credId)}
+function bioRpId(){return (typeof location!=='undefined'&&location&&location.hostname)?location.hostname:'localhost'}
+function bioCheckSupport(){
+  if(bioSupportPromise)return bioSupportPromise;
+  bioSupportPromise=(function(){
+    try{
+      if(typeof window==='undefined'||!window.PublicKeyCredential||!navigator.credentials)return Promise.resolve(false);
+      if(typeof navigator.credentials.create!=='function'||typeof navigator.credentials.get!=='function')return Promise.resolve(false);
+      if(window.isSecureContext===false)return Promise.resolve(false);
+      if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable!=='function')return Promise.resolve(false);
+      return Promise.resolve(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()).then(function(ok){return !!ok}).catch(function(){return false});
+    }catch(e){return Promise.resolve(false)}
+  })().then(function(ok){bioSupportState=ok?'yes':'no';return ok});
+  return bioSupportPromise;
+}
+function bioMsg(text,ok){var el=$('bioMsg');if(!el)return;el.textContent=text||'';el.className='bio-msg'+(ok?' ok':'')}
+function bioSetBusy(on){var b=$('bioUnlockBtn');if(b)b.classList.toggle('busy',!!on)}
+function bioLockToast(msg){toast(msg)}
+function refreshBioUi(){
+  var card=$('bioCard');if(!card)return;
+  var en=bioEnabled(),pin=pinEnabled(),sup=bioSupportState;
+  var title=$('bioTitle'),sub=$('bioSub'),badge=$('bioBadge');
+  var cbtn=$('bioConnectBtn'),dbtn=$('bioDisconnectBtn'),tbtn=$('bioTestBtn');
+  if(en){
+    if(title)title.textContent='지문인식 잠금';
+    if(badge){badge.textContent=(sup==='no'?'이 기기에서 지원 안 됨':'지문인식 켜짐');badge.className='bio-badge'+(sup==='no'?' off':'')}
+    if(sub)sub.textContent=(sup==='no'
+      ?'이 브라우저에서는 지문인식을 지원하지 않지만 이 기기의 지문 연결은 보관돼 있어요. 잠금은 4자리 PIN으로 열 수 있습니다.'
+      :'앱을 열 때 휴대폰에 등록된 지문으로 바로 열 수 있어요. 지문이 안 되면 4자리 PIN으로 열 수 있어요.');
+    if(cbtn)cbtn.classList.add('hidden');
+    if(dbtn)dbtn.classList.remove('hidden');
+    if(tbtn)tbtn.classList.toggle('hidden',sup!=='yes');
+    if(sup==='unknown'){bioCheckSupport().then(function(){refreshBioUi();bioUpdateLockUi()})}
+  }else{
+    if(title)title.textContent='지문인식 잠금';
+    if(sup==='no'){
+      if(badge){badge.textContent='지원 안 됨';badge.className='bio-badge off'}
+      if(sub)sub.textContent='이 기기/브라우저에서는 지문인식을 지원하지 않습니다. 4자리 PIN 잠금을 이용해 주세요.';
+      if(cbtn)cbtn.classList.add('hidden');
+    }else if(sup==='unknown'){
+      if(badge){badge.textContent='확인 중';badge.className='bio-badge off'}
+      if(sub)sub.textContent='이 기기의 지문인식 지원 여부를 확인하는 중이에요.';
+      if(cbtn)cbtn.classList.add('hidden');
+      bioCheckSupport().then(function(){refreshBioUi();bioUpdateLockUi()});
+    }else{
+      if(badge){badge.textContent='꺼짐';badge.className='bio-badge off'}
+      if(sub)sub.textContent=(pin
+        ?'휴대폰에 이미 등록된 지문(삼성페이·잠금화면)을 그대로 연동해요. 최초 1번 승인하면 다음부터 지문으로 바로 열려요.'
+        :'지문이 안 될 때를 대비해 4자리 PIN을 먼저 설정해 주세요. PIN을 설정한 뒤 지문인식을 연결할 수 있어요.');
+      if(cbtn)cbtn.classList.remove('hidden');
+    }
+    if(dbtn)dbtn.classList.add('hidden');
+    if(tbtn)tbtn.classList.add('hidden');
+  }
+  if(card){
+    var vis=0;
+    [cbtn,dbtn,tbtn].forEach(function(b){if(b&&!b.classList.contains('hidden'))vis++});
+    var box=$('bioBtns');if(box&&box.classList)box.classList.toggle('single',vis===1);
+  }
+}
+function bioUpdateLockUi(){
+  var show=!!locked&&bioEnabled()&&pinEnabled()&&bioSupportState!=='no';
+  var b=$('bioUnlockBtn'),d=$('bioDivider'),lead=$('lockLead');
+  if(b)b.classList.toggle('hidden',!show);
+  if(d)d.classList.toggle('hidden',!show);
+  if(lead)lead.textContent=show?'등록된 지문으로 바로 열거나, PIN 번호로 열 수 있습니다.':'비밀번호를 입력하면 내용을 볼 수 있습니다.';
+}
+function bioAfterPinSetup(){
+  var sh=$('settingsSheet');
+  if(sh&&!sh.classList.contains('hidden')&&!bioEnabled()){
+    bioMsg('PIN이 설정되었습니다. 이제 "지문인식 연결"을 눌러 지문을 연결할 수 있어요.',true);
+  }
+  refreshBioUi();
+}
+function bioConnect(){
+  if(bioRegInFlight)return Promise.resolve(false);
+  if(!pinEnabled()){
+    bioMsg('지문이 안 될 때를 대비해 4자리 PIN을 먼저 설정해 주세요.');
+    openSetup();
+    return Promise.resolve(false);
+  }
+  bioMsg('');
+  if(bioSupportState!=='yes'){
+    return bioCheckSupport().then(function(ok){
+      refreshBioUi();
+      if(!ok){
+        bioMsg('이 기기/브라우저에서는 지문인식을 지원하지 않습니다. 4자리 PIN 잠금을 이용해 주세요.');
+        return false;
+      }
+      return bioCreate();
+    });
+  }
+  return bioCreate();
+}
+function bioCreate(){
+  if(bioRegInFlight)return Promise.resolve(false);
+  bioRegInFlight=true;
+  if(typeof navigator==='undefined'||!navigator.credentials||typeof navigator.credentials.create!=='function'){
+    bioRegInFlight=false;bioMsg('이 브라우저에서는 지문인식을 지원하지 않습니다. 4자리 PIN 잠금을 이용해 주세요.');return Promise.resolve(false);
+  }
+  var opts;
+  try{
+    opts={publicKey:{
+      challenge:bioRand(32),
+      rp:{name:'한빛재정',id:bioRpId()},
+      user:{id:bioRand(16),name:'hanbit-finance-admin',displayName:'한빛교회 재정 관리자'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+      timeout:60000,
+      attestation:'none'
+    }};
+  }catch(e){bioRegInFlight=false;bioMsg('지문인식 연결을 시작하지 못했어요.');return Promise.resolve(false)}
+  var p;
+  try{p=navigator.credentials.create(opts)}catch(e){bioRegInFlight=false;bioMsg('지문인식 연결을 시작하지 못했어요.');return Promise.resolve(false)}
+  return Promise.resolve(p).then(function(cred){
+    bioRegInFlight=false;
+    if(!cred||!cred.rawId){bioMsg('지문인식 연결에 실패했어요. 다시 시도해 주세요.');return false}
+    var id=bioB64u(new Uint8Array(cred.rawId));
+    bioSaveState({v:1,credId:id,createdAt:new Date().toISOString(),rpId:bioRpId()});
+    refreshBioUi();
+    bioUpdateLockUi();
+    bioMsg('지문인식을 연결했습니다. 앱을 다시 열면 지문으로 바로 열려요.',true);
+    toast('지문인식을 연결했습니다. 지문이 안 되면 PIN으로 열 수 있습니다.');
+    return true;
+  }).catch(function(err){
+    bioRegInFlight=false;
+    var n=(err&&err.name)||'';
+    if(n==='NotAllowedError'||n==='AbortError')bioMsg('지문인식 연결이 취소됐어요. 다시 시도하려면 "지문인식 연결"을 눌러 주세요.');
+    else if(n==='InvalidStateError')bioMsg('이 기기에 이미 지문인식이 등록되어 있어요. "지문 테스트"로 확인하거나 해제 후 다시 연결해 주세요.');
+    else if(n==='SecurityError'||n==='NotSupportedError'){bioSupportState='no';refreshBioUi();bioMsg('이 주소/브라우저에서는 지문인식을 사용할 수 없어요. 4자리 PIN 잠금을 이용해 주세요.');}
+    else bioMsg('지문인식 연결에 실패했어요. ('+(n||'오류')+') 4자리 PIN 잠금은 그대로 사용할 수 있어요.');
+    return false;
+  });
+}
+function bioDisconnect(){
+  bioSaveState(null);
+  refreshBioUi();
+  bioUpdateLockUi();
+  bioMsg('지문인식 연결을 해제했습니다. 4자리 PIN 잠금은 그대로 유지됩니다.',true);
+  toast('지문인식 연결을 해제했습니다.');
+}
+function bioUnlocked(){
+  locked=false;
+  document.body.classList.remove('locked');
+  hideGate('lockScreen');
+  var el=$('lockPin');if(el)el.value='';
+  setMsg('lockMsg','');
+  bioSetBusy(false);
+  bioUpdateLockUi();
+  render();
+  toast('지문인식으로 열었습니다.');
+}
+function bioUnlock(opts){
+  opts=opts||{};
+  var auto=!!opts.auto;
+  if(bioAuthInFlight)return Promise.resolve(false);
+  if(!bioEnabled()||!pinEnabled())return Promise.resolve(false);
+  bioAuthInFlight=true;
+  if(!auto){bioSetBusy(true);setMsg('lockMsg','')}
+  var p;
+  try{
+    p=navigator.credentials.get({publicKey:{
+      challenge:bioRand(32),
+      rpId:bioState.rpId||bioRpId(),
+      allowCredentials:[{type:'public-key',id:bioFromB64u(bioState.credId),transports:['internal']}],
+      userVerification:'required',
+      timeout:60000
+    }});
+  }catch(e){
+    bioAuthInFlight=false;bioSetBusy(false);
+    if(!auto)bioLockToast('지문인식을 시작하지 못했어요. PIN 번호를 입력해 주세요.');
+    return Promise.resolve(false);
+  }
+  return Promise.resolve(p).then(function(cred){
+    bioAuthInFlight=false;bioSetBusy(false);
+    if(cred&&cred.rawId&&bioB64u(new Uint8Array(cred.rawId))===bioState.credId){bioUnlocked();return true}
+    if(!auto)bioLockToast('지문인식을 확인하지 못했어요. 지문 버튼을 다시 누르거나 PIN을 입력해 주세요.');
+    return false;
+  }).catch(function(err){
+    bioAuthInFlight=false;bioSetBusy(false);
+    if(auto)return false; /* 자동 시도 실패·취소는 조용히 무시하고 잠금 화면(PIN·지문 버튼)을 그대로 둔다 */
+    var n=(err&&err.name)||'';
+    if(n==='NotAllowedError'||n==='AbortError'){
+      bioLockToast('지문인식이 취소됐어요. 지문 버튼을 다시 누르거나 PIN을 입력해 주세요.');
+    }else if(n==='InvalidStateError'||n==='NotFoundError'||n==='ConstraintError'){
+      bioLockToast('이 기기에 등록된 지문 정보를 찾을 수 없어요. PIN으로 여신 뒤 ⚙ 설정에서 지문인식을 다시 연결해 주세요.');
+    }else if(n==='SecurityError'||n==='NotSupportedError'){
+      bioSupportState='no';bioUpdateLockUi();
+      bioLockToast('이 브라우저에서는 지문인식을 사용할 수 없어요. PIN 번호를 입력해 주세요.');
+    }else{
+      bioLockToast('지문인식을 확인하지 못했어요. PIN 번호를 입력해 주세요.');
+    }
+    return false;
+  });
+}
+function bioTest(){
+  if(!bioEnabled()||bioAuthInFlight)return Promise.resolve(false);
+  bioMsg('');
+  bioAuthInFlight=true;
+  var p;
+  try{
+    p=navigator.credentials.get({publicKey:{
+      challenge:bioRand(32),
+      rpId:bioState.rpId||bioRpId(),
+      allowCredentials:[{type:'public-key',id:bioFromB64u(bioState.credId),transports:['internal']}],
+      userVerification:'required',
+      timeout:60000
+    }});
+  }catch(e){bioAuthInFlight=false;bioMsg('지문인식을 시작하지 못했어요.');return Promise.resolve(false)}
+  return Promise.resolve(p).then(function(cred){
+    bioAuthInFlight=false;
+    bioMsg('지문인식이 정상 작동합니다.',true);
+    return true;
+  }).catch(function(err){
+    bioAuthInFlight=false;
+    var n=(err&&err.name)||'';
+    if(n==='NotAllowedError'||n==='AbortError')bioMsg('지문인식 테스트가 취소됐어요.');
+    else bioMsg('지문인식을 확인하지 못했어요. ('+(n||'오류')+') 설정에서 해제 후 다시 연결해 보세요.');
+    return false;
+  });
+}
+function hfBioLockInit(){
+  bioAutoTried=false;
+  bioUpdateLockUi();
+  if(!locked)return;
+  bioCheckSupport().then(function(ok){
+    bioUpdateLockUi();
+    if(!locked)return;
+    if(ok&&bioEnabled()&&pinEnabled()&&!bioAutoTried){
+      bioAutoTried=true;
+      bioUnlock({auto:true});
+    }
+  });
+}
+(function(){
+  var bOn=function(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)};
+  bOn('bioConnectBtn','click',function(){bioConnect()});
+  bOn('bioDisconnectBtn','click',function(){bioDisconnect()});
+  bOn('bioTestBtn','click',function(){bioTest()});
+  bOn('bioUnlockBtn','click',function(){bioUnlock({auto:false})});
+})();
+if(typeof window!=='undefined'&&window.__hf){
+  window.__hf.bioEnabled=bioEnabled;
+  window.__hf.getBioState=function(){return bioState};
+  window.__hf.bioSupportState=function(){return bioSupportState};
+  window.__hf.bioConnect=bioConnect;
+  window.__hf.bioDisconnect=bioDisconnect;
+  window.__hf.bioUnlock=bioUnlock;
+  window.__hf.bioTest=bioTest;
+  window.__hf.BIO_KEY=BIO_KEY;
+}
+
 
 boot();
 hfInitHistory();
