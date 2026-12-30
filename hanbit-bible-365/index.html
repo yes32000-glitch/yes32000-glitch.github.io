@@ -1909,6 +1909,8 @@ html, body {
 .member-last { font-size: 12px; color: var(--quiet); white-space: nowrap; flex-shrink: 0; }
 .member-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .member-chip { font-size: 11.5px; font-weight: 600; color: var(--key); background: var(--key-soft); border-radius: 999px; padding: 3px 9px; line-height: 1.4; }
+.member-chip-quiet { background: transparent; border: 1px solid var(--line); color: var(--faint); font-weight: 500; }
+.member-sub { font-size: 12px; color: var(--faint); margin-top: 2px; }
 .member-bar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin-top: 8px; }
 .member-bar-fill { height: 100%; background: var(--key); border-radius: 999px; }
 .toast {
@@ -5684,6 +5686,8 @@ function openSheet(kind) {
   if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
   if (kind === "prayer" || (kind === "admin" && API_URL)) loadCommunityPrayers();
   if (kind === "admin" && API_URL) loadPastorPrayers();
+  if (kind === "admin" && API_URL) loadMembersList();
+  if (kind === "admin" && API_URL) loadMemberCount();
   if (kind === "admin" && API_URL) loadHomeMeditation();
   if (kind === "smallgroup" && API_URL) {
     SMALL_GROUP_GUIDES.forEach(g => loadSmallGroupComments(smallGroupGuideKey(g)));
@@ -5762,6 +5766,43 @@ function hasIdentity() {
   const me = getMe();
   return !!(me.name && me.pin);
 }
+/* ── 회원명단 자동 등록 (v8) ────────────────────────────────────
+ * 이름·구분코드가 저장돼 있으면 하루 한 번 조용히 POST member_register 로
+ * 회원명단에 등록하고 최근접속일시를 갱신합니다. (v7 서버에서는 조용히 무시) */
+const MEMBER_REG_KEY = "hanbit365_member_reg_v1";
+function seoulTodayKey() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+function markMemberRegisteredToday() {
+  try { localStorage.setItem(MEMBER_REG_KEY, seoulTodayKey()); } catch (e) {}
+}
+function memberRegisterPost() {
+  if (!API_URL || !hasIdentity()) return Promise.resolve(null);
+  const me = getMe();
+  return fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "member_register", name: me.name, pin: me.pin }),
+    redirect: "follow"
+  }).then(res => {
+    if (!res || !res.ok) return null;
+    return res.json().catch(() => null);
+  }).then(data => {
+    if (data && data.ok) {
+      markMemberRegisteredToday();
+      loadMemberCount();
+    }
+    return data;
+  }).catch(() => null);
+}
+function autoRegisterMemberOnce() {
+  if (!API_URL || !hasIdentity()) return;
+  try {
+    if (localStorage.getItem(MEMBER_REG_KEY) === seoulTodayKey()) return;
+  } catch (e) {}
+  memberRegisterPost();
+}
 function saveIdentity() {
   const nameEl = document.getElementById("identity-name");
   const pinEl = document.getElementById("identity-pin");
@@ -5776,6 +5817,7 @@ function saveIdentity() {
   closeSheet();
   if (API_URL) {
     showToast("내 정보를 저장했어요. 내 통독 기록을 불러옵니다.");
+    memberRegisterPost();
     refreshStats();
   } else {
     showToast("내 정보를 저장했어요. 구글 시트를 연결하면 공동체 현황에 반영됩니다.");
@@ -6032,10 +6074,48 @@ function publicMemberCounts() {
   };
 }
 
+/* ── 홈 상단 공개 총 회원 수 (v8 ?action=member_count 우선, v7 서버면 기존 공개 집계로 폴백) ── */
+let memberCountState = "idle"; // idle | loading | ok | pending | error | local
+let memberCountTotal = null;
+let memberCountUpdatedAt = "";
+let memberCountRequestSeq = 0;
+
+async function loadMemberCount() {
+  if (!API_URL) { memberCountState = "local"; updateHomeMemberTotal(); return; }
+  const seq = ++memberCountRequestSeq;
+  try {
+    const res = await fetch(apiGetUrl({ action: "member_count" }), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (seq !== memberCountRequestSeq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (seq !== memberCountRequestSeq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) memberCountState = "pending";
+      else throw new Error(msg || "불러오지 못했어요.");
+    } else {
+      const total = Number(data.totalMembers);
+      memberCountTotal = isFinite(total) && total >= 0 ? Math.round(total) : null;
+      memberCountUpdatedAt = data.updatedAt || "";
+      memberCountState = memberCountTotal == null ? "error" : "ok";
+    }
+  } catch (err) {
+    if (seq !== memberCountRequestSeq) return;
+    if (memberCountState !== "pending") memberCountState = "error";
+  }
+  updateHomeMemberTotal();
+}
+
 function updateHomeMemberTotal() {
   const el = document.getElementById("community-total");
   if (!el) return;
   if (!API_URL) { el.textContent = "--명"; return; }
+  // v8 서버의 공개 총 회원 수(member_count)를 최우선 표시 (개인정보 없음)
+  if (memberCountState === "ok" && memberCountTotal != null) {
+    el.textContent = `${memberCountTotal}명`;
+    return;
+  }
+  // v7 서버(알 수 없는 action)나 아직 응답 전에는 기존 공개 활동 집계로 폴백
   const hasAny = !!(communityStats || (Array.isArray(communityPrayers) && communityPrayers.length) ||
     (homeMedState === "ok" && homeMedItems.length));
   if (!hasAny) { el.textContent = "--명"; return; }
@@ -6090,6 +6170,95 @@ function memberListHtml(dir) {
       `</div>` +
     `</div>`;
   }).join("");
+}
+
+/* ── 관리자 대시보드: 회원 명단 (v8 ?action=members) ─────────────
+ * 서버가 회원명단 + 아직 명단에 없는 기존 활동자까지 합산해 돌려줍니다(pin 미포함).
+ * v7 서버(알 수 없는 action)면 기존 통합 활동 '회원 목록'으로 자동 폴백합니다. */
+let membersList = [];
+let membersTotal = 0;
+let membersRegisteredCount = 0;
+let membersUpdatedAt = "";
+let membersState = "idle"; // idle | loading | ok | pending | denied | unset | error | local
+let membersRequestSeq = 0;
+
+function serverMemberChipsHtml(m) {
+  const chips = [];
+  const days = Math.max(0, Number(m.readingDays) || 0);
+  if (days > 0) chips.push(`통독 ${days}일 (${Math.max(0, Number(m.readingPct) || 0)}%)`);
+  if ((Number(m.prayerCount) || 0) > 0) chips.push(`기도 ${Number(m.prayerCount)}`);
+  if ((Number(m.commentCount) || 0) > 0) chips.push(`댓글 ${Number(m.commentCount)}`);
+  if ((Number(m.meditationCount) || 0) > 0) chips.push(`묵상 ${Number(m.meditationCount)}`);
+  if (!chips.length) return `<span class="member-chip member-chip-quiet">활동 전</span>`;
+  return chips.map(c => `<span class="member-chip">${esc(c)}</span>`).join("");
+}
+
+function serverMemberListHtml(list) {
+  const arr = Array.isArray(list) ? list : [];
+  if (!arr.length) {
+    return `<p class="progress-meta" style="margin:8px 0 0;">아직 등록된 회원이 없습니다.</p>`;
+  }
+  return arr.map(m => {
+    const pct = Math.max(0, Math.min(100, Number(m.readingPct) || 0));
+    const hasReading = (Number(m.readingDays) || 0) > 0;
+    const joined = m.joinedAt ? fmtUpdated(m.joinedAt) : "—";
+    return `<div class="member-row admin-member-row" data-member-name="${esc(m.name)}">` +
+      `<div class="member-main">` +
+        `<div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="member-last">최근접속 ${esc(m.lastSeenAt ? fmtUpdated(m.lastSeenAt) : "—")}</span></div>` +
+        `<div class="member-sub">가입 ${esc(joined)}</div>` +
+        `<div class="member-chips">${serverMemberChipsHtml(m)}</div>` +
+        (hasReading ? `<div class="member-bar"><div class="member-bar-fill" style="width:${pct}%"></div></div>` : "") +
+      `</div>` +
+    `</div>`;
+  }).join("");
+}
+
+async function loadMembersList() {
+  if (!API_URL) { membersState = "local"; if (currentSheet === "admin") rerenderOpenSheet(); return; }
+  const me = getMe();
+  if (!me.name || !me.pin) {
+    membersList = [];
+    membersState = "unset";
+    if (currentSheet === "admin") rerenderOpenSheet();
+    return;
+  }
+  const seq = ++membersRequestSeq;
+  if (!membersList.length && membersState !== "pending") {
+    membersState = "loading";
+    if (currentSheet === "admin") rerenderOpenSheet();
+  }
+  try {
+    const params = { action: "members", name: me.name, pin: me.pin };
+    const res = await fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" });
+    if (seq !== membersRequestSeq) return;
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (seq !== membersRequestSeq) return;
+    if (!data || data.ok === false) {
+      const msg = String((data && data.error) || "");
+      if (/알 수 없는 action/i.test(msg)) {
+        membersState = "pending";
+        membersList = [];
+      } else if (/관리자만/.test(msg)) {
+        membersState = "denied";
+        membersList = [];
+      } else {
+        throw new Error(msg || "불러오지 못했어요.");
+      }
+    } else {
+      membersList = Array.isArray(data.members) ? data.members : [];
+      const total = Number(data.totalMembers);
+      membersTotal = isFinite(total) && total >= 0 ? Math.round(total) : membersList.length;
+      const reg = Number(data.registeredCount);
+      membersRegisteredCount = isFinite(reg) && reg >= 0 ? Math.round(reg) : 0;
+      membersUpdatedAt = data.updatedAt || "";
+      membersState = "ok";
+    }
+  } catch (err) {
+    if (seq !== membersRequestSeq) return;
+    if (membersState !== "pending" && membersState !== "denied") membersState = "error";
+  }
+  if (currentSheet === "admin") rerenderOpenSheet();
 }
 
 function adminPrayerSummaryHtml() {
@@ -6248,6 +6417,8 @@ async function refreshAdminDashboard() {
     if (API_URL) jobs.push(refreshStats());
     if (API_URL) jobs.push(loadCommunityPrayers());
     if (API_URL) jobs.push(loadPastorPrayers());
+    if (API_URL) jobs.push(loadMembersList());
+    if (API_URL) jobs.push(loadMemberCount());
     jobs.push(loadHomeMeditation());
     await Promise.all(jobs);
   } finally {
@@ -6263,6 +6434,18 @@ function adminSheetHtml() {
   const summary = s
     ? `참여 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${Number(s.avgPct) || 0}%</b>`
     : (API_URL ? (syncState === "error" ? "불러오지 못했어요" : "불러오는 중…") : "구글 시트 연결 대기");
+  // 회원 명단 (v8): 서버 응답이 ok 이면 회원명단 + 기존 활동자 합산 목록, 아니면 기존 회원 목록으로 폴백
+  const memberTitle = membersState === "ok"
+    ? `회원 명단 (총 ${membersTotal}명)`
+    : `회원 목록 (${dir.length}명)`;
+  const memberBody = membersState === "ok" ? serverMemberListHtml(membersList) : memberListHtml(dir);
+  const memberNote = membersState === "ok"
+    ? `회원 명단에 등록된 성도님 ${membersRegisteredCount}명을 포함한 전체 회원입니다. 가입일·최근접속과 활동(통독·기도·댓글·묵상)을 보여 드리며, 아직 활동이 없는 회원은 '활동 전'으로 표시됩니다. (구분코드는 표시되지 않습니다.)`
+    : (membersState === "pending"
+        ? `이름만 등록하고 아직 활동하지 않은 분은 집계되지 않습니다.<br>회원 명단은 새 버전(v8) 배포 후 자동 표시됩니다.`
+        : (membersState === "error"
+            ? `이름만 등록하고 아직 활동하지 않은 분은 집계되지 않습니다.<br>회원 명단을 불러오지 못했어요. '새로고침'을 눌러 주세요.`
+            : `이름만 등록하고 아직 활동하지 않은 분은 집계되지 않습니다.`));
   return `
     <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">${API_URL ? "성도님들의 실시간 통독 현황입니다. '새로고침'을 누르면 최신 상태로 다시 불러옵니다." : "지금은 로컬 모드로 이 기기에만 저장됩니다."}</p>
     <div class="sheet-kv"><strong>공동체 요약</strong>${summary}</div>
@@ -6278,10 +6461,10 @@ function adminSheetHtml() {
     <p class="pastor-prayer-note">'목회자만'으로 전달된 기도제목만 최신순으로 보입니다.</p>
     <div id="admin-pastor-prayers">${adminPastorPrayersHtml()}</div>
     <div class="sheet-head" style="margin:16px 0 2px;">
-      <h4 id="admin-member-heading" style="margin:0;font-size:15.5px;font-weight:700;">회원 목록 (${dir.length}명)</h4>
+      <h4 id="admin-member-heading" style="margin:0;font-size:15.5px;font-weight:700;">${memberTitle}</h4>
     </div>
-    <div id="admin-member-list">${memberListHtml(dir)}</div>
-    <p class="progress-meta" style="margin:8px 2px 0;font-size:12.5px;">이름만 등록하고 아직 활동하지 않은 분은 집계되지 않습니다.</p>`;
+    <div id="admin-member-list">${memberBody}</div>
+    <p class="progress-meta" style="margin:8px 2px 0;font-size:12.5px;">${memberNote}</p>`;
 }
 function identitySheetHtml() {
   const me = getMe();
@@ -6404,12 +6587,15 @@ renderHomeMeditationPreview();
 renderNewsPreview();
 if (API_URL) refreshStats();
 if (API_URL) loadCommunityPrayers();
+if (API_URL) loadMemberCount();
+autoRegisterMemberOnce();
 loadHomeMeditation();
 if (API_URL) loadChurchNews();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (API_URL) refreshStats();
   if (API_URL || currentSheet === "prayer") loadCommunityPrayers();
+  if (API_URL) loadMemberCount();
   if (API_URL) loadHomeMeditation();
   if (API_URL) loadChurchNews();
 });
