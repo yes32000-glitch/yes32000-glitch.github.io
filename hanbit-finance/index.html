@@ -302,6 +302,38 @@ input[type=month]{min-height:35px}
 /* v11: 목록 삭제 버튼 제거 → 수정 화면 하단의 빨간 아웃라인 삭제 버튼(수정 모드에서만 표시) */
 .deledit{display:block;width:100%;margin-top:16px;background:#FFF5F5;color:#B3261E;border:1px solid #E0A3A6;border-radius:10px;padding:11px;font-size:13px;font-weight:800}
 .deledit:active{opacity:.85}
+/* ---------- v12: 하단 5탭(현금관리 제거) · 대시보드 개편 · 수입·지출 날짜 기간 검색 ---------- */
+.bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.bottomnav button{font-size:10.5px;padding:7px 0 6px}
+.bottomnav button svg{width:20px;height:20px}
+@media (max-width:374px){.bottomnav button{font-size:10px;letter-spacing:-.4px}}
+/* 대시보드: 현금 보관함 미리보기 제거 → 계좌 잔액 1열 전체 너비 */
+.duo{grid-template-columns:1fr}
+/* 대시보드: 이번 달 재정 현황 — 수입·지출 크게, 이달 차액은 가장 크게 강조 */
+.sumgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sumbox{padding:9px 4px 8px;border-radius:10px}
+.sumbox .lbl{font-size:11px;margin-bottom:3px}
+.sumbox .amt{font-size:22px;font-weight:900;letter-spacing:-.9px;line-height:1.2}
+.netbig{margin-top:6px;border-radius:12px;border:2px solid transparent;padding:9px 6px 11px;text-align:center}
+.netbig .netlbl{display:block;font-size:12px;font-weight:900;letter-spacing:1.5px;margin-bottom:1px}
+.netbig .netamt{font-size:32px;font-weight:900;letter-spacing:-1.4px;line-height:1.15;white-space:nowrap}
+.netbig.loss{background:#FCECEE;border-color:#F2B8BD}
+.netbig.loss .netamt{color:var(--red)}
+.netbig.gain{background:#E5F5EC;border-color:#9CDBBB}
+.netbig.gain .netamt{color:var(--green)}
+@media (max-width:374px){.sumbox .amt{font-size:20px}.netbig .netamt{font-size:29px}}
+/* 대시보드: 이번 주 헌금 */
+.weekcard .weeksub{font-size:10.5px;font-weight:700;color:#51647C;margin-top:1px}
+.weekamt.zero{color:#7A8CA3}
+/* 수입·지출: 날짜 기간 검색 1줄 */
+.txdaterow{display:flex;align-items:center;gap:4px;margin-top:7px}
+.txdlbl{flex-shrink:0;font-size:11px;font-weight:800;color:#42556D}
+.txdaterow input[type=date]{flex:1 1 0;min-width:0;width:auto;padding:7px 4px;font-size:12px;font-weight:700;border:1px solid #C9D5E3;border-radius:9px;background:#fff;color:var(--ink);text-align:center;-webkit-appearance:none;appearance:none}
+.txdaterow input[type=date]::-webkit-calendar-picker-indicator{margin-left:0;padding:0;opacity:.5}
+.txdtilde{flex-shrink:0;font-size:12px;font-weight:800;color:#6B7C92}
+.txdclear{flex-shrink:0;width:26px;height:26px;border-radius:50%;border:1px solid #C9D5E3;background:#fff;color:#465A72;font-size:15px;font-weight:800;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.txdaterow.on input[type=date]{border-color:var(--blue);background:#F2F8FF;color:#0B3F8F}
+.txrange{color:#0B5FD7;font-weight:900}
 .lightbox{width:100%;max-width:440px;margin:auto;background:#0F2440;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:92vh}
 .lb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-size:12.5px;font-weight:800}
 .lb-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -629,8 +661,8 @@ input[type=month]{min-height:35px}
     <div class="sumgrid">
       <div class="sumbox inc"><span class="lbl">수입</span><div class="amt" id="monthIncome">0원</div></div>
       <div class="sumbox exp"><span class="lbl">지출</span><div class="amt" id="monthExpense">0원</div></div>
-      <div class="sumbox net loss" id="netBox"><span class="lbl">차액</span><div class="amt" id="monthNet">0원</div></div>
     </div>
+    <div class="netbig loss" id="netBox"><span class="netlbl">이달 차액</span><div class="netamt" id="monthNet">0원</div></div>
   </div>
 
   <div class="duo">
@@ -648,12 +680,6 @@ input[type=month]{min-height:35px}
       </div>
       <div class="accttotal" id="acctTotalRow" data-page="banks"><span>계좌 합계</span><b id="acctTotal">0원</b></div>
     </div>
-    <div class="card cashcard" id="cashCardLink" data-page="cash">
-      <div class="ctitle"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="#12A05A" stroke-width="2"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.2 9.6v.01M17.8 14.4v.01"/></svg><h2>현금 보관함</h2><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
-      <div class="cashbig" id="cashBox">0원</div>
-      <div class="crow"><span>현금 수입</span><b id="cashInMonth">0원</b></div>
-      <div class="crow"><span>통장 입금</span><b id="cashToBankMonth">0원</b></div>
-    </div>
   </div>
 
   <div class="quick">
@@ -664,11 +690,10 @@ input[type=month]{min-height:35px}
     <button type="button" class="qbtn" id="qaTransfer"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="#7A59DE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg></span>계좌 이체</button>
   </div>
 
-  <div class="card weekcard" id="weekCard" data-page="cash">
-    <div class="ctitle"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="#12A05A" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5"/></svg><h2>이번 주 현금</h2><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+  <div class="card weekcard" id="weekCard">
+    <div class="ctitle"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="#12A05A" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5"/></svg><h2>이번 주 헌금</h2><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
     <div class="weekbody">
-      <div><div class="range" id="weekRange">-</div><div class="weekamt" id="weekCash">0원</div></div>
-      <button type="button" class="closebadge" id="weekCloseBtn" onclick="toggleWeekClose(event)">마감 전</button>
+      <div><div class="range" id="weekRange">-</div><div class="weekamt" id="weekCash">0원</div><div class="weeksub" id="weekSub">이번 주 헌금 항목만 합산 (대관료·이자·환입 제외)</div></div>
     </div>
   </div>
 
@@ -698,6 +723,13 @@ input[type=month]{min-height:35px}
     <div class="formgrid">
       <div><label for="txMonth">월</label><select id="txMonth"><option value="">전체 기간</option></select></div>
       <div><label for="txKw">검색</label><input type="search" id="txKw" placeholder="내용·항목·계좌 검색"></div>
+    </div>
+    <div class="txdaterow" id="txDateRow">
+      <span class="txdlbl">기간</span>
+      <input type="date" id="txDateFrom" aria-label="시작일" title="시작일">
+      <span class="txdtilde">~</span>
+      <input type="date" id="txDateTo" aria-label="종료일" title="종료일">
+      <button type="button" class="txdclear hidden" id="txDateClear" aria-label="기간 지우기" title="기간 지우기">×</button>
     </div>
     <div class="chipbar">
       <button type="button" class="chip active" id="fAll">전체</button>
@@ -1010,7 +1042,6 @@ input[type=month]{min-height:35px}
 <nav class="bottomnav" id="bottomNav">
   <button type="button" data-page="dashboard" class="active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11.2 12 3l9 8.2V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z"/></svg>대시보드</button>
   <button type="button" data-page="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>거래등록</button>
-  <button type="button" data-page="cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>현금관리</button>
   <button type="button" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V4M19 20V9"/></svg>보고서</button>
   <button type="button" data-page="tax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-2.6-1.8L13.3 21 12 19.8 10.7 21 8.1 19.2 5.5 21V4a1 1 0 0 1 1-1z"/><path d="M8.8 8h6.4M8.8 11.5h6.4M8.8 15h3.4"/></svg>연말정산</button>
   <button type="button" data-page="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>더보기</button>
@@ -1913,10 +1944,8 @@ function renderWeekCard(){
   var wk=weekSunSat(today());
   if(!wk)return;
   var range=fmtMd(wk.start)+' ~ '+fmtMd(wk.end);
-  setText('weekRange',range);
   setText('cashWeekRange',range);
   var cs=cashStats((val('cashMonth')||currentYM()));
-  setText('weekCash',won(cs.weekNet));
   setText('cashWeekCash',won(cs.weekNet));
   var done=!!(db.closedWeeks&&db.closedWeeks[wk.start]);
   ['weekCloseBtn','cashWeekCloseBtn'].forEach(function(id){
@@ -1965,15 +1994,7 @@ function renderDashboard(){
   var cs=cashStats(ym);
   setText('cashInMonth',won(cs.inMonth));
   setText('cashToBankMonth',won(cs.toBankMonth));
-  var wk=weekSunSat(today());
-  if(wk){
-    setText('weekRange',fmtMd(wk.start)+' ~ '+fmtMd(wk.end));
-    var ws=cashStats(currentYM());
-    setText('weekCash',won(ws.weekNet));
-    var done=!!(db.closedWeeks&&db.closedWeeks[wk.start]);
-    var wb=$('weekCloseBtn');
-    if(wb){wb.classList.toggle('done',done);wb.innerHTML=(done?CHECK_SVG:CLOCK_SVG)+(done?'마감 완료':'마감 전');}
-  }
+  hfRenderWeekDonation();
   var bud=Math.max(0,num(db.budget));
   var used=st.expense;
   var pct=bud>0?Math.round(used/bud*100):0;
@@ -2007,7 +2028,8 @@ function txItemHtml(t,context){
     '<div class="sub">'+esc(t.date)+(t.memo?' · '+esc(t.memo):'')+'</div>'+
     (tags?'<div class="tags">'+tags+'</div>':'')+
     '<div class="itemacts">'+
-    '<button type="button" class="mini '+(hfHasPhoto(t)?'rcpt-done':'rcpt')+'" data-act="toggleReceipt" data-id="'+idAttr+'">'+(hfHasPhoto(t)?'영수증 완료':'영수증 첨부')+'</button>'+
+    /* v12: 수입 거래는 '영수증 첨부' 버튼 없이 '수정'만. 단, 사진이 이미 1장 이상 있으면 초록 '영수증 완료' 로 보여 준다 */
+    (isIn&&!hfHasPhoto(t)?'':'<button type="button" class="mini '+(hfHasPhoto(t)?'rcpt-done':'rcpt')+'" data-act="toggleReceipt" data-id="'+idAttr+'">'+(hfHasPhoto(t)?'영수증 완료':'영수증 첨부')+'</button>')+
     '<button type="button" class="mini" data-act="edit" data-id="'+idAttr+'">수정</button>'+
     '</div></div>';
 }
@@ -2026,9 +2048,14 @@ function transferItemHtml(t){
 }
 function filteredTx(){
   var month=val('txMonth'),kw=val('txKw');
+  var dFrom=val('txDateFrom'),dTo=val('txDateTo');
   var q=String(kw||'').trim().toLowerCase();
   return db.transactions.filter(function(t){
-    if(month&&String(t.date||'').slice(0,7)!==month)return false;
+    if(dFrom||dTo){
+      var td=String(t.date||'').slice(0,10);
+      if(dFrom&&td<dFrom)return false;
+      if(dTo&&td>dTo)return false;
+    }else if(month&&String(t.date||'').slice(0,7)!==month)return false;
     if(txType!=='all'&&t.type!==txType)return false;
     if(txFlag==='check'&&!t.needsCheck)return false;
     if(txFlag==='noreceipt'&&!(t.type==='expense'&&!hfHasPhoto(t)))return false;
@@ -2038,10 +2065,11 @@ function filteredTx(){
   }).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||((Number(b.id)||0)-(Number(a.id)||0))});
 }
 function renderTxList(){
+  hfSyncTxDateClear();
   var list=filteredTx();
   var inc=0,exp=0;
   list.forEach(function(t){if(t.type==='income')inc+=num(t.amount);else exp+=num(t.amount)});
-  setHTML('txSummary','총 <b>'+list.length+'</b>건 · 수입 <b>'+won(inc)+'</b> · 지출 <b>'+won(exp)+'</b>');
+  setHTML('txSummary',hfTxSummaryPrefix()+'총 <b>'+list.length+'</b>건 · 수입 <b>'+won(inc)+'</b> · 지출 <b>'+won(exp)+'</b>');
   var cmap={fAll:txFlag==='all'&&txType==='all',fCheck:txFlag==='check',fNoReceipt:txFlag==='noreceipt',fIncome:txType==='income',fExpense:txType==='expense'};
   Object.keys(cmap).forEach(function(id){var el=$(id);if(el)el.classList.toggle('active',cmap[id])});
   var el=$('txList');if(!el)return;
@@ -3606,7 +3634,7 @@ function gotoAlerts(){
 }
 function setTxFilter(flag,type){
   txFlag=flag||'all';txType=type||'all';
-  if(txFlag!=='all'||txType!=='all'){setVal('txMonth','');setVal('txKw','')}
+  if(txFlag!=='all'||txType!=='all'){setVal('txMonth','');setVal('txKw','');hfClearTxDates()}
   renderTxList();
 }
 function openNeedsCheck(){setTxFilter('check','all');show('transactions');renderTxList();return true}
@@ -3685,8 +3713,11 @@ function bindStatic(){
   on('basisInfo','click',function(){toast('장부에 기록된 마지막 거래 날짜 기준입니다. 월말까지 거래가 다 들어오지 않았으면 (중간 집계)로 표시됩니다.')});
   on('dashMonth','change',function(){var dm=$('dashMonth');if(dm&&!dm.value)dm.value=currentYM();renderDashboard()});
   on('dashMonth','input',function(){renderDashboard()});
-  on('txMonth','input',renderTxList);on('txMonth','change',renderTxList);
+  on('txMonth','input',hfTxMonthChanged);on('txMonth','change',hfTxMonthChanged);
   on('txKw','input',renderTxList);
+  on('txDateFrom','input',hfTxDateChanged);on('txDateFrom','change',hfTxDateChanged);
+  on('txDateTo','input',hfTxDateChanged);on('txDateTo','change',hfTxDateChanged);
+  on('txDateClear','click',hfTxClearDatesClick);
   on('fAll','click',function(){setTxFilter('all','all');renderTxList()});
   on('fCheck','click',function(){txFlag='check';txType='all';renderTxList()});
   on('fNoReceipt','click',function(){txFlag='noreceipt';txType='all';renderTxList()});
@@ -3717,7 +3748,7 @@ function bindStatic(){
   on('cashCardLink','click',function(){show('cash')});
   on('weekCard','click',function(e){
     if(e&&e.target&&e.target.closest&&e.target.closest('button'))return;
-    show('cash');
+    hfOpenThisWeekTx();
   });
   topTabBtns.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-page'))})});
   bottomTabBtns.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-page'))})});
@@ -3872,6 +3903,7 @@ function hfAfterSaveTx(tx){
     var m=String((tx&&tx.date)||'').slice(0,7);
     txFlag='all';txType='all';
     setVal('txKw','');
+    hfClearTxDates();
     refreshMonthOptions();
     setVal('txMonth',/^\d{4}-\d{2}$/.test(m)?m:'');
     show('transactions',{replace:true});
@@ -3951,6 +3983,8 @@ function hfCaptureEditCtx(t){
       txFlag:txFlag,txType:txType,
       txKw:val('txKw'),
       txMonth:val('txMonth'),
+      txDateFrom:val('txDateFrom'),
+      txDateTo:val('txDateTo'),
       scrollY:hfGetScrollY(),
       at:Date.now()
     };
@@ -3972,6 +4006,9 @@ function hfApplyEditCtx(ctx){
     var want=ctx.txMonth||'';
     sel.value=hfMonthOptionExists(sel,want)?want:'';
   }
+  setVal('txDateFrom',ctx.txDateFrom||'');
+  setVal('txDateTo',ctx.txDateTo||'');
+  hfSyncTxDateClear();
 }
 function hfRestoreScroll(y){
   if(typeof y!=='number'||!isFinite(y))return;
@@ -4127,6 +4164,84 @@ if(typeof window!=='undefined'&&window.__hf){
   window.__hf.hfGetScrollY=hfGetScrollY;
   window.__hf.openRcptSheet=openRcptSheet;
   window.__hf.hfAttachPhotosToTx=hfAttachPhotosToTx;
+}
+
+/* =========================================================
+   v12 — 날짜 기간 검색 · 대시보드 개편(이번 주 헌금 · 이달 차액 강조)
+   ========================================================= */
+function hfTxDateActive(){return !!(val('txDateFrom')||val('txDateTo'))}
+function hfSyncTxDateClear(){
+  var on=hfTxDateActive();
+  var b=$('txDateClear');if(b)b.classList.toggle('hidden',!on);
+  var r=$('txDateRow');if(r)r.classList.toggle('on',on);
+}
+function hfClearTxDates(){
+  setVal('txDateFrom','');setVal('txDateTo','');
+  hfSyncTxDateClear();
+}
+/* 기간 입력이 있으면 월 선택을 비워 헷갈리지 않게 한다 (기간이 월보다 우선 적용) */
+function hfTxDateChanged(){
+  if(hfTxDateActive())setVal('txMonth','');
+  renderTxList();
+}
+/* 사용자가 월을 직접 바꾸면 기간 입력을 자동으로 비운다 */
+function hfTxMonthChanged(){
+  hfClearTxDates();
+  renderTxList();
+}
+function hfTxClearDatesClick(){hfClearTxDates();renderTxList()}
+function hfTxRangeText(){
+  var f=val('txDateFrom'),t=val('txDateTo');
+  if(!f&&!t)return '';
+  var d=function(x){return x.replace(/-/g,'.')};
+  if(f&&t)return d(f)+' ~ '+d(t);
+  if(f)return d(f)+' 이후';
+  return d(t)+' 이전';
+}
+function hfTxSummaryPrefix(){
+  var s=hfTxRangeText();
+  return s?'<span class="txrange">'+esc(s)+'</span> · ':'';
+}
+
+/* ---------- 대시보드: 이번 주 헌금 (이번 주 주일~토 수입 중 헌금 항목만) ---------- */
+function hfWeekDonationStats(){
+  var wk=weekSunSat(today());
+  var res={start:'',end:'',count:0,amount:0};
+  if(!wk)return res;
+  res.start=wk.start;res.end=wk.end;
+  var inWeek={};wk.days.forEach(function(d){inWeek[d]=true});
+  db.transactions.forEach(function(t){
+    if(t.type!=='income')return;
+    var d=String(t.date||'').slice(0,10);
+    if(!inWeek[d])return;
+    if(!isDonationCat(t.category))return;
+    res.count++;res.amount+=num(t.amount);
+  });
+  return res;
+}
+function hfRenderWeekDonation(){
+  var s=hfWeekDonationStats();
+  if(!s.start)return;
+  var md=function(x){return String(x||'').slice(5).replace('-','.')};
+  setText('weekRange','이번 주 ('+md(s.start)+'~'+md(s.end)+') · '+s.count+'건');
+  setText('weekCash',won(s.amount));
+  var el=$('weekCash');if(el)el.classList.toggle('zero',s.count===0);
+}
+/* 이번 주 헌금 카드 클릭 → 이번 주 기간으로 수입 내역을 열어 준다 */
+function hfOpenThisWeekTx(){
+  var wk=weekSunSat(today());
+  if(!wk)return false;
+  refreshMonthOptions();
+  txFlag='all';txType='income';
+  setVal('txKw','');setVal('txMonth','');
+  setVal('txDateFrom',wk.start);setVal('txDateTo',wk.end);
+  show('transactions');
+  return true;
+}
+if(typeof window!=='undefined'&&window.__hf){
+  window.__hf.hfWeekDonationStats=hfWeekDonationStats;
+  window.__hf.hfOpenThisWeekTx=hfOpenThisWeekTx;
+  window.__hf.hfTxRangeText=hfTxRangeText;
 }
 
 boot();
