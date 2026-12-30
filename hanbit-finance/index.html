@@ -292,6 +292,16 @@ input[type=month]{min-height:35px}
 .photo-add-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin-top:2px;border:1px dashed #7C9CC4;background:#F4F9FF;color:#173A66;border-radius:9px;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer;width:100%}
 .photo-count{font-size:10px;font-weight:800;color:var(--muted);margin-left:4px}
 .mini.photo{background:#FFF7E6;border-color:#F0DDB0;color:#7A5200}
+/* ---------- v11: 영수증 첨부(주황) / 영수증 완료(초록) — 수정(회색) 버튼과 한눈에 구분 ---------- */
+.mini.rcpt{background:#FFF3E0;border-color:#F59E0B;color:#B45309;font-weight:900}
+.mini.rcpt-done{background:#059669;border-color:#047857;color:#fff;font-weight:900}
+.rcpt-opt{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border-radius:10px;padding:12px;font-size:13.5px;font-weight:800;cursor:pointer;margin-top:7px}
+.rcpt-opt.cam{background:var(--navy);color:#fff}
+.rcpt-opt.album{background:#FFF3E0;color:#B45309;border:1px solid #F59E0B}
+.rcpt-info{font-size:11.5px;line-height:1.5;color:var(--muted);margin:0 0 4px;font-weight:700}
+/* v11: 목록 삭제 버튼 제거 → 수정 화면 하단의 빨간 아웃라인 삭제 버튼(수정 모드에서만 표시) */
+.deledit{display:block;width:100%;margin-top:16px;background:#FFF5F5;color:#B3261E;border:1px solid #E0A3A6;border-radius:10px;padding:11px;font-size:13px;font-weight:800}
+.deledit:active{opacity:.85}
 .lightbox{width:100%;max-width:440px;margin:auto;background:#0F2440;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:92vh}
 .lb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-size:12.5px;font-weight:800}
 .lb-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -696,10 +706,7 @@ input[type=month]{min-height:35px}
       <button type="button" class="chip" id="fIncome">수입만</button>
       <button type="button" class="chip" id="fExpense">지출만</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:6px">
-      <div class="summary" id="txSummary">총 0건</div>
-      <button type="button" class="mini" id="txFilterClear">필터 초기화</button>
-    </div>
+    <div class="summary" id="txSummary" style="margin-top:7px">총 0건</div>
   </div>
   <div id="txList" class="list"></div>
 </section>
@@ -737,6 +744,7 @@ input[type=month]{min-height:35px}
       </div>
     </div>
     <div class="formbtns"><button type="button" class="primary" id="inSubmitBtn" onclick="submitTransaction('income')">수입 저장</button><button type="button" class="primary secondary hidden" id="inCancelBtn" onclick="cancelEditTx('income')">취소</button></div>
+    <button type="button" class="deledit hidden" id="inDeleteBtn">삭제</button>
   </div>
   <div id="outForm" class="card entryform hidden">
     <div class="ctitle"><h2 id="expenseFormTitle">지출 등록</h2></div>
@@ -758,6 +766,7 @@ input[type=month]{min-height:35px}
       </div>
     </div>
     <div class="formbtns"><button type="button" class="primary red" id="outSubmitBtn" onclick="submitTransaction('expense')">지출 저장</button><button type="button" class="primary secondary hidden" id="outCancelBtn" onclick="cancelEditTx('expense')">취소</button></div>
+    <button type="button" class="deledit hidden" id="outDeleteBtn">삭제</button>
   </div>
   <div id="trForm" class="card entryform hidden">
     <div class="ctitle"><h2 id="transferFormTitle">통장·현금 이동</h2></div>
@@ -1021,6 +1030,19 @@ input[type=month]{min-height:35px}
   </div>
 </div>
 
+<!-- v11: 목록 카드 '영수증 첨부' → 그 자리에서 사진 바로 첨부하는 작은 시트 -->
+<div id="rcptSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="rcptSheetTitle">
+  <div class="sheet-card">
+    <h2 id="rcptSheetTitle">영수증 사진 첨부</h2>
+    <p class="rcpt-info" id="rcptSheetInfo"></p>
+    <label class="rcpt-opt cam" for="rcptCameraInput">📷 바로 촬영</label>
+    <label class="rcpt-opt album" for="rcptAlbumInput">🖼 앨범·파일 선택</label>
+    <input type="file" id="rcptCameraInput" accept="image/*" capture="environment" class="visually-hidden" aria-label="카메라로 영수증 바로 촬영">
+    <input type="file" id="rcptAlbumInput" accept="image/*" multiple class="visually-hidden" aria-label="앨범·파일에서 영수증 사진 선택">
+    <button type="button" class="ghostbtn" id="rcptSheetClose">취소</button>
+  </div>
+</div>
+
 <!-- ═══════════ 설정 시트 ═══════════ -->
 <div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="설정">
   <div class="sheet-card">
@@ -1167,7 +1189,7 @@ var catDefs={
     {label:'기타 수입',items:['대관료','양평한빛 대관비','이전예배헌금','주일식사 후원','화재보험금','기타수입','교회계약금']}
   ],
   expense:[
-    {label:'사례비',items:['교역자 사례비','주일 찬양팀 사례비','외부강사 및 사례비','이전예배비']},
+    {label:'사례비',items:['교역자 사례비','교역자 복지','주일 찬양팀 사례비','외부강사 및 사례비','이전예배비']},
     {label:'선교',items:['선교비','건빵 전도비','구제비']},
     {label:'건빵 영상 선교',items:['라방팀 사례비','라방 식사·간식','강사·출연료','찬양팀 간식비']},
     {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료']},
@@ -1659,7 +1681,7 @@ function submitTransaction(type){
     save();
     if(cloudEnabled())cloudTxEdit(editing,origPhotoCache,photos);
     toast('수정했습니다.');
-    hfAfterSaveTx(editing);
+    hfAfterSaveEdit(editing);
     return true;
   }
   if(type==='expense'&&balance()[account]<amount&&!confirm('해당 계정의 장부 잔액보다 지출액이 큽니다. 그래도 저장할까요?'))return false;
@@ -1712,6 +1734,7 @@ function submitTransfer(){
 function startEditTx(id){
   var t=findTx(id);
   if(!t)return false;
+  hfCaptureEditCtx(t);
   if(editTr!==null)resetTransferForm();
   if(editTx&&editTx.type!==t.type)resetFormFor(editTx.type);
   editTx={id:t.id,type:t.type};
@@ -1797,14 +1820,12 @@ function toggleReceipt(id){
   var t=findTx(id);
   if(!t)return false;
   if(hfHasPhoto(t)){
-    /* 실제 사진이 있는 거래는 언제나 '영수증 첨부됨 ✓' — 사진 보기로 안내 */
+    /* 사진이 있는 거래('영수증 완료' 초록 버튼) → 저장된 영수증 사진 보기·삭제(라이트박스) */
     openLightbox(id);
     return true;
   }
-  /* 사진이 0장이면 t.receipt 를 true 로 켜지 않는다 — 거래 수정(영수증 사진 첨부 영역)으로 안내 */
-  toast('사진을 직접 첨부해 주세요. 수정 화면에서 영수증 사진을 추가할 수 있어요.');
-  if(!editTx||String(editTx.id)!==String(t.id))startEditTx(id);
-  return false;
+  /* 사진이 0장이면('영수증 첨부' 주황 버튼) 수정 폼으로 가지 않고, 그 자리에서 사진을 바로 첨부 */
+  return openRcptSheet(id);
 }
 
 /* ---------- 빠른 실행 ---------- */
@@ -1841,6 +1862,8 @@ function updateFormMode(type){
   if(btn)btn.textContent=editing?'수정 저장':(type==='income'?'수입 저장':'지출 저장');
   var cancel=$(pre+'CancelBtn');
   if(cancel)cancel.classList.toggle('hidden',!editing);
+  var delBtn=$(pre+'DeleteBtn');
+  if(delBtn)delBtn.classList.toggle('hidden',!editing);
 }
 function updateTransferMode(){
   var editing=editTr!==null;
@@ -1975,7 +1998,6 @@ function txItemHtml(t,context){
   var idAttr=esc(String(t.id));
   var tags='';
   if(isIn&&String(t.donor||'').trim())tags+='<span class="tag donor">🙏 '+esc(String(t.donor).trim())+'</span>';
-  if(t.needsCheck)tags+='<span class="tag red">확인 필요</span>';
   if(amtVal<0)tags+='<span class="tag gray">차감</span>';
   if(t.type==='expense'&&!hfHasPhoto(t))tags+='<span class="tag gray">영수증 미첨부</span>';
   if(editing)tags+='<span class="tag green">수정 중</span>';
@@ -1985,11 +2007,8 @@ function txItemHtml(t,context){
     '<div class="sub">'+esc(t.date)+(t.memo?' · '+esc(t.memo):'')+'</div>'+
     (tags?'<div class="tags">'+tags+'</div>':'')+
     '<div class="itemacts">'+
-    photoBtnHtml(t)+
-    '<button type="button" class="mini '+(t.needsCheck?'green':'')+'" data-act="toggleCheck" data-id="'+idAttr+'">'+(t.needsCheck?'확인 완료':'확인 필요로')+'</button>'+
-    '<button type="button" class="mini '+(hfHasPhoto(t)?'blue':'')+'" data-act="toggleReceipt" data-id="'+idAttr+'">'+(hfHasPhoto(t)?'영수증 첨부됨 ✓':'영수증 첨부')+'</button>'+
+    '<button type="button" class="mini '+(hfHasPhoto(t)?'rcpt-done':'rcpt')+'" data-act="toggleReceipt" data-id="'+idAttr+'">'+(hfHasPhoto(t)?'영수증 완료':'영수증 첨부')+'</button>'+
     '<button type="button" class="mini" data-act="edit" data-id="'+idAttr+'">수정</button>'+
-    '<button type="button" class="mini danger" data-act="delete" data-id="'+idAttr+'">삭제</button>'+
     '</div></div>';
 }
 function transferItemHtml(t){
@@ -2814,7 +2833,7 @@ var REPORT_GROUPS={
     {label:'기타 수입',items:['대관료','양평한빛 대관비','이전예배헌금','주일식사 후원','화재보험금','기타수입','기타 및 이자','교회계약금']}
   ],
   expense:[
-    {label:'사례비',items:['교역자 사례비','주일 찬양팀 사례비','찬양팀 사례비','외부강사 및 사례비','이전예배비']},
+    {label:'사례비',items:['교역자 사례비','교역자 복지','주일 찬양팀 사례비','찬양팀 사례비','외부강사 및 사례비','이전예배비']},
     {label:'선교',items:['선교비','건빵 전도비','구제비']},
     {label:'건빵 영상 선교',items:['강사·출연료','라방팀 사례비','라방 식사·간식','찬양팀 간식비','라방비']},
     {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료','신촌교회 시설비','신촌교회계약금','신촌교회 인테리어','교회이전 인테리어','장비·시설']},
@@ -3572,7 +3591,7 @@ function show(id,opts){
   if(id==='tax')renderDonorSummary();
   if(id==='more')render();
   if(id==='dashboard')renderDashboard();
-  try{window.scrollTo(0,0)}catch(e){}
+  if(!hfOpts.keepScroll){try{window.scrollTo(0,0)}catch(e){}}
   if(!hfOpts.fromPop&&!hfSame)hfHistorySet(id,!!hfOpts.replace);
 }
 function scrollFlash(id){
@@ -3649,6 +3668,12 @@ function bindStatic(){
   on('lbNext','click',function(){stepLightbox(1)});
   on('lbDel','click',deleteLightboxPhoto);
   on('photoModal','click',function(e){if(e&&e.target===$('photoModal'))closeLightbox()});
+  on('rcptSheetClose','click',function(){hfCloseRcptSheet()});
+  on('rcptSheet','click',function(e){if(e&&e.target===$('rcptSheet'))hfCloseRcptSheet()});
+  on('rcptCameraInput','change',function(){hfRcptPicked(this)});
+  on('rcptAlbumInput','change',function(){hfRcptPicked(this)});
+  on('inDeleteBtn','click',function(){deleteEditingTx('income')});
+  on('outDeleteBtn','click',function(){deleteEditingTx('expense')});
   on('budgetEditBtn','click',function(){
     var row=$('budgetEditRow');if(!row)return;
     setVal('budgetInput',String(num(db.budget)));
@@ -3667,7 +3692,6 @@ function bindStatic(){
   on('fNoReceipt','click',function(){txFlag='noreceipt';txType='all';renderTxList()});
   on('fIncome','click',function(){txFlag='all';txType='income';renderTxList()});
   on('fExpense','click',function(){txFlag='all';txType='expense';renderTxList()});
-  on('txFilterClear','click',function(){setVal('txMonth','');setVal('txKw','');txFlag='all';txType='all';renderTxList()});
   on('modeIncome','click',function(){setEntryMode('income')});
   on('modeExpense','click',function(){setEntryMode('expense')});
   on('modeTransfer','click',function(){setEntryMode('transfer')});
@@ -3781,7 +3805,7 @@ if(typeof window!=='undefined'){
 /* =========================================================
    v9 — 저장 후 목록 이동 · 갤럭시(안드로이드) 뒤로 가기(popstate) 지원
    ========================================================= */
-var HF_OVERLAYS=['photoModal','donationReceiptModal','formalModal','menuSheet','settingsSheet','pinModal'];
+var HF_OVERLAYS=['photoModal','donationReceiptModal','formalModal','menuSheet','settingsSheet','pinModal','rcptSheet'];
 function hfIsOverlay(id){return HF_OVERLAYS.indexOf(id)>=0}
 function hfHistoryState(page,overlay){return {hfPage:page,hfOverlay:overlay||null}}
 function hfHistorySet(page,replace){
@@ -3827,18 +3851,23 @@ function hfCloseOverlayDom(id){
     else if(id==='menuSheet')closeSheet('menuSheet');
     else if(id==='settingsSheet')closeSheet('settingsSheet');
     else if(id==='pinModal')closePinModal();
+    else if(id==='rcptSheet')closeSheet('rcptSheet');
   }catch(e){}
   try{if(history.state&&history.state.hfOverlay)history.replaceState(hfHistoryState(currentPage,null),'',location.href)}catch(e){}
 }
 function hfOnPopState(e){
+  if(hfSwallowPop){hfSwallowPop=false;return}
   var ov=hfOpenOverlay();
   if(ov){hfCloseOverlayDom(ov);return}
   var st=e&&e.state;
+  var hfTarget=(st&&st.hfPage&&PAGES.indexOf(st.hfPage)>=0)?st.hfPage:'dashboard';
+  if(hfReturnFromEdit(hfTarget))return;
   if(st&&st.hfPage&&PAGES.indexOf(st.hfPage)>=0){show(st.hfPage,{fromPop:true});return}
   if(currentPage!=='dashboard')show('dashboard',{fromPop:true});
 }
 /* 저장한 거래가 목록에 반드시 보이게: 필터 초기화 + 그 거래의 월 선택 + 수입·지출 탭 이동(replace) */
 function hfAfterSaveTx(tx){
+  hfEditCtx=null;
   try{
     var m=String((tx&&tx.date)||'').slice(0,7);
     txFlag='all';txType='all';
@@ -3868,7 +3897,7 @@ if(typeof window!=='undefined'){
 
 /* =========================================================
    v10 — 실제 영수증 사진(IndexedDB·클라우드 메타) 기준 첨부 표시
-   · 사진이 1장 이상 있는 거래만 '영수증 첨부됨 ✓' · '🧾 사진 N장'
+   · 사진이 1장 이상 있는 거래만 '영수증 완료'(초록) · 0장은 '영수증 첨부'(주황) — v11 에서 문구·색 정리
    · 사진이 0장인 지출은 '영수증 첨부' · '영수증 미첨부' (t.receipt 값과 무관)
    ========================================================= */
 var photoCountMap={};
@@ -3896,6 +3925,208 @@ if(typeof window!=='undefined'&&window.__hf){
   window.__hf.hfSyncPhotoCountMap=hfSyncPhotoCountMap;
   window.__hf.hfPhotoCount=hfPhotoCount;
   window.__hf.hfHasPhoto=hfHasPhoto;
+}
+
+/* =========================================================
+   v11 — 수정 저장 후에도 '수입·지출' 검색 조건·필터·월·스크롤 유지 + 지출 항목 '교역자 복지'
+        + 목록 카드 영수증 버튼(영수증 첨부 ↔ 영수증 완료) 한 자리 첨부
+   · 수정 화면(entry)에 들어가는 순간의 목록 상태를 hfEditCtx 에 스냅샷
+   · 원래 '수입·지출'(transactions)에서 수정을 시작하면, 수정 저장(사진 첨부·수정·삭제 포함) 뒤
+     검색어·유형·플래그·월·스크롤 위치를 그대로 되돌린다.
+   · 다른 탭(보고서 세부내역·현금·통장)에서 수정한 경우는 기존 v9 동작 유지.
+   · 신규 등록(newTx) 저장은 기존 hfAfterSaveTx 그대로.
+   ========================================================= */
+var hfEditCtx=null;
+function hfGetScrollY(){
+  try{
+    return Math.max(0,Math.round(window.pageYOffset||window.scrollY||(document.documentElement&&document.documentElement.scrollTop)||(document.body&&document.body.scrollTop)||0));
+  }catch(e){return 0}
+}
+function hfCaptureEditCtx(t){
+  try{
+    hfEditCtx={
+      id:String(t&&t.id),
+      type:t&&t.type,
+      originPage:currentPage,
+      txFlag:txFlag,txType:txType,
+      txKw:val('txKw'),
+      txMonth:val('txMonth'),
+      scrollY:hfGetScrollY(),
+      at:Date.now()
+    };
+  }catch(e){hfEditCtx=null}
+}
+function hfMonthOptionExists(sel,v){
+  if(!v)return true;
+  for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===v)return true}
+  return false;
+}
+function hfApplyEditCtx(ctx){
+  if(!ctx)return;
+  txFlag=ctx.txFlag||'all';
+  txType=ctx.txType||'all';
+  setVal('txKw',ctx.txKw||'');
+  refreshMonthOptions();
+  var sel=$('txMonth');
+  if(sel){
+    var want=ctx.txMonth||'';
+    sel.value=hfMonthOptionExists(sel,want)?want:'';
+  }
+}
+function hfRestoreScroll(y){
+  if(typeof y!=='number'||!isFinite(y))return;
+  var target=Math.max(0,y);
+  var go=function(){try{window.scrollTo(0,target)}catch(e){}};
+  go();
+  try{requestAnimationFrame(function(){requestAnimationFrame(go)})}catch(e){}
+  setTimeout(go,120);
+}
+/* 수정 저장 완료: 원래 '수입·지출'에서 시작했으면 검색 조건·스크롤을 그대로 유지 */
+function hfAfterSaveEdit(tx){
+  var ctx=hfEditCtx;
+  hfEditCtx=null;
+  if(!ctx||ctx.originPage!=='transactions'||currentPage!=='entry'){
+    hfAfterSaveTx(tx);
+    return;
+  }
+  try{
+    hfApplyEditCtx(ctx);
+    show('transactions',{replace:true,keepScroll:true});
+    hfRestoreScroll(ctx.scrollY);
+    try{
+      var tid=String(tx&&tx.id);
+      var still=filteredTx().some(function(t){return String(t.id)===tid});
+      if(!still){
+        if(ctx.txFlag==='noreceipt'&&tx&&tx.type==='expense'&&hfHasPhoto(tx))toast('수정했습니다. · 영수증 사진을 첨부해 “영수증 미첨부” 목록에서 빠졌습니다.');
+        else toast('수정했습니다. · 바뀐 내용이 현재 검색 조건과 맞지 않아 목록에서 빠졌습니다.');
+      }
+    }catch(_e){}
+  }catch(e){
+    try{hfAfterSaveTx(tx)}catch(_e){}
+  }
+}
+/* 갤럭시 뒤로 가기로 수정 화면에서 되돌아올 때: 검색 조건·스크롤 복원 */
+function hfReturnFromEdit(target){
+  var ctx=hfEditCtx;
+  if(!ctx)return false;
+  if(target==='transactions'&&ctx.originPage==='transactions'&&(currentPage==='entry'||currentPage==='transactions')){
+    hfEditCtx=null;
+    try{
+      hfApplyEditCtx(ctx);
+      show('transactions',{fromPop:true,keepScroll:true});
+      hfRestoreScroll(ctx.scrollY);
+    }catch(e){
+      try{show('transactions',{fromPop:true})}catch(_e){}
+    }
+    return true;
+  }
+  hfEditCtx=null;
+  return false;
+}
+
+/* ---------- 목록 카드 '영수증 첨부' → 그 자리에서 사진 첨부(시트) · '영수증 완료' → 사진 보기 ---------- */
+var rcptTxId=null;
+var hfSwallowPop=false;
+/* 첨부 시트 닫기: 열면서 push 한 이력 한 칸을 history.back() 으로 되돌려(중복 이력 없음)
+   popstate 는 hfSwallowPop 으로 한 번 삼킨다 — 화면 전환·스크롤 변화 없음. */
+function hfCloseRcptSheet(){
+  var el=$('rcptSheet');if(el)el.classList.add('hidden');
+  try{
+    if(history.state&&history.state.hfOverlay==='rcptSheet'){
+      hfSwallowPop=true;
+      history.back();
+    }
+  }catch(e){}
+}
+function openRcptSheet(id){
+  var t=findTx(id);
+  if(!t)return false;
+  rcptTxId=String(t.id);
+  var info=$('rcptSheetInfo');
+  if(info){
+    var cur=photoSupported?photosOf(t.id).length:0;
+    info.textContent=(t.date||'')+' · '+(t.category||'')+' · '+won(Math.abs(num(t.amount)))+' — 이 거래에 영수증 사진을 바로 첨부합니다. ('+cur+'/'+MAX_PHOTOS+')';
+  }
+  var a=$('rcptCameraInput'),b=$('rcptAlbumInput');
+  try{if(a)a.value=''}catch(e){}
+  try{if(b)b.value=''}catch(e){}
+  openSheet('rcptSheet');
+  return true;
+}
+function hfRcptPicked(input){
+  var id=rcptTxId;
+  var files=(input&&input.files)?Array.prototype.slice.call(input.files):[];
+  try{if(input)input.value=''}catch(e){}
+  if(!id||!files.length)return;
+  hfAttachPhotosToTx(id,files);
+}
+/* 사진을 고른 자리에서 바로 압축·IndexedDB 저장 → '영수증 완료'(초록) 로 전환. 검색 조건·스크롤 그대로. */
+function hfAttachPhotosToTx(txId,files){
+  var t=findTx(txId);
+  if(!t){toast('거래를 찾지 못했습니다.');return false}
+  if(!photoSupported){toast('이 브라우저에서는 영수증 사진 보관이 지원되지 않습니다. 숫자 장부는 그대로 사용할 수 있어요.');return false}
+  var cur=photosOf(txId).slice();
+  var room=MAX_PHOTOS-cur.length;
+  if(room<=0){hfCloseRcptSheet();toast('영수증 사진은 한 거래에 최대 '+MAX_PHOTOS+'장까지 첨부할 수 있어요.');return false}
+  if(files.length>room)toast('최대 '+MAX_PHOTOS+'장까지만 첨부됩니다.');
+  var picked=Array.prototype.slice.call(files).slice(0,room);
+  hfCloseRcptSheet();
+  Promise.all(picked.map(function(f){return compressReceiptImage(f).catch(function(){return null})})).then(function(urls){
+    var arr=cur.slice();
+    urls.forEach(function(u){if(u&&arr.length<MAX_PHOTOS)arr.push(u)});
+    if(arr.length<=cur.length){toast('사진을 불러오지 못했습니다.');return}
+    var added=arr.length-cur.length;
+    var orig=cur.slice();
+    if(t.receipt!==true)t.receipt=true;
+    savePhotos(txId,arr).then(function(){render()}).catch(function(){toast('영수증 사진을 저장하지 못했습니다.')});
+    save();
+    if(cloudEnabled())cloudTxEdit(t,orig,arr);
+    var msg='영수증 사진 '+added+'장을 첨부했습니다.';
+    try{
+      if(currentPage==='transactions'&&txFlag==='noreceipt'&&!filteredTx().some(function(x){return String(x.id)===String(t.id)})){
+        msg=msg+' · “영수증 미첨부” 목록에서 빠졌습니다.';
+      }
+    }catch(_e){}
+    toast(msg);
+  }).catch(function(){toast('영수증 사진을 저장하지 못했습니다.')});
+  return true;
+}
+
+/* ---------- 수정 화면 안의 삭제 버튼(실수 방지): 확인 후 삭제 → 검색 조건·스크롤 유지한 목록으로 복귀 ---------- */
+function deleteEditingTx(type){
+  if(type!=='income'&&type!=='expense')return false;
+  var editing=null;
+  if(editTx&&editTx.type===type){
+    editing=db.transactions.find(function(t){return t.type===type&&String(t.id)===String(editTx.id)})||null;
+  }
+  if(!editing){toast('삭제할 내역을 찾지 못했습니다.');return false}
+  var ok=deleteTx(editing.id);
+  if(!ok)return false;
+  hfAfterDeleteTx(editing);
+  return true;
+}
+function hfAfterDeleteTx(tx){
+  var ctx=hfEditCtx;
+  hfEditCtx=null;
+  if(!ctx||ctx.originPage!=='transactions'||currentPage!=='entry'){
+    hfAfterSaveTx(tx);
+    return;
+  }
+  try{
+    hfApplyEditCtx(ctx);
+    show('transactions',{replace:true,keepScroll:true});
+    hfRestoreScroll(ctx.scrollY);
+  }catch(e){
+    try{hfAfterSaveTx(tx)}catch(_e){}
+  }
+}
+if(typeof window!=='undefined'&&window.__hf){
+  window.__hf.deleteEditingTx=deleteEditingTx;
+  window.__hf.getEditCtx=function(){try{return hfEditCtx?JSON.parse(JSON.stringify(hfEditCtx)):null}catch(e){return null}};
+  window.__hf.hfAfterSaveEdit=hfAfterSaveEdit;
+  window.__hf.hfGetScrollY=hfGetScrollY;
+  window.__hf.openRcptSheet=openRcptSheet;
+  window.__hf.hfAttachPhotosToTx=hfAttachPhotosToTx;
 }
 
 boot();
