@@ -157,6 +157,7 @@ html, body {
   aspect-ratio: 16 / 9;
   background: var(--fill);
   box-shadow: var(--shadow);
+  position: relative;
 }
 .hero-media img {
   width: 100%;
@@ -164,6 +165,32 @@ html, body {
   object-fit: cover;
   display: block;
 }
+/* 홈 상단 히어로 우상단 — 누구나 보는 공개 총 회원 수 알약 배지 (목회자만 기도제목 미포함) */
+.home-total-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1F4A3C;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(24, 26, 24, 0.16);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-total-pill:active { transform: scale(0.97); }
+.home-total-pill strong { font-size: 13px; font-weight: 800; color: #1F4A3C; }
 
 /* Section title */
 .community-card {
@@ -2432,6 +2459,7 @@ html, body {
 
     <div class="hero-media">
       <img src="hero.png" alt="아침 햇살 속 펼쳐진 성경과 따뜻한 차">
+      <button type="button" class="home-total-pill" id="community-total-badge" onclick="openSheet('community')" aria-label="함께 읽는 총 회원 수">👥 총 회원 <strong id="community-total">--명</strong></button>
     </div>
 
     <div class="home-news-section" id="home-news-preview" hidden></div>
@@ -3755,6 +3783,7 @@ async function loadHomeMeditation() {
     homeMedItems = items.slice(0, HOME_MEDITATION_MAX);
   }
   renderHomeMeditationPreview();
+  updateHomeMemberTotal();
   if (currentSheet === "admin") rerenderOpenSheet();
 }
 
@@ -3943,6 +3972,7 @@ function prayerSheetHtml() {
 function renderCommunityPrayerList() {
   renderPrayerPreview();
   refreshPrayerBadges();
+  updateHomeMemberTotal();
   if (currentSheet === "admin") { rerenderOpenSheet(); return; }
   if (currentSheet !== "prayer") return;
   const el = document.getElementById("community-prayer-list");
@@ -5858,12 +5888,14 @@ function communitySheetHtml() {
  * 통독(communityStats.members) · 함께 나누는 기도(communityPrayers: 글·댓글)
  * · 목회자만 기도제목(pastorPrayers: 목회자 본인 조회 성공 시만, 내용은 노출하지 않고 수치만)
  * · 공개 묵상 캐시(medDayCache: med_day_XXX) 에서 이름 기준으로 중복을 제거해
- *   회원별 활동을 한 목록으로 모읍니다. 구분코드(pin)는 어디에도 담지 않습니다. */
+ *   회원별 활동을 한 목록으로 모읍니다. 구분코드(pin)는 어디에도 담지 않습니다.
+ * · opts.includePastor === false 이면 목회자만 기도제목을 빼고 공개 출처만 셉니다 (홈 공개 총 회원 수용). */
 function adminNormName(v) {
   return String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 }
 
-function buildAdminMemberDirectory() {
+function buildMemberDirectory(opts) {
+  const includePastor = !(opts && opts.includePastor === false);
   const map = {};
   const names = [];
   function ensure(raw) {
@@ -5931,7 +5963,7 @@ function buildAdminMemberDirectory() {
   }
 
   // 3) 목회자만 기도제목 — 관리자(목회자) 조회가 성공했을 때만 집계 (제목·내용은 여기 담지 않음)
-  if (pastorPrayersState === "ok" && Array.isArray(pastorPrayers)) {
+  if (includePastor && pastorPrayersState === "ok" && Array.isArray(pastorPrayers)) {
     for (let i = 0; i < pastorPrayers.length; i++) {
       const p = pastorPrayers[i];
       if (!p || typeof p !== "object") continue;
@@ -5981,6 +6013,33 @@ function buildAdminMemberDirectory() {
     return String(a.name).localeCompare(String(b.name), "ko");
   });
   return list;
+}
+
+function buildAdminMemberDirectory() {
+  return buildMemberDirectory({ includePastor: true });
+}
+
+/* 홈 화면 공개 총 회원 수 — 성도 모두가 보는 화면이므로 '목회자만' 기도제목은 절대 포함하지 않음 */
+function buildPublicMemberDirectory() {
+  return buildMemberDirectory({ includePastor: false });
+}
+
+function publicMemberCounts() {
+  const list = buildPublicMemberDirectory();
+  return {
+    total: list.length,
+    reading: list.filter(m => (Number(m.readingDays) || 0) > 0).length
+  };
+}
+
+function updateHomeMemberTotal() {
+  const el = document.getElementById("community-total");
+  if (!el) return;
+  if (!API_URL) { el.textContent = "--명"; return; }
+  const hasAny = !!(communityStats || (Array.isArray(communityPrayers) && communityPrayers.length) ||
+    (homeMedState === "ok" && homeMedItems.length));
+  if (!hasAny) { el.textContent = "--명"; return; }
+  el.textContent = `${publicMemberCounts().total}명`;
 }
 
 /* 전체 참여 회원 요약: 총 N명 · 통독 M명 · 기도/묵상 나눔 K명 */
@@ -6245,6 +6304,7 @@ function updateCommunityUI() {
   if (fill) fill.style.width = (s ? Math.max(0, Math.min(100, Number(s.avgPct) || 0)) : 0) + "%";
   setText("community-note", communityNote());
   renderPrayerPreview();
+  updateHomeMemberTotal();
   rerenderOpenSheet();
 }
 function rerenderOpenSheet() {
