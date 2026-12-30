@@ -565,6 +565,12 @@ input[type=month]{min-height:35px}
 .rep-taxlink:active{background:#F3F8FE}
 #bottomNav button[data-page="tax"] svg{width:19px;height:19px}
 @media (max-width:374px){.bottomnav button{font-size:9px;letter-spacing:-.3px}}
+/* ---------- v8: 영수증 바로 촬영 버튼 ---------- */
+.photo-btnrow{display:flex;gap:6px;margin-top:2px}
+.photo-btnrow .photo-add-btn{flex:1 1 0;min-width:0;width:auto;margin:0;padding:9px 6px;font-size:12px;white-space:nowrap;letter-spacing:-.2px}
+.photo-add-btn.photo-cam-btn{border-style:solid;border-color:var(--navy);background:var(--navy);color:#fff}
+.photo-add-btn.photo-cam-btn:active{opacity:.85}
+@media (max-width:359px){.photo-btnrow .photo-add-btn{font-size:11px;padding:9px 4px}}
 </style>
 </head>
 <body>
@@ -722,8 +728,12 @@ input[type=month]{min-height:35px}
       <div class="full receiptbox">
         <label>영수증 사진 <span class="photo-count" id="inPhotoCount">(0/5)</span></label>
         <div class="thumbs" id="inThumbs"></div>
-        <label class="photo-add-btn" for="inPhotoInput">📷 영수증 사진 추가</label>
-        <input type="file" id="inPhotoInput" accept="image/*" multiple class="visually-hidden" aria-label="영수증 사진 추가">
+        <div class="photo-btnrow">
+          <label class="photo-add-btn" for="inPhotoInput">앨범·파일 선택</label>
+          <label class="photo-add-btn photo-cam-btn" for="inPhotoCamera">📷 바로 촬영</label>
+        </div>
+        <input type="file" id="inPhotoInput" accept="image/*" multiple class="visually-hidden" aria-label="앨범·파일에서 영수증 사진 선택">
+        <input type="file" id="inPhotoCamera" accept="image/*" capture="environment" class="visually-hidden" aria-label="카메라로 영수증 바로 촬영">
       </div>
     </div>
     <div class="formbtns"><button type="button" class="primary" id="inSubmitBtn" onclick="submitTransaction('income')">수입 저장</button><button type="button" class="primary secondary hidden" id="inCancelBtn" onclick="cancelEditTx('income')">취소</button></div>
@@ -739,8 +749,12 @@ input[type=month]{min-height:35px}
       <div class="full receiptbox">
         <label>영수증 사진 <span class="photo-count" id="outPhotoCount">(0/5)</span></label>
         <div class="thumbs" id="outThumbs"></div>
-        <label class="photo-add-btn" for="outPhotoInput">📷 영수증 사진 추가</label>
-        <input type="file" id="outPhotoInput" accept="image/*" multiple class="visually-hidden" aria-label="영수증 사진 추가">
+        <div class="photo-btnrow">
+          <label class="photo-add-btn" for="outPhotoInput">앨범·파일 선택</label>
+          <label class="photo-add-btn photo-cam-btn" for="outPhotoCamera">📷 바로 촬영</label>
+        </div>
+        <input type="file" id="outPhotoInput" accept="image/*" multiple class="visually-hidden" aria-label="앨범·파일에서 영수증 사진 선택">
+        <input type="file" id="outPhotoCamera" accept="image/*" capture="environment" class="visually-hidden" aria-label="카메라로 영수증 바로 촬영">
       </div>
     </div>
     <div class="formbtns"><button type="button" class="primary red" id="outSubmitBtn" onclick="submitTransaction('expense')">지출 저장</button><button type="button" class="primary secondary hidden" id="outCancelBtn" onclick="cancelEditTx('expense')">취소</button></div>
@@ -3607,6 +3621,8 @@ function bindStatic(){
   on('emptyGuide','click',function(){show('more');scrollFlash('moreDataCard')});
   on('inPhotoInput','change',function(){onPhotoPicked('income',this)});
   on('outPhotoInput','change',function(){onPhotoPicked('expense',this)});
+  on('inPhotoCamera','change',function(){onPhotoPicked('income',this)});
+  on('outPhotoCamera','change',function(){onPhotoPicked('expense',this)});
   on('inThumbs','click',function(e){onThumbClick(e,'income')});
   on('outThumbs','click',function(e){onThumbClick(e,'expense')});
   on('lbClose','click',closeLightbox);
