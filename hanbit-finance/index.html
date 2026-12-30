@@ -424,6 +424,105 @@ input[type=month]{min-height:35px}
   .fr-foot{font-size:7.5pt}
   .fr-table,.fr-ledger,.fr-summary,.fr-bank,.fr-cum{page-break-inside:avoid}
 }
+/* ---------- v5: 헌금자별 합산 · 기부금 영수증 ---------- */
+.tag.donor{background:#FFF1DC;color:#8A5A00}
+.donor-orgbtn{margin-left:auto;border:1px solid #C9D5E3;background:#fff;color:#3B4C63;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.donorctl{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end;margin-bottom:6px}
+.donorctl label{margin-top:0}
+.donor-sort{display:flex;gap:4px}
+.donsort{border:1px solid #C9D5E3;background:#fff;color:#3B4C63;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.donsort.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.donorsearch{position:relative;margin:2px 0 4px}
+.donorsearch .dsic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;line-height:1;pointer-events:none}
+.donorsearch input{width:100%;box-sizing:border-box;font-size:16px;font-weight:800;letter-spacing:-.3px;padding:13px 12px 13px 40px;border:2px solid #2E86E8;border-radius:12px;background:#F4F9FF;color:#12243C;-webkit-appearance:none;appearance:none}
+.donorsearch input::placeholder{color:#7B93AD;font-weight:700}
+.donorsearch input:focus{outline:none;border-color:#1A6FE0;background:#fff;box-shadow:0 0 0 3px rgba(46,134,232,.18)}
+.donhint{font-size:11px;line-height:1.45;margin:0 0 6px}
+.dondetail{border:1px solid #BFD7F6;background:#F5FAFF;border-radius:12px;padding:10px 10px 9px;margin:4px 0 8px}
+.dd-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dd-name{font-size:15px;font-weight:900;color:#0B2447;letter-spacing:-.3px}
+.dd-total{font-size:12px;font-weight:800;color:#26374E}
+.dd-total b{font-size:15px;font-weight:900;color:#0B5FD7;letter-spacing:-.3px}
+.dd-meta{font-size:10.5px;font-weight:800;color:#5B6E85;margin-top:1px}
+.dd-sub{font-size:10.5px;font-weight:900;color:#3B4C63;margin:8px 0 3px;padding-top:6px;border-top:1px dashed #C9DCF2}
+.dd-chips{display:flex;flex-wrap:wrap;gap:4px}
+.dd-chip{display:inline-flex;align-items:baseline;gap:4px;background:#fff;border:1px solid #CFE1F8;border-radius:8px;padding:4px 7px;font-size:11px;font-weight:800;color:#26374E}
+.dd-chip b{color:#0B5FD7;font-weight:900}
+.dd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;font-size:11.5px;border-bottom:1px solid #E3EEFA}
+.dd-row:last-child{border-bottom:0}
+.dd-row span{color:#26374E;font-weight:700;word-break:break-all}
+.dd-row b{font-weight:900;white-space:nowrap;color:#13233A}
+.dd-month{display:inline-block;min-width:34px;font-weight:900;color:#3B4C63}
+.dd-items{max-height:230px;overflow:auto;-webkit-overflow-scrolling:touch}
+.dd-none-msg{border:1px dashed #C9D5E3;background:#F7F9FC;border-radius:10px;padding:10px;font-size:11.5px;font-weight:800;color:#5B6E85;line-height:1.5;margin:4px 0 8px}
+.dd-foot{margin-top:9px}
+.dd-foot .primary{margin-top:0}
+.donor-sum{font-size:12px;font-weight:800;color:#22344B;margin:6px 0 5px;line-height:1.45}
+.donor-sum b{font-weight:900}
+.dontable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.dontable th{background:#EEF3F8;color:#3B4C63;font-size:10.5px;font-weight:900;padding:6px 5px;border-bottom:1px solid #D5DEE9;text-align:left}
+.dontable td{padding:8px 5px;border-bottom:1px solid #E3EAF2;vertical-align:middle}
+.dontable th.num,.dontable td.num{text-align:right;white-space:nowrap}
+.dontable td.dn-name{font-weight:900;color:#12243C;word-break:break-all;letter-spacing:-.2px}
+.dontable tbody tr[data-donor]{cursor:pointer}
+.dontable tbody tr.dn-none td{background:#FAFBFD;color:#6B7A8E}
+.dontable tbody tr.dn-none td.dn-name{font-weight:800;color:#6B7A8E}
+.don-receipt-btn{border:1px solid #8FB4E8;background:#F4F9FF;color:#173A66;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:900;white-space:nowrap}
+.don-receipt-off{font-size:10px;font-weight:800;color:#8C9AAC}
+.don-excluded{font-size:10.5px;line-height:1.5;margin:7px 0 0}
+.don-rule{font-size:10px;line-height:1.5;margin:4px 0 0;color:#7A8899}
+
+/* ---------- v5: 기부금 영수증 미리보기 / 인쇄 ---------- */
+#donationReceiptModal{position:fixed;inset:0;z-index:66;background:rgba(7,17,34,.8);overflow:auto;padding:8px 6px 26px;display:block}
+#donationReceiptModal.hidden{display:none!important}
+.dr-shell{max-width:920px;margin:0 auto}
+.dr-bar{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:800;padding:5px 2px 8px}
+.dr-bar span{flex:1;min-width:0}
+.dr-printbtn{border:0;background:#fff;color:var(--navy);border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+.dr-close{border:0;background:rgba(255,255,255,.16);color:#fff;width:30px;height:30px;border-radius:50%;font-size:17px;font-weight:900;line-height:1;padding:0;flex-shrink:0}
+.dr-paper{background:#fff;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:16px 10px 20px}
+.dr-doc{color:#111;font-family:"Noto Serif KR","Nanum Myeongjo","Noto Sans KR","Apple SD Gothic Neo",serif;font-size:11px;line-height:1.3}
+.dr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font-size:8.5px;color:#333;margin-bottom:2px}
+.dr-title{text-align:center;font-size:21px;font-weight:900;margin:2px 0 2px;letter-spacing:6px}
+.dr-small{text-align:center;font-size:8.5px;color:#444;margin:0 0 7px}
+.dr-tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:6px}
+.dr-tbl th,.dr-tbl td{border:1px solid #444;padding:3px 4px;font-size:9.5px;word-break:break-all}
+.dr-tbl th{background:#F1F3F6;font-weight:900;text-align:center;vertical-align:middle}
+.dr-tbl th.dr-sec{background:#E4EAF2;font-size:10px;line-height:1.25;letter-spacing:-.3px}
+.dr-tbl th.lb{background:#F7F8FA}
+.dr-tbl td.c{text-align:center}
+.dr-tbl td.num{text-align:right;white-space:nowrap;font-weight:800}
+.dr-tbl td.val{font-weight:700}
+.dr-tbl td.strong{font-weight:900;font-size:10.5px}
+.dr-tbl td.blank{background:#FFFDF3}
+.dr-items td{padding:2.5px 4px}
+.dr-total td{background:#EEF1F6;font-weight:900}
+.dr-total td.num{font-size:10.5px}
+.dr-catline{font-size:9px;font-weight:800;margin:0 0 6px;line-height:1.45}
+.dr-proof{font-size:9px;line-height:1.5;margin:4px 0 6px;text-align:center}
+.dr-sign{border:1px solid #444;border-radius:2px;padding:6px 8px;font-size:9.5px}
+.dr-signline{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dr-signline i{font-style:normal;color:#555;font-size:8.5px}
+.dr-signmid{text-align:center;font-weight:800;margin:5px 0;font-size:9.5px}
+.dr-foot{font-size:8px;color:#555;margin-top:5px;line-height:1.45}
+
+@media print{
+  #donationReceiptModal{display:none!important}
+  body.donor-receipt-open #formalModal,body.donor-receipt-open #formalModal.hidden{display:none!important}
+  body.donor-receipt-open #donationReceiptModal,body.donor-receipt-open #donationReceiptModal.hidden{display:block!important;position:static;inset:auto;background:#fff;padding:0;overflow:visible;z-index:auto}
+  body.donor-receipt-open .dr-bar,body.donor-receipt-open .dr-printbtn,body.donor-receipt-open .dr-close{display:none!important}
+  body.donor-receipt-open .dr-shell{max-width:none;margin:0}
+  body.donor-receipt-open .dr-paper{box-shadow:none;border-radius:0;padding:0;margin:0}
+  body.donor-receipt-open .dr-doc,body.donor-receipt-open .dr-doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.donor-receipt-open .dr-doc{font-size:9.2pt}
+  body.donor-receipt-open .dr-title{font-size:20pt}
+  body.donor-receipt-open .dr-tbl th,body.donor-receipt-open .dr-tbl td{font-size:8.6pt;padding:2.5px 4px}
+  body.donor-receipt-open .dr-small,body.donor-receipt-open .dr-head{font-size:8pt}
+  body.donor-receipt-open .dr-catline,body.donor-receipt-open .dr-proof{font-size:8.2pt}
+  body.donor-receipt-open .dr-sign{font-size:8.6pt}
+  body.donor-receipt-open .dr-foot{font-size:7.5pt}
+  body.donor-receipt-open .dr-tbl,body.donor-receipt-open .dr-sign{page-break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -572,6 +671,11 @@ input[type=month]{min-height:35px}
       <div><label for="inAmount">금액 (원)</label><input type="number" min="1" step="1" id="inAmount" inputmode="numeric" placeholder="금액 입력"></div>
       <div><label for="inCategory">수입 항목</label><select id="inCategory"></select></div>
       <div><label for="inAccount">받은 방법</label><select id="inAccount"><option value="kb">국민은행</option><option value="nh">농협은행</option><option value="cash">현금 보관함</option></select></div>
+      <div class="full"><label for="inDonor">헌금자 (기부금 영수증용) <span class="muted" style="font-weight:600">· 선택</span></label>
+        <input id="inDonor" list="donorList" maxlength="40" autocomplete="off" placeholder="성명 입력 — 기존 헌금자는 이름을 치면 자동완성">
+        <datalist id="donorList"></datalist>
+        <p class="muted" style="margin:4px 0 0;font-size:10.5px;line-height:1.45">수입 항목이 헌금·십일조·후원 등이면 이 이름으로 기부금 영수증을 만들 수 있습니다. 비워 두면 ‘미지정(이름 미입력)’으로 합산됩니다.</p>
+      </div>
       <div class="full"><label for="inMemo">내용 / 비고</label><input id="inMemo" maxlength="200" placeholder="필요한 경우 입력"></div>
       <div class="full receiptbox">
         <label>영수증 사진 <span class="photo-count" id="inPhotoCount">(0/5)</span></label>
@@ -744,6 +848,26 @@ input[type=month]{min-height:35px}
       <p class="muted" style="margin:4px 0 0">기간을 비워 두면 전체 기간을 CSV로 내보냅니다.</p>
     </div>
   </div>
+  <div class="card no-print donorcard" id="donorCard">
+    <div class="ctitle"><h2>🧾 헌금자별 합산 · 기부금 영수증</h2><button type="button" class="donor-orgbtn" id="donOrgBtn" title="기부금 영수증 단체 정보">⚙ 단체 정보</button></div>
+    <div class="donorctl">
+      <div><label for="donYear">기준 연도</label><select id="donYear"></select></div>
+      <div class="donor-sort">
+        <button type="button" class="donsort active" id="donSortAmt">금액순</button>
+        <button type="button" class="donsort" id="donSortName">이름순</button>
+      </div>
+    </div>
+    <div class="donorsearch">
+      <span class="dsic" aria-hidden="true">🔍</span>
+      <input type="search" id="donSearch" placeholder="헌금자 이름 검색 (성도·외부 후원자)" aria-label="헌금자 이름 검색" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="muted donhint" id="donHint">이름을 입력하면 그분의 총 헌금액 · 항목별 소계 · 월별·건별 내역이 바로 펼쳐집니다. 표의 이름을 눌러도 됩니다.</div>
+    <div id="donSearchResult" class="hidden"></div>
+    <div class="donor-sum" id="donorSumLine">-</div>
+    <div id="donorTable"></div>
+    <div class="muted don-excluded" id="donExcluded"></div>
+    <div class="muted don-rule">합산 대상: 주일헌금 · 십일조 · 감사헌금 · 라방선교비 · 외부 십일조 · 외부 후원금 · 특별헌금 · 절기헌금 · 선교헌금 · 건축헌금 · 기타헌금 등 ‘헌금·십일조·후원·선교비’ 항목. 대관료 · 기타수입 · 이자 · 환입, 지출, 자산 이동은 자동 제외합니다.</div>
+  </div>
 </section>
 
 <!-- ═══════════ 더보기 ═══════════ -->
@@ -782,6 +906,16 @@ input[type=month]{min-height:35px}
       <button type="button" id="moreBudgetSaveBtn">저장</button>
     </div>
     <p class="muted" style="margin:6px 0 0">대시보드 '예산 사용 현황'에 반영됩니다. 불러온 장부의 예산도 함께 복원됩니다.</p>
+  </div>
+  <div class="card" id="donOrgCard">
+    <div class="ctitle"><h3>🧾 기부금 영수증 단체 정보</h3><span class="muted" style="margin-left:auto">이 기기에만 저장</span></div>
+    <div class="formgrid">
+      <div><label for="donOrgCeo">대표자</label><input id="donOrgCeo" maxlength="30" autocomplete="off" placeholder="대표자 성명"></div>
+      <div><label for="donOrgRepNo">고유번호</label><input id="donOrgRepNo" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="예: 000-00-00000"></div>
+      <div class="full"><label for="donOrgAddr">소재지</label><input id="donOrgAddr" maxlength="120" autocomplete="off"></div>
+    </div>
+    <button type="button" class="primary secondary" id="donOrgSaveBtn">단체 정보 저장</button>
+    <p class="muted" style="margin:6px 0 0;line-height:1.5">기부금 영수증의 ‘기부금 단체’ 칸에 쓰입니다. 고유번호는 비워 두면 영수증에 빈칸으로 인쇄되며, 입력한 값은 이 기기의 브라우저(localStorage)에만 저장되고 어디에도 전송되지 않습니다.</p>
   </div>
   <div class="card" id="moreDataCard">
     <div class="ctitle"><h2>데이터 · 백업</h2></div>
@@ -932,6 +1066,18 @@ input[type=month]{min-height:35px}
   </div>
 </div>
 
+<!-- ═══════════ 기부금 영수증 미리보기 / 인쇄 ═══════════ -->
+<div id="donationReceiptModal" class="hidden" role="dialog" aria-modal="true" aria-label="기부금 영수증 미리보기">
+  <div class="dr-shell">
+    <div class="dr-bar no-print">
+      <span id="donReceiptTitle">🧾 기부금 영수증 미리보기</span>
+      <button type="button" class="dr-printbtn" id="donReceiptPrintBtn">🖨 영수증 인쇄 / PDF 저장</button>
+      <button type="button" class="dr-close" id="donReceiptCloseBtn" aria-label="닫기">×</button>
+    </div>
+    <div class="dr-paper"><div id="donationReceipt" class="dr-doc"></div></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 /* =========================================================
@@ -1034,7 +1180,8 @@ function normalizeDb(raw){
       memo:String(t.memo==null?'':t.memo),
       needsCheck:!!t.needsCheck,
       receipt:(t.receipt===undefined||t.receipt===null)?true:!!t.receipt,
-      photos:normalizePhotosMeta(t.photos)
+      photos:normalizePhotosMeta(t.photos),
+      donor:String(t.donor==null?'':t.donor).trim()
     });
   });
   rawTr.forEach(function(t){
@@ -1398,6 +1545,7 @@ function clearForm(type){
   var pre=type==='income'?'in':'out';
   var amt=$(pre+'Amount');if(amt)amt.value='';
   var memo=$(pre+'Memo');if(memo)memo.value='';
+  var dn=$(pre+'Donor');if(dn)dn.value='';
   var dt=$(pre+'Date');if(dt)dt.value=today();
   if(draftPhotos[type])draftPhotos[type]=[];
   renderPhotoThumbs(type);
@@ -1423,6 +1571,7 @@ function submitTransaction(type){
   var account=val(pre+'Account');
   if(ACCOUNTS.indexOf(account)<0){toast('계정을 선택해 주세요.');return false}
   var memo=val(pre+'Memo').trim();
+  var donor=(type==='income')?val('inDonor').trim():'';
   var photos=(draftPhotos[type]||[]).slice();
   var editing=null;
   if(editTx&&editTx.type===type){
@@ -1434,6 +1583,7 @@ function submitTransaction(type){
     if(type==='expense'&&b[account]<amount&&!confirm('해당 계정의 장부 잔액보다 지출액이 큽니다. 그래도 수정할까요?'))return false;
     var signed=editing.amount<0?-amount:amount;
     editing.date=date;editing.amount=signed;editing.category=category;editing.account=account;editing.memo=memo;
+    if(type==='income')editing.donor=donor;
     if(photos.length)editing.receipt=true;
     var eid=editing.id;
     var origPhotoCache=(photoSupported?photosOf(eid).slice():[]);
@@ -1445,7 +1595,7 @@ function submitTransaction(type){
     return true;
   }
   if(type==='expense'&&balance()[account]<amount&&!confirm('해당 계정의 장부 잔액보다 지출액이 큽니다. 그래도 저장할까요?'))return false;
-  var newTx={id:genId(),type:type,date:date,amount:amount,category:category,account:account,memo:memo,needsCheck:false,receipt:(type==='income')};
+  var newTx={id:genId(),type:type,date:date,amount:amount,category:category,account:account,memo:memo,donor:donor,needsCheck:false,receipt:(type==='income')};
   if(photos.length)newTx.receipt=true;
   db.transactions.push(newTx);
   clearForm(type);
@@ -1497,6 +1647,7 @@ function startEditTx(id){
   refreshCategorySelect(t.type);
   var d=$(pre+'Date'),a=$(pre+'Amount'),c=$(pre+'Category'),ac=$(pre+'Account'),m=$(pre+'Memo');
   if(d)d.value=t.date;if(a)a.value=Math.abs(num(t.amount));if(c)c.value=t.category;if(ac)ac.value=t.account;if(m)m.value=t.memo||'';
+  if(t.type==='income'){var dnEl=$('inDonor');if(dnEl)dnEl.value=t.donor||''}
   draftPhotos[t.type]=(photoSupported?photosOf(t.id).slice():[]);
   renderPhotoThumbs(t.type);
   if(cloudEnabled()&&t.photos&&t.photos.length>photosOf(t.id).length){
@@ -1746,6 +1897,7 @@ function txItemHtml(t,context){
   var cls=isIn?'in':'out';
   var idAttr=esc(String(t.id));
   var tags='';
+  if(isIn&&String(t.donor||'').trim())tags+='<span class="tag donor">🙏 '+esc(String(t.donor).trim())+'</span>';
   if(t.needsCheck)tags+='<span class="tag red">확인 필요</span>';
   if(amtVal<0)tags+='<span class="tag gray">차감</span>';
   if(t.type==='expense'&&!t.receipt)tags+='<span class="tag gray">영수증 미첨부</span>';
@@ -1785,7 +1937,7 @@ function filteredTx(){
     if(txFlag==='check'&&!t.needsCheck)return false;
     if(txFlag==='noreceipt'&&!(t.type==='expense'&&!t.receipt))return false;
     if(!q)return true;
-    var hay=[t.category||'',t.memo||'',names[t.account]||'',t.date||''].join(' ').toLowerCase();
+    var hay=[t.category||'',t.memo||'',t.donor||'',names[t.account]||'',t.date||''].join(' ').toLowerCase();
     return hay.indexOf(q)>=0;
   }).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||((Number(b.id)||0)-(Number(a.id)||0))});
 }
@@ -1906,13 +2058,15 @@ function render(){
   renderCash();
   renderBanks();
   renderReport();
+  refreshDonorList();
+  renderDonorSummary();
 }
 
 /* ---------- 보내기 / 가져오기 / 예산 / 초기화 ---------- */
 function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
 function csvText(from,to){
   var inRange=function(d){return (!from||String(d)>=from)&&(!to||String(d)<=to)};
-  var rows=[['구분','날짜','항목','금액(원)','계정','확인여부','영수증','내용']];
+  var rows=[['구분','날짜','항목','금액(원)','계정','확인여부','영수증','헌금자','내용']];
   var tx=db.transactions.filter(function(t){return inRange(t.date)}).slice().sort(function(a,b){
     return String(a.date).localeCompare(String(b.date))||((Number(a.id)||0)-(Number(b.id)||0));
   });
@@ -1921,10 +2075,10 @@ function csvText(from,to){
   });
   tx.forEach(function(t){
     rows.push([t.type==='income'?'수입':'지출',t.date,t.category,t.amount,names[t.account]||t.account,
-      t.needsCheck?'확인필요':'확인',t.type==='expense'?(t.receipt?'첨부':'미첨부'):'',t.memo||'']);
+      t.needsCheck?'확인필요':'확인',t.type==='expense'?(t.receipt?'첨부':'미첨부'):'',t.donor||'',t.memo||'']);
   });
   tr.forEach(function(t){
-    rows.push(['자산이동',t.date,(names[t.from]||t.from)+'→'+(names[t.to]||t.to),t.amount,'','','',t.memo||'']);
+    rows.push(['자산이동',t.date,(names[t.from]||t.from)+'→'+(names[t.to]||t.to),t.amount,'','','','',t.memo||'']);
   });
   return '\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
 }
@@ -2437,7 +2591,7 @@ function cloudDisconnect(){
   toast('구글 시트 연결을 해제했습니다.');
 }
 function cloudTxPayload(t){
-  return {id:t.id,type:t.type,date:t.date,category:t.category,amount:num(t.amount),account:t.account,memo:t.memo||'',needsCheck:!!t.needsCheck,receipt:!!t.receipt};
+  return {id:t.id,type:t.type,date:t.date,category:t.category,amount:num(t.amount),account:t.account,memo:t.memo||'',donor:t.donor||'',needsCheck:!!t.needsCheck,receipt:!!t.receipt};
 }
 function cloudTrPayload(t){
   return {id:t.id,date:t.date,amount:num(t.amount),from:t.from,to:t.to,memo:t.memo||''};
@@ -2503,7 +2657,7 @@ function cloudSettingsSave(){
 }
 function cloudPushAll(){
   if(!cloudEnabled())return;
-  var list=db.transactions.map(function(t){return {id:t.id,type:t.type,date:t.date,category:t.category,amount:num(t.amount),account:t.account,memo:t.memo||'',needsCheck:!!t.needsCheck,receipt:t.receipt!==false,photos:t.photos||[]}});
+  var list=db.transactions.map(function(t){return {id:t.id,type:t.type,date:t.date,category:t.category,amount:num(t.amount),account:t.account,memo:t.memo||'',donor:t.donor||'',needsCheck:!!t.needsCheck,receipt:t.receipt!==false,photos:t.photos||[]}});
   if(!confirm('이 기기의 장부(거래 '+db.transactions.length+'건 · 이체 '+db.transfers.length+'건)로 구글 시트의 거래내역·자산이동·설정을 모두 바꿉니다. 계속할까요?'))return;
   var op=db.opening||{};
   cloudSend({action:'sync_all',confirm:'REPLACE_ALL',opening:{kb:num(op.kb),nh:num(op.nh),cash:num(op.cash)},budget:num(db.budget),closedWeeks:db.closedWeeks||{},transactions:list,transfers:db.transfers}).then(function(r){
@@ -2828,6 +2982,331 @@ function printReport(){
   return true;
 }
 
+/* =========================================================
+   v5 — 헌금자별 합산 · 기부금 영수증
+   · 수입 거래의 donor(헌금자) 필드를 연도별로 합산
+   · 기부금 대상: 헌금·십일조·후원·선교비 항목(대관료·기타수입·이자·환입은 제외)
+   · 영수증: 소득세법 시행규칙 별지 제45호의2서식 기반 A4 1장
+   ========================================================= */
+var DONATION_EXCLUDE=['대관료','양평한빛 대관비','기타수입','기타 및 이자','교회계약금','화재보험금'];
+var DONATION_EXCLUDE_SUB=['환입','환불'];
+var DONATION_KEYWORDS=['헌금','십일조','후원','선교비'];
+var DONOR_NONE='미지정(이름 미입력)';
+var ORG_KEY='hanbitFinanceOrg_v1';
+var ORG_DEFAULT={ceo:'한미연',repNo:'',addr:'서울 서대문구 연세로5가길 20 지하'};
+var donQuery='',donSort='amount',donPick=null,donReceiptName=null;
+var donorOrg=loadDonorOrg();
+
+function isDonationCat(cat){
+  var c=String(cat||'').trim();
+  if(!c)return false;
+  if(DONATION_EXCLUDE.indexOf(c)>=0)return false;
+  for(var i=0;i<DONATION_EXCLUDE_SUB.length;i++){if(c.indexOf(DONATION_EXCLUDE_SUB[i])>=0)return false}
+  for(var j=0;j<DONATION_KEYWORDS.length;j++){if(c.indexOf(DONATION_KEYWORDS[j])>=0)return true}
+  return false;
+}
+function loadDonorOrg(){
+  var o={ceo:ORG_DEFAULT.ceo,repNo:ORG_DEFAULT.repNo,addr:ORG_DEFAULT.addr};
+  try{
+    var x=JSON.parse(localStorage.getItem(ORG_KEY)||'null');
+    if(x&&typeof x==='object'){
+      if(x.ceo!==undefined)o.ceo=String(x.ceo);
+      if(x.repNo!==undefined)o.repNo=String(x.repNo);
+      if(x.addr!==undefined)o.addr=String(x.addr);
+    }
+  }catch(e){}
+  return o;
+}
+function fillDonorOrgInputs(){
+  setVal('donOrgCeo',donorOrg.ceo||'');
+  setVal('donOrgRepNo',donorOrg.repNo||'');
+  setVal('donOrgAddr',donorOrg.addr||'');
+}
+function saveDonorOrgFromInputs(){
+  donorOrg={ceo:val('donOrgCeo').trim(),repNo:val('donOrgRepNo').trim(),addr:val('donOrgAddr').trim()};
+  try{localStorage.setItem(ORG_KEY,JSON.stringify(donorOrg))}
+  catch(e){toast('단체 정보를 저장하지 못했습니다.');return false}
+  toast('기부금 영수증 단체 정보를 저장했습니다.');
+  var md=$('donationReceiptModal');
+  if(md&&!md.classList.contains('hidden')&&donReceiptName)renderDonationReceipt(donReceiptName);
+  return true;
+}
+function donorNameOf(t){
+  var s=String(t&&t.donor!=null?t.donor:'').trim();
+  return s||DONOR_NONE;
+}
+function donorYears(){
+  var seen={},cur=String(kstDate().getUTCFullYear());
+  db.transactions.forEach(function(t){var y=String(t.date||'').slice(0,4);if(/^\d{4}$/.test(y))seen[y]=true});
+  seen[cur]=true;
+  return Object.keys(seen).sort().reverse();
+}
+function donorSortList(list){
+  return list.slice().sort(function(a,b){
+    if(a.isNone!==b.isNone)return a.isNone?1:-1;
+    if(donSort==='name')return a.name.localeCompare(b.name,'ko')||(b.total-a.total);
+    return (b.total-a.total)||a.name.localeCompare(b.name,'ko');
+  });
+}
+function donorSummary(year){
+  var y=String(year||'');
+  var res={year:y,donors:[],byName:{},inclCount:0,inclAmount:0,excCount:0,excAmount:0,excCats:{},expCount:0,expAmount:0,trCount:0,trAmount:0};
+  db.transactions.forEach(function(t){
+    var d=String(t.date||'').slice(0,10);
+    if(d.slice(0,4)!==y)return;
+    if(t.type==='expense'){res.expCount++;res.expAmount+=num(t.amount);return}
+    if(t.type!=='income')return;
+    var a=num(t.amount),cat=String(t.category||'');
+    if(!isDonationCat(cat)){res.excCount++;res.excAmount+=a;res.excCats[cat]=(res.excCats[cat]||0)+a;return}
+    var raw=String(t.donor!=null?t.donor:'').trim();
+    var nm=raw||DONOR_NONE,none=!raw;
+    var rec=res.byName[nm];
+    if(!rec){rec={name:nm,isNone:none,count:0,total:0,cats:{},catCount:{},months:{},monthCats:{},items:[]};res.byName[nm]=rec;res.donors.push(rec)}
+    rec.count++;rec.total+=a;
+    rec.cats[cat]=(rec.cats[cat]||0)+a;
+    rec.catCount[cat]=(rec.catCount[cat]||0)+1;
+    var mm=d.slice(5,7);
+    rec.months[mm]=(rec.months[mm]||0)+a;
+    if(!rec.monthCats[mm])rec.monthCats[mm]={};
+    rec.monthCats[mm][cat]=(rec.monthCats[mm][cat]||0)+a;
+    rec.items.push({date:d,category:cat,amount:a,memo:String(t.memo||''),account:t.account||''});
+    res.inclCount++;res.inclAmount+=a;
+  });
+  db.transfers.forEach(function(t){if(String(t.date||'').slice(0,4)===y){res.trCount++;res.trAmount+=num(t.amount)}});
+  res.donors=donorSortList(res.donors);
+  return res;
+}
+function refreshDonorList(){
+  var dl=$('donorList');if(!dl)return;
+  var seen={},names=[];
+  db.transactions.forEach(function(t){
+    if(t.type!=='income')return;
+    var s=String(t.donor!=null?t.donor:'').trim();
+    if(s&&!seen[s]){seen[s]=true;names.push(s)}
+  });
+  names.sort(function(a,b){return a.localeCompare(b,'ko')});
+  dl.innerHTML=names.map(function(n){return '<option value="'+esc(n)+'"></option>'}).join('');
+}
+function ensureDonorYearSelect(){
+  var sel=$('donYear');if(!sel)return '';
+  var years=donorYears();
+  var cur=sel.value;
+  var want=(cur&&years.indexOf(cur)>=0)?cur:years[0];
+  var sig=years.join(',');
+  if(sel.getAttribute('data-sig')!==sig){
+    sel.innerHTML=years.map(function(y){return '<option value="'+esc(y)+'">'+esc(y)+'년</option>'}).join('');
+    sel.setAttribute('data-sig',sig);
+  }
+  sel.value=want;
+  return want;
+}
+function donorSummaryLineHtml(sum){
+  var named=0,namedCnt=0,none=null;
+  sum.donors.forEach(function(d){if(d.isNone)none=d;else if(d.count>0){named++;namedCnt+=d.count}});
+  var h='🙏 헌금자 <b>'+named+'명</b> · 합계 <b>'+esc(won(sum.inclAmount))+'</b> ('+sum.inclCount+'건)';
+  if(none)h+=' · <span class="muted">'+esc(DONOR_NONE)+' '+none.count+'건 '+esc(won(none.total))+'</span>';
+  return h;
+}
+function donorExcludedText(sum){
+  var parts=[];
+  Object.keys(sum.excCats).sort(function(a,b){return num(sum.excCats[b])-num(sum.excCats[a])}).forEach(function(c){
+    parts.push((c||'항목 없음')+' '+comma(sum.excCats[c])+'원');
+  });
+  var t='기부금 합산 제외: '+(sum.excCount?('수입 '+sum.excCount+'건 '+comma(sum.excAmount)+'원 ('+parts.join(' · ')+')'):'수입 0건');
+  if(sum.expCount)t+=' · 지출 '+sum.expCount+'건 '+comma(sum.expAmount)+'원';
+  if(sum.trCount)t+=' · 자산 이동 '+sum.trCount+'건';
+  t+=' — 대관료·기타수입·이자·환입과 지출·자산 이동은 헌금이 아니므로 자동 제외';
+  return t;
+}
+function donorRowHtml(d){
+  var nameAttr=esc(d.name);
+  var receipt=d.isNone?'<span class="don-receipt-off">이름 입력 필요</span>'
+    :'<button type="button" class="don-receipt-btn" data-act="receipt" data-name="'+nameAttr+'">🧾 영수증</button>';
+  return '<tr data-donor="'+nameAttr+'" class="'+(d.isNone?'dn-none':'')+'">'+
+    '<td class="dn-name">'+(d.isNone?esc(d.name):'🙏 '+esc(d.name))+'</td>'+
+    '<td class="num">'+d.count+'건</td>'+
+    '<td class="num">'+esc(won(d.total))+'</td>'+
+    '<td class="num">'+receipt+'</td></tr>';
+}
+function donorTableHtml(sum){
+  return '<table class="dontable"><colgroup><col style="width:38%"><col style="width:14%"><col style="width:26%"><col style="width:22%"></colgroup>'+
+    '<thead><tr><th>성명</th><th class="num">건수</th><th class="num">연간 합계</th><th class="num">영수증</th></tr></thead>'+
+    '<tbody>'+sum.donors.map(function(d){return donorRowHtml(d)}).join('')+'</tbody></table>';
+}
+function donorDetailHtml(rec,year){
+  var h='<div class="dondetail" data-detail="'+esc(rec.name)+'">';
+  h+='<div class="dd-head"><span class="dd-name">'+(rec.isNone?esc(rec.name):'🙏 '+esc(rec.name))+'</span><span class="dd-total">총 헌금액 <b>'+esc(won(rec.total))+'</b></span></div>';
+  h+='<div class="dd-meta">'+esc(year)+'년 · '+rec.count+'건'+(rec.isNone?' · 헌금자 이름이 입력되지 않은 헌금입니다':'')+'</div>';
+  h+='<div class="dd-sub">항목별 소계</div><div class="dd-chips">';
+  Object.keys(rec.cats).sort(function(a,b){return num(rec.cats[b])-num(rec.cats[a])}).forEach(function(c){
+    h+='<span class="dd-chip">'+esc(c)+' <b>'+esc(won(rec.cats[c]))+'</b></span>';
+  });
+  h+='</div>';
+  h+='<div class="dd-sub">월별 내역</div><div class="dd-months">';
+  Object.keys(rec.months).sort().forEach(function(mm){
+    var mc=rec.monthCats[mm]||{};
+    var cats=Object.keys(mc).sort(function(a,b){return num(mc[b])-num(mc[a])});
+    h+='<div class="dd-row"><span><span class="dd-month">'+Number(mm)+'월</span>'+esc(cats.join(' · '))+'</span><b>'+esc(won(rec.months[mm]))+'</b></div>';
+  });
+  h+='</div>';
+  var items=rec.items.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+  h+='<div class="dd-sub">건별 내역 ('+items.length+'건)</div><div class="dd-items">';
+  items.forEach(function(it){
+    h+='<div class="dd-row"><span>'+esc(it.date)+' · '+esc(it.category)+(it.memo?' · '+esc(it.memo):'')+'</span><b>'+esc(won(it.amount))+'</b></div>';
+  });
+  h+='</div>';
+  if(!rec.isNone)h+='<div class="dd-foot"><button type="button" class="primary secondary" data-act="receipt" data-name="'+esc(rec.name)+'">🧾 기부금 영수증 보기 · 인쇄</button></div>';
+  else h+='<div class="dd-foot muted" style="font-size:11px;font-weight:800">이 헌금들은 이름이 입력되지 않아 영수증을 만들 수 없습니다. 거래 수정에서 ‘헌금자’를 입력해 주세요.</div>';
+  h+='</div>';
+  return h;
+}
+function renderDonorSummary(){
+  var card=$('donorCard');if(!card)return;
+  var year=ensureDonorYearSelect();if(!year)return;
+  var sum=donorSummary(year);
+  var q=String(donQuery||'').trim().toLowerCase();
+  var list=sum.donors.filter(function(d){return !q||d.name.toLowerCase().indexOf(q)>=0});
+  var panel=$('donSearchResult');
+  if(q){
+    if(!list.length){
+      panel.innerHTML='<div class="dd-none-msg">‘'+esc(donQuery.trim())+'’에 해당하는 헌금자가 없습니다. 이름을 다시 확인해 주세요.</div>';
+      panel.classList.remove('hidden');
+    }else{
+      var pick=null;
+      for(var i=0;i<list.length;i++){if(list[i].name===donPick){pick=list[i];break}}
+      if(!pick)pick=list[0];
+      var extra='';
+      if(list.length>1)extra='<div class="dd-row" style="border-bottom:0;padding-bottom:0"><span class="muted" style="font-size:10.5px">검색 결과 '+list.length+'명 — 아래 표에서 다른 분을 누르면 내역이 바뀝니다.</span></div>';
+      panel.innerHTML=donorDetailHtml(pick,year)+extra;
+      panel.classList.remove('hidden');
+    }
+  }else{
+    panel.innerHTML='';
+    panel.classList.add('hidden');
+  }
+  setHTML('donorSumLine',donorSummaryLineHtml(sum));
+  setHTML('donorTable', list.length?donorTableHtml({year:year,donors:list}):'<div class="empty">'+(sum.donors.length?'검색과 맞는 헌금자가 없습니다.':'이 연도에 기부금 합산 대상 헌금이 없습니다.')+'</div>');
+  setText('donExcluded',donorExcludedText(sum));
+  var hint=$('donHint');if(hint)hint.classList.toggle('hidden',!!q);
+}
+function selectDonor(name){
+  donPick=name;donQuery=name;
+  var el=$('donSearch');if(el)el.value=name;
+  renderDonorSummary();
+}
+function updateDonorSortButtons(){
+  var a=$('donSortAmt'),b=$('donSortName');
+  if(a)a.classList.toggle('active',donSort==='amount');
+  if(b)b.classList.toggle('active',donSort==='name');
+}
+function donationTodayLabel(){
+  var d=kstDate();
+  return d.getUTCFullYear()+'년 '+pad2(d.getUTCMonth()+1)+'월 '+pad2(d.getUTCDate())+'일';
+}
+function donationSerialIndex(sum,name){
+  var named=sum.donors.filter(function(d){return !d.isNone}).map(function(d){return d.name}).sort(function(a,b){return a.localeCompare(b,'ko')});
+  var i=named.indexOf(name);
+  return i>=0?i+1:0;
+}
+function donationReceiptHtml(rec,year,serial){
+  var org=donorOrg||{};
+  var ceo=String(org.ceo||'').trim();
+  var repNo=String(org.repNo||'').trim();
+  var addr=String(org.addr||'').trim();
+  var months=Object.keys(rec.months).sort();
+  var rows='';
+  months.forEach(function(mm){
+    var mc=rec.monthCats[mm]||{};
+    var cats=Object.keys(mc).sort(function(a,b){return num(mc[b])-num(mc[a])});
+    rows+='<tr><td class="c">41</td><td class="c">금전</td><td class="c">'+esc(year+'.'+mm)+'</td><td>'+esc(cats.join(' · '))+'</td><td class="num">'+esc(comma(rec.months[mm]))+'</td></tr>';
+  });
+  var nRows=months.length;
+  if(!nRows){rows='<tr><td class="c">41</td><td class="c">금전</td><td class="c">'+esc(year)+'</td><td>헌금</td><td class="num">0</td></tr>';nRows=1}
+  var catList=Object.keys(rec.cats).sort(function(a,b){return num(rec.cats[b])-num(rec.cats[a])});
+  var catLine=catList.map(function(c){return esc(c)+' '+comma(rec.cats[c])+'원'}).join(' · ');
+  var todayTxt=donationTodayLabel();
+  return ''+
+    '<div class="dr-head"><span>일련번호: '+esc(serial)+'</span><span>소득세법 시행규칙 [별지 제45호의2서식]</span></div>'+
+    '<h1 class="dr-title">기 부 금 영 수 증</h1>'+
+    '<div class="dr-small">'+esc(year)+'년 귀속 · 종교단체 기부금(코드 41) · 기부자 보관용</div>'+
+    /* 1. 기부자 */
+    '<table class="dr-tbl"><colgroup><col style="width:12%"><col style="width:17%"><col style="width:24%"><col style="width:20%"><col style="width:27%"></colgroup>'+
+    '<tr><th class="dr-sec" rowspan="2">1. 기부자</th><th class="lb">성명(법인명)</th><td class="val strong">'+esc(rec.name)+'</td><th class="lb">주민등록번호<br>(사업자등록번호)</th><td class="blank"></td></tr>'+
+    '<tr><th class="lb">주소(소재지)</th><td class="blank" colspan="3"></td></tr></table>'+
+    /* 2. 기부금 단체 */
+    '<table class="dr-tbl"><colgroup><col style="width:12%"><col style="width:22%"><col style="width:22%"><col style="width:16%"><col style="width:28%"></colgroup>'+
+    '<tr><th class="dr-sec" rowspan="3">2. 기부금 단체</th><th class="lb">단체명</th><td class="val strong">한빛교회</td><th class="lb">대표자</th><td class="val strong">'+esc(ceo)+'</td></tr>'+
+    '<tr><th class="lb">사업자등록번호<br>(고유번호)</th><td class="'+(repNo?'val':'blank')+'" colspan="3">'+esc(repNo)+'</td></tr>'+
+    '<tr><th class="lb">소재지</th><td class="val" colspan="3">'+esc(addr)+'</td></tr></table>'+
+    /* 3. 기부내용 */
+    '<table class="dr-tbl dr-items"><colgroup><col style="width:12%"><col style="width:7%"><col style="width:10%"><col style="width:13%"><col style="width:36%"><col style="width:22%"></colgroup>'+
+    '<tr><th class="dr-sec" rowspan="'+(nRows+2)+'">3. 기부내용</th><th class="lb">코드</th><th class="lb">구분</th><th class="lb">연월일</th><th class="lb">내용(헌금 항목)</th><th class="lb">금액(원)</th></tr>'+
+    rows+
+    '<tr class="dr-total"><td class="c" colspan="4">합 계</td><td class="num">'+esc(comma(rec.total))+'</td></tr></table>'+
+    '<div class="dr-catline"><b>항목별 합계</b> · '+catLine+'</div>'+
+    '<div class="dr-proof">「소득세법」 제34조, 「조세특례제한법」 제58조ㆍ제76조ㆍ제88조의4 및 「법인세법」 제24조에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.</div>'+
+    '<div class="dr-sign">'+
+      '<div class="dr-signline"><span>'+esc(todayTxt)+'</span><span>신청인 <i>(서명 또는 인)</i></span></div>'+
+      '<div class="dr-signmid">위와 같이 기부금을 기부받았음을 증명합니다.</div>'+
+      '<div class="dr-signline"><span>'+esc(todayTxt)+'</span><span>기부금 수령인 한빛교회'+(ceo?' 대표 '+esc(ceo):'')+' <i>(서명 또는 인)</i></span></div>'+
+    '</div>'+
+    '<div class="dr-foot">※ 소득세법 시행규칙 별지 제45호의2서식(기부금 영수증) 양식에 따라 같은 기부처의 헌금을 월별로 합계하여 기재하였습니다. · 기부금공제대상 기부금단체 근거법령: 「법인세법 시행령」 제39조제1항제1호마목(종교단체, 코드 405) · 고유번호·주민등록번호·주소는 발급 시 직접 기재·확인합니다. · 한빛교회 재정관리 앱 자동 작성(출력 기준일 '+esc(today())+')</div>';
+}
+function renderDonationReceiptFor(name,year){
+  var sum=donorSummary(year);
+  var rec=sum.byName[name];
+  if(!rec||rec.isNone)return false;
+  var idx=donationSerialIndex(sum,name);
+  var serial=String(year)+'-'+(idx?String(idx).padStart(3,'0'):'000');
+  donReceiptName=name;
+  setHTML('donationReceipt',donationReceiptHtml(rec,year,serial));
+  return true;
+}
+function renderDonationReceipt(name){
+  return renderDonationReceiptFor(name,val('donYear')||ensureDonorYearSelect());
+}
+function openDonationReceipt(name){
+  var year=val('donYear')||ensureDonorYearSelect();
+  if(!year||!renderDonationReceiptFor(name,year)){toast('이 헌금자의 기부금 영수증을 만들 수 없습니다.');return false}
+  var el=$('donationReceiptModal');if(el)el.classList.remove('hidden');
+  document.body.classList.add('donor-receipt-open');
+  var t=$('donReceiptTitle');if(t)t.textContent='🧾 기부금 영수증 미리보기 · '+name+' ('+year+'년)';
+  try{el.scrollTop=0}catch(e){}
+  return true;
+}
+function closeDonationReceipt(){
+  var el=$('donationReceiptModal');if(el)el.classList.add('hidden');
+  document.body.classList.remove('donor-receipt-open');
+  return true;
+}
+function printDonationReceipt(){
+  document.body.classList.add('donor-receipt-open');
+  try{window.print()}catch(e){}
+  return true;
+}
+function bindDonorActions(){
+  fillDonorOrgInputs();
+  updateDonorSortButtons();
+  var on=function(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)};
+  on('donYear','change',function(){donPick=null;renderDonorSummary()});
+  on('donSearch','input',function(){donQuery=this.value;donPick=null;renderDonorSummary()});
+  on('donSortAmt','click',function(){donSort='amount';updateDonorSortButtons();renderDonorSummary()});
+  on('donSortName','click',function(){donSort='name';updateDonorSortButtons();renderDonorSummary()});
+  on('donOrgBtn','click',function(){show('more');scrollFlash('donOrgCard')});
+  on('donOrgSaveBtn','click',saveDonorOrgFromInputs);
+  on('donReceiptCloseBtn','click',closeDonationReceipt);
+  on('donReceiptPrintBtn','click',printDonationReceipt);
+  on('donationReceiptModal','click',function(e){if(e&&e.target===$('donationReceiptModal'))closeDonationReceipt()});
+  var card=$('donorCard');
+  if(card)card.addEventListener('click',function(e){
+    var t=e&&e.target;
+    var rb=t&&t.closest?t.closest('[data-act="receipt"]'):null;
+    if(rb){e.preventDefault();e.stopPropagation();openDonationReceipt(rb.getAttribute('data-name'));return}
+    var row=t&&t.closest?t.closest('tr[data-donor]'):null;
+    if(row){selectDonor(row.getAttribute('data-donor'));return}
+  });
+}
+
 /* ---------- 탭 / 이벤트 ---------- */
 var topTabBtns=[],bottomTabBtns=[];
 function show(id){
@@ -2977,6 +3456,7 @@ function bindStatic(){
   on('formalCloseBtn','click',closeFormalPreview);
   on('formalModal','click',function(e){if(e&&e.target===$('formalModal'))closeFormalPreview()});
   bindReportActions();
+  bindDonorActions();
 }
 function boot(){
   ['inDate','outDate','trDate'].forEach(function(id){var el=$(id);if(el&&!el.value)el.value=today()});
@@ -3032,6 +3512,8 @@ if(typeof window!=='undefined'){
     categoryOptionsHtml:categoryOptionsHtml,
     CLOUD_KEY:CLOUD_KEY,cloudEnabled:cloudEnabled,getCloudCfg:function(){return cloudCfg},cloudConnect:cloudConnect,cloudRefresh:cloudRefresh,cloudDisconnect:cloudDisconnect,cloudSend:cloudSend,cloudLoadPhotos:cloudLoadPhotos,applyCloudData:applyCloudData,cloudState:function(){return {status:cloudStatus,lastAt:cloudLastAt}},cloudPhotosTotal:cloudPhotosTotal,cloudPushAll:cloudPushAll,
     reportModel:reportModel,openFormalPreview:openFormalPreview,closeFormalPreview:closeFormalPreview,toggleRepGroup:function(k){repCollapsed[k]=!repCollapsed[k];renderReport()},formalReportHtml:formalReportHtml,
+    isDonationCat:isDonationCat,donorSummary:donorSummary,donationReceiptHtml:donationReceiptHtml,openDonationReceipt:openDonationReceipt,closeDonationReceipt:closeDonationReceipt,
+    cloudTxPayload:cloudTxPayload,DONOR_NONE:DONOR_NONE,ORG_KEY:ORG_KEY,getDonorOrg:function(){return donorOrg},
     PHOTO_DB:PHOTO_DB,PHOTO_STORE:PHOTO_STORE,photoSupported:photoSupported,photosOf:photosOf,savePhotos:savePhotos,removePhotos:removePhotos,clearAllPhotos:clearAllPhotos,loadPhotoCache:loadPhotoCache,compressedMax:1280,
     openLightbox:openLightbox,closeLightbox:closeLightbox,deleteLightboxPhoto:deleteLightboxPhoto
   };
