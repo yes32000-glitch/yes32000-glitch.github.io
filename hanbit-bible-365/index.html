@@ -1038,59 +1038,72 @@ html, body {
   .prayer-preview-note { background: var(--fill); }
 }
 /* ── 홈 화면: 교회소식 — 성경책 히어로 그림 바로 아래 · 오늘의 말씀 위 ──
- * 최신 공지(고정 공지 포함)는 제목·본문·사진·댓글까지 바로 펼쳐 보여 주고,
- * 나머지 공지는 '이전 공지 보기 (N건)' 접힘 목록으로 모두 볼 수 있습니다. */
+ * 고정 공지가 있으면 맨 위, 최대 2건을 제목만 초슬림 2줄 리스트로 보여 줍니다.
+ * 본문·사진·댓글·이전 공지 접힘은 홈 카드에 두지 않고, 누르면 교회소식 시트의 해당 공지로 이동합니다. */
 .home-news-section[hidden] { display: none !important; }
-.home-news-section { margin: 0 0 16px; }
-.home-news-head { margin: 0 2px 10px; }
-.home-news-card {
-  background: var(--card);
+.home-news-section {
+  background: #F5F3EE;
   border: 1.5px solid #D1D8D0;
   border-radius: 16px;
-  padding: 12px 14px 12px;
-  margin: 0 0 8px;
+  padding: 4px 14px 3px;
+  margin: 0 0 14px;
 }
-.home-news-latest { box-shadow: var(--shadow); }
-.home-news-card .news-comment { background: var(--fill); }
-.home-news-more {
-  background: var(--card);
-  border: 1.5px solid #D1D8D0;
-  border-radius: 16px;
-  padding: 0 14px 2px;
-  margin: 0 0 8px;
-}
-.home-news-more > summary {
-  list-style: none;
+.home-news-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 0;
-  font-size: 13.5px;
-  font-weight: 700;
+  padding: 3px 0 2px;
+}
+.home-news-more {
+  border: none;
+  background: transparent;
   color: var(--key);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 0 4px 8px;
   cursor: pointer;
+  white-space: nowrap;
 }
-.home-news-more > summary::-webkit-details-marker { display: none; }
-.home-news-chev {
-  width: 16px;
-  height: 16px;
-  color: var(--faint);
-  transition: transform 140ms ease-out;
+.home-news-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
 }
-.home-news-more[open] .home-news-chev { transform: rotate(90deg); }
-.home-news-more-body { padding-top: 2px; border-top: 1px solid var(--line); }
-.home-news-more-body .home-news-card {
-  background: var(--fill);
-  border-color: var(--line);
-  margin-top: 8px;
+.home-news-row:active { opacity: 0.65; }
+.home-news-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 8px; }
+.home-news-pin {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1;
 }
-.home-news-more-body .home-news-card .news-comment { background: var(--card); }
+.home-news-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-news-row .prayer-preview-chev { flex-shrink: 0; }
 @media (prefers-color-scheme: dark) {
-  .home-news-card { background: var(--card); border-color: var(--line); }
-  .home-news-more { background: var(--card); border-color: var(--line); }
-  .home-news-more-body .home-news-card { background: var(--fill); }
+  .home-news-section { background: var(--card); border-color: var(--line); }
 }
 .prayer-card {
   background: var(--fill);
@@ -1419,8 +1432,6 @@ html, body {
   cursor: zoom-in;
   background: var(--fill);
 }
-/* 홈 교회소식: 긴 세로 사진은 미리보기 높이만 제한하고, 탭하면 라이트박스에서 원본 전체를 보여 줌 */
-.home-news-card .prayer-photo { max-height: 300px; object-fit: cover; }
 .prayer-preview-photo-wrap { margin: 0 0 10px; }
 .prayer-preview-thumb-btn {
   position: relative;
@@ -1969,7 +1980,6 @@ html, body {
   cursor: pointer;
 }
 .news-comment-send:disabled { opacity: 0.6; cursor: default; }
-.home-news-card .news-comment-input { background: var(--fill); }
 .sg-prayer {
   background: var(--gold-soft);
   border: 1px solid var(--line);
@@ -4238,9 +4248,12 @@ function renderChurchNews() {
 }
 
 /* ── 홈 화면 '교회소식' — 성경책 히어로 그림 바로 아래 · 오늘의 말씀 위 ──
- * · 최신 공지(고정 공지가 있으면 고정 공지) 1건은 제목·본문·사진·댓글까지 바로 펼침
- * · 나머지 공지는 '이전 공지 보기 (N건)' 접힘(<details>) 안에서 모두 같은 구성으로 표시
+ * · 고정 공지(📌)를 항상 맨 위로 정렬한 목록에서 최대 2건만 제목만 초슬림 2줄로 표시
+ * · 각 줄: [📌] + 제목 1줄 말줄임(제목 없으면 본문 첫 줄) + 우측 ›, 누르면 openNewsDetail(id)
+ * · 본문·사진·댓글·'이전 공지 보기' 접힘은 홈 카드에 두지 않습니다(시트 안에서 모두 표시)
  * · 공지가 없거나 불러오기 전·오류일 때는 영역 자체를 조용히 숨깁니다. */
+const HOME_NEWS_MAX = 2;
+
 function newsPreviewTitle(n) {
   const title = displayNewsTitle(n);
   if (title) return title;
@@ -4252,28 +4265,24 @@ function newsPreviewTitle(n) {
   return "(제목 없음)";
 }
 
-function homeNewsItemHtml(n, latest) {
+function homeNewsRowHtml(n) {
   if (!n || typeof n !== "object") return "";
   const id = String(n.id == null ? "" : n.id);
-  return `<article class="home-news-card${latest ? " home-news-latest" : ""}" data-news-id="${esc(id)}">` +
-    newsHeadHtml(n, "home") +
-    newsContentHtml(n) +
-    newsCommentsHtml(id, "home") +
-    `</article>`;
+  const idJs = jsAttrStr(id);
+  const pinned = isNewsPinned(n);
+  const pin = pinned ? `<span class="home-news-pin" aria-label="고정 공지">📌</span>` : "";
+  return `<button type="button" class="home-news-row" data-news-id="${esc(id)}" onclick="openNewsDetail('${idJs}')">` +
+    pin +
+    `<span class="home-news-title">${esc(newsPreviewTitle(n))}</span>` +
+    `<span class="prayer-preview-chev" aria-hidden="true">›</span></button>`;
 }
 
 function homeNewsPreviewHtml(items) {
-  const list = sortNewsList(items);
+  const list = sortNewsList(items).slice(0, HOME_NEWS_MAX);
   if (!list.length) return "";
-  const latest = list[0];
-  const older = list.slice(1);
-  const olderHtml = older.length
-    ? `<details class="home-news-more"><summary><span>이전 공지 보기 (${older.length}건)</span><svg class="glyph home-news-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></summary>` +
-      `<div class="home-news-more-body">${older.map(n => homeNewsItemHtml(n, false)).join("")}</div></details>`
-    : "";
-  return `<div class="section-head home-news-head"><h2 class="section-title">교회소식</h2>` +
-    `<button type="button" class="section-link-btn" onclick="openSheet('news')">교회소식 전체 →</button></div>` +
-    homeNewsItemHtml(latest, true) + olderHtml;
+  return `<div class="home-news-top"><span class="news-badge">교회소식</span>` +
+    `<button type="button" class="home-news-more" onclick="openSheet('news')">전체 보기 →</button></div>` +
+    list.map(homeNewsRowHtml).join("");
 }
 
 function renderNewsPreview() {
