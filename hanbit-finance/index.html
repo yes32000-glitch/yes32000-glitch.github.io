@@ -271,18 +271,6 @@ input[type=month]{min-height:35px}
 @keyframes flashbg{0%{box-shadow:0 0 0 3px rgba(93,169,255,.65)}100%{box-shadow:var(--shadow)}}
 .flash{animation:flashbg 1.4s ease-out}
 
-.printhead{display:none}
-@media print{
-  body{background:#fff}
-  .topbar,.bottomnav,.sheet,.gate,#toast,.no-print{display:none!important}
-  .wrap{max-width:none;padding:0}
-  .page{display:none!important}
-  #reports{display:block!important}
-  .card,.statbox{box-shadow:none;border:1px solid #ccc}
-  .printhead{display:block;margin-bottom:10px}
-  .printhead h1{font-size:18px;margin:0 0 2px}
-  .printhead p{font-size:11px;color:#444;margin:0}
-}
 @media(max-width:359px){
   .toptabs button{font-size:10px}
   .brand h1{font-size:15px}
@@ -315,6 +303,127 @@ input[type=month]{min-height:35px}
 .lb-btn{border:1px solid #3A5A85;background:transparent;color:#DCE7F4;border-radius:9px;padding:8px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .lb-btn:disabled{opacity:.35}
 .lb-btn.danger{border-color:#B0454C;background:#7C2A31;color:#FFE3E5}
+/* ---------- v4: 구글 시트 연결 ---------- */
+.cloudbar{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10.5px;font-weight:800;color:#1D4F86;background:#E4F0FD;border:1px solid #C6DDF8;border-radius:999px;padding:4px 10px;margin:0 auto 6px;width:max-content;max-width:100%;text-align:center;line-height:1.3}
+.cloudbar.err{color:#A5361C;background:#FDECE6;border-color:#F4C9B8}
+.cloudbar.busy{color:#5B6E85;background:#EEF3F8;border-color:#D8E2EE}
+.cloudcard .cloud-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.cloudcard .cloud-head h2,.cloudcard .cloud-head h3{font-size:13px;font-weight:900;margin:0;letter-spacing:-.4px}
+.cloudstate{margin-left:auto;font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;background:#EEF3F8;color:#5B6E85;white-space:nowrap;flex-shrink:0}
+.cloudstate.ok{background:#E3F7EE;color:#0E7A4B}
+.cloudstate.err{background:#FCEEEF;color:#D32F2F}
+.cloudbtns{display:grid;gap:5px;margin-top:2px}
+.cloudbtns .primary{margin-top:5px}
+.cloudrow{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cloudrow .primary{margin-top:0;font-size:12.5px;padding:9px 4px}
+.ghostbtn2{border:1px solid #C9D5E3;background:#fff;color:#3B4C63;border-radius:10px;padding:9px 4px;font-size:12.5px;font-weight:800;width:100%}
+.cloudmsg{min-height:14px;font-size:11px;font-weight:800;color:#1D4F86;margin-top:5px;line-height:1.4;white-space:pre-wrap;word-break:break-all}
+.cloudmsg.err{color:#C6362F}
+.cloudpush{margin-top:4px;text-align:center}
+.linkbtn{border:0;background:none;color:#476A96;font-size:10.5px;font-weight:800;text-decoration:underline;padding:4px 2px}
+.cloudcard button:disabled{opacity:.45}
+
+/* ---------- v4: 보고서 (정식 재정보고서 화면 양식) ---------- */
+.repctl .repbtnrow{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.repctl .repbtnrow .primary{margin-top:6px;font-size:12.5px;padding:9px 4px}
+.repctl #printBtn{margin-top:0}
+.rep-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.rep-sum .rsum{border-radius:8px;padding:6px 2px 5px;text-align:center;background:#F4F8FC;border:1px solid #E1EAF4;min-width:0}
+.rep-sum .rsum .lbl{display:block;font-size:9.5px;font-weight:900;color:#3B4C63;margin-bottom:2px;white-space:nowrap;letter-spacing:-.3px}
+.rep-sum .rsum b{font-size:11.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;display:block}
+.rep-sum .rsum.carry{background:#FAF4DF;border-color:#EBDDAF}
+.rep-sum .rsum.inc{background:#EAF3FD;border-color:#CFE1F8}
+.rep-sum .rsum.inc b{color:var(--blue)}
+.rep-sum .rsum.exp{background:#ECF5EC;border-color:#CFE4CF}
+.rep-sum .rsum.exp b{color:var(--red)}
+.rep-sum .rsum.end{background:#EFE3F0;border-color:#DFC8E0}
+.rep-sum .rsum.end b{color:#6A2A79}
+.rep-table{border:1px solid #D5DEE9;border-radius:9px;overflow:hidden;background:#fff}
+.rg+.rg{border-top:1px solid #E3EAF2}
+.rg-head{display:flex;align-items:center;gap:6px;width:100%;border:0;background:#FAF4DF;padding:7px 8px;font-size:12px;font-weight:900;color:#22344B;text-align:left}
+.rg-head.ex{background:#ECF5EC}
+.rg-head .rg-name{flex:1;min-width:0;letter-spacing:-.3px}
+.rg-head .rg-sub{font-size:11px;font-weight:900;color:#17273E;white-space:nowrap}
+.rg-chev{width:12px;height:12px;flex-shrink:0;color:#5B6E85;transition:transform .15s}
+.rg.collapsed .rg-chev{transform:rotate(-90deg)}
+.rg.collapsed .rg-body{display:none}
+.rg-body{padding:0}
+.rg-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 9px;font-size:11.5px;border-top:1px solid #EEF2F7;background:#fff}
+.rg-row span{color:#26374E;font-weight:700;word-break:break-all}
+.rg-row b{font-weight:900;white-space:nowrap;color:#13233A;letter-spacing:-.2px}
+.rg-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 9px;background:#E8EEF6;font-size:12.5px;font-weight:900;color:#12243C;border-top:2px solid #B9C8DA}
+.rg-total.ex{background:#E3EFE2}
+.rg-total b{font-size:13px;letter-spacing:-.3px}
+.graphtoggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:#EEF3F8;color:var(--navy);border-radius:10px;padding:10px;font-size:12.5px;font-weight:800}
+.repbank{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:fixed}
+.repbank th,.repbank td{border:1px solid #C9D5E3;padding:5px 2px;text-align:right;word-break:break-all}
+.repbank th{background:#EDE3EF;color:#3C2145;font-weight:900;text-align:center}
+.repbank td:first-child{background:#F7F2F8;font-weight:800;text-align:center}
+.repbank td.tot{font-weight:900;color:#C00000}
+
+/* ---------- v4: 정식 보고서 미리보기 / 인쇄 ---------- */
+#formalModal{position:fixed;inset:0;z-index:65;background:rgba(7,17,34,.8);overflow:auto;padding:8px 6px 26px;display:block}
+#formalModal.hidden{display:none!important}
+.formal-shell{max-width:920px;margin:0 auto}
+.formal-bar{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:800;padding:5px 2px 8px}
+.formal-bar span{flex:1;min-width:0}
+.formal-printbtn{border:0;background:#fff;color:var(--navy);border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+.formal-close{border:0;background:rgba(255,255,255,.16);color:#fff;width:30px;height:30px;border-radius:50%;font-size:17px;font-weight:900;line-height:1;padding:0;flex-shrink:0}
+.paper{background:#fff;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:16px 10px 20px}
+.formal-report{color:#111;font-family:"Noto Serif KR","Nanum Myeongjo","Noto Sans KR","Apple SD Gothic Neo",serif;font-size:11px;line-height:1.3}
+.fr-title{text-align:center;font-size:20px;font-weight:900;margin:0 0 3px;letter-spacing:-.5px}
+.fr-title .fr-month{font-size:16px;font-weight:900}
+.fr-sub{text-align:right;font-size:8.5px;color:#333;margin:0 0 4px;line-height:1.45}
+.fr-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:5px}
+.fr-table th,.fr-table td{border:1px solid #555;padding:3px 4px;font-size:9.5px;word-break:break-all}
+.fr-summary th{background:#E9EDF3;font-weight:900;text-align:center}
+.fr-summary td{text-align:right;font-weight:900;font-size:11.5px;white-space:nowrap;padding:5px 4px}
+.fr-summary td.end{color:#C00000}
+.fr-ledger{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:4px}
+.fr-ledger th,.fr-ledger td{border:1px solid #555;padding:2px 4px;font-size:9px}
+.fr-ledger th{font-weight:900;text-align:center}
+.fr-ledger th.in{background:#EFE0B0}
+.fr-ledger th.ex{background:#C8E1C8}
+.fr-ledger td.grp{text-align:center;font-weight:900}
+.fr-ledger td.in-grp{background:#FAF4DF}
+.fr-ledger td.ex-grp{background:#ECF5EC}
+.fr-ledger td.num{text-align:right;white-space:nowrap}
+.fr-ledger td.subrow{font-weight:900}
+.fr-ledger td.subrow.carry{background:#F5E6B3}
+.fr-ledger td.subrow.month{background:#DCEBF7}
+.fr-ledger td.totrow{background:#EEF1F6;text-align:center;font-weight:900}
+.fr-ledger td.totrow.num{text-align:right;background:#EEF1F6}
+.fr-ledger td.red{color:#C00000}
+.fr-note{font-size:8.8px;font-weight:800;margin:0 0 5px;line-height:1.45}
+.fr-bank th,.fr-cum th{background:#EDE3EF;color:#241A2C;font-weight:900;text-align:center}
+.fr-bank td.fr-date,.fr-cum td.fr-date{text-align:center;font-weight:800;background:#F7F2F8}
+.fr-bank td.num,.fr-cum td.num{text-align:right;font-weight:900;white-space:nowrap;font-size:10.5px}
+.fr-bank td.red{color:#C00000}
+.fr-cum th{background:#DCE6F3}
+.fr-cum td.fr-date{background:#F1F5FA}
+.fr-foot{font-size:8px;color:#555;text-align:right;margin-top:4px}
+
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  html,body{background:#fff !important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #app,.bottomnav,.sheet,.gate,#toast,.no-print{display:none !important}
+  #formalModal,#formalModal.hidden{display:block !important;position:static;inset:auto;background:#fff;padding:0;overflow:visible;z-index:auto}
+  .formal-shell{max-width:none;margin:0}
+  .formal-bar,.formal-printbtn,.formal-close{display:none !important}
+  .paper{box-shadow:none;border-radius:0;padding:0;margin:0}
+  .formal-report,.formal-report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .formal-report{font-size:9.6pt}
+  .fr-title{font-size:19pt}
+  .fr-sub{font-size:8pt}
+  .fr-table th,.fr-table td{font-size:8.4pt}
+  .fr-ledger th,.fr-ledger td{font-size:8.2pt;padding:2.5px 4px}
+  .fr-summary td{font-size:11pt}
+  .fr-note{font-size:8pt}
+  .fr-bank td.num,.fr-cum td.num{font-size:9.6pt}
+  .fr-foot{font-size:7.5pt}
+  .fr-table,.fr-ledger,.fr-summary,.fr-bank,.fr-cum{page-break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -343,6 +452,7 @@ input[type=month]{min-height:35px}
 
 <!-- ═══════════ 대시보드 ═══════════ -->
 <section id="dashboard" class="page active">
+  <div class="cloudbar hidden" id="cloudBar">☁ 동기화됨</div>
   <div class="card emptyguide hidden" id="emptyGuide" role="button" tabindex="0" aria-label="백업 파일 불러오기 안내">
     <div class="egtxt">아직 불러온 장부가 없어요 · 아래 '더보기 → 백업 파일 불러오기'에서 장부 파일을 선택하세요</div>
     <button type="button" class="egbtn" id="emptyGuidePick">파일 선택</button>
@@ -569,41 +679,93 @@ input[type=month]{min-height:35px}
   <div id="bankList" class="list"></div>
 </section>
 
-<!-- ═══════════ 보고서 ═══════════ -->
+<!-- ═══════════ 보고서 (정식 재정보고서 양식) ═══════════ -->
 <section id="reports" class="page">
-  <div class="printhead"><h1>한빛교회 재정 보고</h1><p id="printSub">-</p></div>
   <div class="phead no-print"><h2>보고서</h2></div>
-  <div class="card no-print">
-    <label for="repMonth" style="margin-top:0">보고 월</label>
-    <input type="month" id="repMonth">
+
+  <div class="card no-print repctl">
+    <div class="formgrid">
+      <div><label for="repMonth" style="margin-top:0">보고 월</label><input type="month" id="repMonth"></div>
+      <div style="display:flex;align-items:flex-end"><button type="button" class="primary" id="printBtn" onclick="printReport()">🖨 인쇄 / PDF 저장</button></div>
+    </div>
+    <div class="repbtnrow">
+      <button type="button" class="primary secondary" id="formalPreviewBtn" onclick="openFormalPreview()">📄 정식 보고서 미리보기</button>
+      <button type="button" class="primary secondary" id="csvBtn" onclick="exportCsv()">⬇ 거래내역 CSV</button>
+    </div>
     <div class="muted" id="repSub" style="margin-top:5px">-</div>
   </div>
-  <div class="stat3">
-    <div class="statbox inc"><span>수입</span><b id="repIncome">0원</b></div>
-    <div class="statbox exp"><span>지출</span><b id="repExpense">0원</b></div>
-    <div class="statbox"><span>차액</span><b id="repNet">0원</b></div>
-  </div>
-  <div class="card">
-    <div class="subhead">수입 항목별 <span id="repIncomeTotal">0원</span></div>
-    <div id="repIncomeBars" class="barlist"></div>
-    <div class="subhead">지출 항목별 <span id="repExpenseTotal">0원</span></div>
-    <div id="repExpenseBars" class="barlist"></div>
-  </div>
+
   <div class="card no-print">
-    <div class="ctitle"><h2>내보내기 · 인쇄</h2></div>
-    <div class="formgrid">
-      <div><label for="fromDate">기간 시작</label><input type="date" id="fromDate"></div>
-      <div><label for="toDate">기간 종료</label><input type="date" id="toDate"></div>
+    <div class="ctitle"><h2>이번 달 총괄</h2><span class="muted" id="repPeriod" style="margin-left:auto"></span></div>
+    <div class="rep-sum">
+      <div class="rsum carry"><span class="lbl">전월 이월금</span><b id="sumCarry">0원</b></div>
+      <div class="rsum inc"><span class="lbl">당월 수입</span><b id="sumIncome">0원</b></div>
+      <div class="rsum exp"><span class="lbl">당월 지출</span><b id="sumExpense">0원</b></div>
+      <div class="rsum end"><span class="lbl">기말 잔액</span><b id="sumEnd">0원</b></div>
     </div>
-    <p class="muted" style="margin:6px 0 0">기간을 비워 두면 전체 기간을 CSV로 내보냅니다.</p>
-    <button type="button" class="primary blue" id="csvBtn" onclick="exportCsv()">거래내역 CSV 다운로드</button>
-    <button type="button" class="primary secondary" id="printBtn" onclick="printReport()">보고서 인쇄 / 미리보기</button>
+    <div class="muted" id="repNetLine" style="margin-top:5px"></div>
+  </div>
+
+  <div class="card no-print">
+    <div class="ctitle"><h2>수입 내역</h2><span class="muted" id="repIncomeHead" style="margin-left:auto">합계 0원</span></div>
+    <div id="repIncomeTable" class="rep-table"></div>
+  </div>
+
+  <div class="card no-print">
+    <div class="ctitle"><h2>지출 내역</h2><span class="muted" id="repExpenseHead" style="margin-left:auto">합계 0원</span></div>
+    <div id="repExpenseTable" class="rep-table"></div>
+  </div>
+
+  <div class="card no-print">
+    <div class="ctitle"><h2>통장별 잔액 확인</h2><span class="muted" id="repBankBasis" style="margin-left:auto">-</span></div>
+    <table class="repbank">
+      <thead><tr><th>통장잔액</th><th>국민은행</th><th>농협은행</th><th>현금 보관함</th><th>합계</th></tr></thead>
+      <tbody><tr><td id="repBankDate">-</td><td id="bankEndKb">0원</td><td id="bankEndNh">0원</td><td id="bankEndCash">0원</td><td class="tot" id="bankEndTotal">0원</td></tr></tbody>
+    </table>
+    <div class="muted" id="repCumLine" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card no-print">
+    <button type="button" class="graphtoggle" id="repGraphToggle" aria-expanded="false">📊 그래프로 보기 (항목별 막대)</button>
+    <div id="repGraphBox" class="hidden" style="margin-top:8px">
+      <div class="stat3">
+        <div class="statbox inc"><span>수입</span><b id="repIncome">0원</b></div>
+        <div class="statbox exp"><span>지출</span><b id="repExpense">0원</b></div>
+        <div class="statbox"><span>차액</span><b id="repNet">0원</b></div>
+      </div>
+      <div class="subhead">수입 항목별 <span id="repIncomeTotal">0원</span></div>
+      <div id="repIncomeBars" class="barlist"></div>
+      <div class="subhead">지출 항목별 <span id="repExpenseTotal">0원</span></div>
+      <div id="repExpenseBars" class="barlist"></div>
+      <div class="formgrid" style="margin-top:10px">
+        <div><label for="fromDate">CSV 기간 시작</label><input type="date" id="fromDate"></div>
+        <div><label for="toDate">CSV 기간 종료</label><input type="date" id="toDate"></div>
+      </div>
+      <p class="muted" style="margin:4px 0 0">기간을 비워 두면 전체 기간을 CSV로 내보냅니다.</p>
+    </div>
   </div>
 </section>
 
 <!-- ═══════════ 더보기 ═══════════ -->
 <section id="more" class="page">
   <div class="phead"><h2>더보기</h2></div>
+  <div class="card cloudcard" id="mcCloudCard">
+    <div class="cloud-head"><h3>🔄 구글 시트 연결</h3><span class="cloudstate" id="mcCloudState">연결 안 됨</span></div>
+    <label for="mcCloudUrl">웹앱 URL</label>
+    <input type="url" id="mcCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+    <label for="mcCloudCode">관리자 비밀번호</label>
+    <input type="password" id="mcCloudCode" placeholder="관리자 비밀번호" autocomplete="off" maxlength="24">
+    <div class="cloudbtns">
+      <button type="button" class="primary" id="mcCloudConnect">연결·불러오기</button>
+      <div class="cloudrow">
+        <button type="button" class="primary secondary" id="mcCloudRefresh">지금 새로고침</button>
+        <button type="button" class="ghostbtn2" id="mcCloudDisconnect">연결 해제</button>
+      </div>
+    </div>
+    <div class="cloudmsg" id="mcCloudMsg"></div>
+    <div class="cloudpush hidden" id="mcCloudPushWrap"><button type="button" class="linkbtn" id="mcCloudPushAll">이 기기 장부를 시트로 전체 올리기</button></div>
+    <p class="muted" style="margin:6px 0 0;line-height:1.5">구글 시트에 연결하면 장부는 구글 시트에, 영수증 사진은 내 드라이브에 비공개로 저장되고, 관리자 비밀번호로 인증된 이 앱에서만 불러옵니다.</p>
+  </div>
   <div class="card">
     <div class="ctitle"><h2>비밀번호(PIN) 잠금</h2></div>
     <div class="pinstate" id="pinStatus">PIN 잠금 설정 안 됨</div>
@@ -630,8 +792,8 @@ input[type=month]{min-height:35px}
     <p class="muted" style="margin:6px 0 0;line-height:1.55">영수증 사진은 이 휴대폰에 따로 보관됩니다(백업 파일 미포함).</p>
     <button type="button" class="primary" id="clearAllBtn" style="background:#FBE9EA;color:#B3261E;margin-top:16px">전체 데이터 초기화 (빈 장부로 시작)</button>
   </div>
-  <div class="note">장부 데이터는 이 브라우저(localStorage)에, 영수증 사진은 이 기기의 사진 보관소(IndexedDB)에만 저장됩니다. 어느 것도 기기 밖으로 전송되지 않습니다.</div>
-  <p class="muted" style="text-align:center;margin:10px 0 0">한빛교회 재정관리 v3 · 홈 화면 설치(PWA) 버전</p>
+  <div class="note">구글 시트를 연결하지 않으면 장부는 이 브라우저(localStorage)에, 영수증 사진은 이 기기(IndexedDB)에만 저장됩니다. 구글 시트에 연결하면 장부는 구글 시트에, 사진은 내 드라이브에 비공개로 저장되고 관리자 비밀번호로 인증된 앱에서만 불러옵니다.</div>
+  <p class="muted" style="text-align:center;margin:10px 0 0">한빛교회 재정관리 v4 · 구글 시트 연동 · 홈 화면 설치(PWA) 버전</p>
 </section>
 
 </main>
@@ -664,6 +826,23 @@ input[type=month]{min-height:35px}
 <div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="설정">
   <div class="sheet-card">
     <h2>설정</h2>
+  <div class="card cloudcard" id="scCloudCard">
+    <div class="cloud-head"><h3>🔄 구글 시트 연결</h3><span class="cloudstate" id="scCloudState">연결 안 됨</span></div>
+    <label for="scCloudUrl">웹앱 URL</label>
+    <input type="url" id="scCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+    <label for="scCloudCode">관리자 비밀번호</label>
+    <input type="password" id="scCloudCode" placeholder="관리자 비밀번호" autocomplete="off" maxlength="24">
+    <div class="cloudbtns">
+      <button type="button" class="primary" id="scCloudConnect">연결·불러오기</button>
+      <div class="cloudrow">
+        <button type="button" class="primary secondary" id="scCloudRefresh">지금 새로고침</button>
+        <button type="button" class="ghostbtn2" id="scCloudDisconnect">연결 해제</button>
+      </div>
+    </div>
+    <div class="cloudmsg" id="scCloudMsg"></div>
+    <div class="cloudpush hidden" id="scCloudPushWrap"><button type="button" class="linkbtn" id="scCloudPushAll">이 기기 장부를 시트로 전체 올리기</button></div>
+    <p class="muted" style="margin:6px 0 0;line-height:1.5">구글 시트에 연결하면 장부는 구글 시트에, 영수증 사진은 내 드라이브에 비공개로 저장되고, 관리자 비밀번호로 인증된 이 앱에서만 불러옵니다.</p>
+  </div>
     <div class="setrow">
       <label for="settingsBudgetInput">월 예산 (원)</label>
       <div class="inlinerow"><input type="number" id="settingsBudgetInput" inputmode="numeric" min="0" step="10000" placeholder="월 예산"><button type="button" id="settingsBudgetSaveBtn">저장</button></div>
@@ -741,6 +920,18 @@ input[type=month]{min-height:35px}
   </div>
 </div>
 
+<!-- ═══════════ 정식 재정보고서 미리보기 / 인쇄 ═══════════ -->
+<div id="formalModal" class="hidden" role="dialog" aria-modal="true" aria-label="정식 재정보고서 미리보기">
+  <div class="formal-shell">
+    <div class="formal-bar no-print">
+      <span>📄 정식 재정보고서 미리보기</span>
+      <button type="button" class="formal-printbtn" id="formalPrintBtn" onclick="printReport()">🖨 인쇄 / PDF 저장</button>
+      <button type="button" class="formal-close" id="formalCloseBtn" aria-label="닫기">×</button>
+    </div>
+    <div class="paper"><div id="printReport" class="formal-report"></div></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 /* =========================================================
@@ -760,7 +951,7 @@ var PAGES=['dashboard','transactions','entry','cash','banks','reports','more'];
 var TOP_MAP={dashboard:'dashboard',transactions:'transactions',cash:'cash',banks:'banks'};
 var catDefs={
   income:[
-    {label:'헌금',items:['주일헌금','십일조','감사헌금','라방선교비','특별헌금(신우철)']},
+    {label:'헌금',items:['주일헌금','십일조','감사헌금','라방선교비']},
     {label:'외부 헌금',items:['외부 십일조','외부 후원금']},
     {label:'기타 수입',items:['대관료','양평한빛 대관비','이전예배헌금','주일식사 후원','화재보험금','기타수입','교회계약금']}
   ],
@@ -842,7 +1033,8 @@ function normalizeDb(raw){
       account:ACCOUNTS.indexOf(t.account)>=0?t.account:'kb',
       memo:String(t.memo==null?'':t.memo),
       needsCheck:!!t.needsCheck,
-      receipt:(t.receipt===undefined||t.receipt===null)?true:!!t.receipt
+      receipt:(t.receipt===undefined||t.receipt===null)?true:!!t.receipt,
+      photos:normalizePhotosMeta(t.photos)
     });
   });
   rawTr.forEach(function(t){
@@ -856,6 +1048,11 @@ function normalizeDb(raw){
       memo:String(t.memo==null?'':t.memo)
     });
   });
+  return out;
+}
+function normalizePhotosMeta(arr){
+  var out=[];if(!(arr instanceof Array))return out;
+  arr.forEach(function(p){if(p&&p.id)out.push({id:String(p.id),name:String(p.name==null?'':p.name),mime:String(p.mime==null?'image/jpeg':p.mime),thumbUrl:String(p.thumbUrl==null?'':p.thumbUrl)})});
   return out;
 }
 function cloneDb(o){return JSON.parse(JSON.stringify(o))}
@@ -1239,9 +1436,11 @@ function submitTransaction(type){
     editing.date=date;editing.amount=signed;editing.category=category;editing.account=account;editing.memo=memo;
     if(photos.length)editing.receipt=true;
     var eid=editing.id;
+    var origPhotoCache=(photoSupported?photosOf(eid).slice():[]);
     clearForm(type);
     if(photoSupported&&(photos.length||photosOf(eid).length))savePhotos(eid,photos).then(function(){render()}).catch(function(){toast('영수증 사진을 저장하지 못했습니다.')});
     save();
+    if(cloudEnabled())cloudTxEdit(editing,origPhotoCache,photos);
     toast('수정했습니다.');
     return true;
   }
@@ -1252,6 +1451,7 @@ function submitTransaction(type){
   clearForm(type);
   if(photoSupported&&photos.length)savePhotos(newTx.id,photos).then(function(){render()}).catch(function(){toast('영수증 사진을 저장하지 못했습니다.')});
   save();
+  if(cloudEnabled())cloudTxAdd(newTx,photos);
   toast(type==='income'?'수입을 저장했습니다.':'지출을 저장했습니다.');
   return true;
 }
@@ -1274,13 +1474,16 @@ function submitTransfer(){
     editing.date=date;editing.amount=amount;editing.from=from;editing.to=to;editing.memo=memo;
     clearTransferForm();
     save();
+    if(cloudEnabled())cloudTransferEdit(editing);
     toast('자산 이동을 수정했습니다.');
     return true;
   }
   if(balance()[from]<amount&&!confirm('보내는 곳의 장부 잔액보다 큰 금액입니다. 그래도 저장할까요?'))return false;
-  db.transfers.push({id:genId(),date:date,amount:amount,from:from,to:to,memo:memo});
+  var newTr={id:genId(),date:date,amount:amount,from:from,to:to,memo:memo};
+  db.transfers.push(newTr);
   clearTransferForm();
   save();
+  if(cloudEnabled())cloudTransferAdd(newTr);
   toast('자산 이동을 저장했습니다.');
   return true;
 }
@@ -1296,6 +1499,11 @@ function startEditTx(id){
   if(d)d.value=t.date;if(a)a.value=Math.abs(num(t.amount));if(c)c.value=t.category;if(ac)ac.value=t.account;if(m)m.value=t.memo||'';
   draftPhotos[t.type]=(photoSupported?photosOf(t.id).slice():[]);
   renderPhotoThumbs(t.type);
+  if(cloudEnabled()&&t.photos&&t.photos.length>photosOf(t.id).length){
+    cloudLoadPhotos(t.id).then(function(){
+      if(editTx&&String(editTx.id)===String(t.id)){draftPhotos[t.type]=photosOf(t.id).slice();renderPhotoThumbs(t.type)}
+    }).catch(function(){});
+  }
   setEntryMode(t.type);
   show('entry');
   render();
@@ -1335,6 +1543,7 @@ function deleteTx(id){
   if(photoSupported)removePhotos(id);
   if(editTx&&String(editTx.id)===String(id))clearForm(editTx.type);
   save();
+  if(cloudEnabled())cloudTxDelete(id);
   toast('삭제했습니다.');
   return true;
 }
@@ -1347,6 +1556,7 @@ function deleteTransfer(id){
   db.transfers.splice(idx,1);
   if(editTr!==null&&String(editTr)===String(id))clearTransferForm();
   save();
+  if(cloudEnabled())cloudTransferDelete(id);
   toast('삭제했습니다.');
   return true;
 }
@@ -1355,6 +1565,7 @@ function toggleCheck(id){
   if(!t)return false;
   t.needsCheck=!t.needsCheck;
   save();
+  if(cloudEnabled())cloudTxFlag(t);
   toast(t.needsCheck?'확인 필요로 표시했습니다.':'확인 완료로 표시했습니다.');
   return true;
 }
@@ -1363,6 +1574,7 @@ function toggleReceipt(id){
   if(!t)return false;
   t.receipt=!t.receipt;
   save();
+  if(cloudEnabled())cloudTxFlag(t);
   toast(t.receipt?'영수증 첨부로 표시했습니다.':'영수증 미첨부로 표시했습니다.');
   return true;
 }
@@ -1471,6 +1683,7 @@ function toggleWeekClose(ev){
   if(db.closedWeeks[key])delete db.closedWeeks[key];else db.closedWeeks[key]=true;
   var done=!!db.closedWeeks[key];
   save();
+  if(cloudEnabled())cloudSettingsSave();
   toast(done?'이번 주 현금 마감을 완료로 표시했습니다.':'이번 주 현금 마감을 해제했습니다.');
   return done;
 }
@@ -1668,21 +1881,6 @@ function prepareReports(){
   if(rm&&!rm.value){rm.value=val('dashMonth')||currentYM();setMonthRangeInputs(rm.value,true)}
   renderReport();
 }
-function renderReport(){
-  var ym=val('repMonth')||currentYM();
-  var st=monthStats(ym);
-  setText('repIncome',won(st.income));
-  setText('repExpense',won(st.expense));
-  setText('repNet',won(st.net));
-  var rn=$('repNet');if(rn)rn.style.color=(st.net>=0?'#0E7A4B':'#D32F2F');
-  var ld=lastDateInMonth(ym);
-  setText('repSub',monthLabel(ym)+' · 수입 '+won(st.income)+' · 지출 '+won(st.expense)+' · 차액 '+won(st.net)+(ld?' · 마지막 거래 '+ld:''));
-  setText('printSub','한빛교회 · '+monthLabel(ym)+' ('+ym+') · 수입 '+won(st.income)+' / 지출 '+won(st.expense)+' / 차액 '+won(st.net));
-  setText('repIncomeTotal','합계 '+won(st.income));
-  setText('repExpenseTotal','합계 '+won(st.expense));
-  renderCatBars('repIncomeBars',st.incomeByCat,'income',st.income);
-  renderCatBars('repExpenseBars',st.expenseByCat,'expense',st.expense);
-}
 function refreshMonthOptions(){
   var sel=$('txMonth');if(!sel)return;
   var prev=sel.value||'';
@@ -1742,7 +1940,6 @@ function exportCsv(){
   toast('CSV 파일을 내려받았습니다.');
   return true;
 }
-function printReport(){try{window.print()}catch(e){}return true}
 function backupObj(){
   return {app:'hanbit-finance',version:3,exportedAt:new Date().toISOString(),
     opening:{kb:num(db.opening.kb),nh:num(db.opening.nh),cash:num(db.opening.cash)},
@@ -1783,7 +1980,7 @@ function restore(){
     }
     render();
     try{if(input)input.value=''}catch(e){}
-    toast('복원했습니다. (거래 '+db.transactions.length+'건 · 이체 '+db.transfers.length+'건)');
+    toast(cloudEnabled()?'복원했습니다. (거래 '+db.transactions.length+'건 · 이체 '+db.transfers.length+'건) · 구글 시트에는 아직 반영되지 않았습니다 (설정 › 이 기기 장부를 시트로 전체 올리기)':'복원했습니다. (거래 '+db.transactions.length+'건 · 이체 '+db.transfers.length+'건)');
   };
   r.readAsText(f);
 }
@@ -1803,6 +2000,7 @@ function saveOpening(){
   db.opening={kb:kb,nh:nh,cash:cash};
   save();
   fillOpeningInputs();
+  if(cloudEnabled())cloudSettingsSave();
   toast('기초 잔액을 저장했습니다.');
   return true;
 }
@@ -1814,6 +2012,7 @@ function saveBudgetFromInput(inputId){
   db.budget=Math.round(n);
   save();
   fillBudgetInputs();
+  if(cloudEnabled())cloudSettingsSave();
   toast('월 예산을 '+won(db.budget)+'으로 저장했습니다.');
   return true;
 }
@@ -1825,7 +2024,8 @@ function clearAll(){
   save();
   fillOpeningInputs();fillBudgetInputs();
   render();
-  toast('빈 장부로 초기화했습니다.');
+  if(cloudEnabled())toast('이 기기의 장부만 초기화했습니다. 구글 시트는 그대로입니다 — 지금 새로고침하면 다시 불러옵니다.');
+  else toast('빈 장부로 초기화했습니다.');
   return true;
 }
 
@@ -1961,14 +2161,27 @@ function onPhotoPicked(type,input){
 /* 라이트박스 (목록의 🧾 사진 N장 → 크게 보기 · 개별 삭제) */
 var lbState={txId:null,index:0};
 function photoBtnHtml(t){
-  var n=photoSupported?photosOf(t.id).length:0;
+  var n=cloudPhotosTotal(t.id);
   if(!n)return '';
   return '<button type="button" class="mini photo" data-act="photos" data-id="'+esc(String(t.id))+'">🧾 사진 '+n+'장</button>';
 }
 function openLightbox(txId){
   var t=findTx(txId);
-  var arr=photosOf(txId);
-  if(!arr.length){toast('첨부된 영수증 사진이 없습니다.');return false}
+  if(cloudEnabled()&&t&&(t.photos||[]).length>photosOf(txId).length){
+    toast('영수증 사진을 불러오는 중…');
+    cloudLoadPhotos(txId).then(function(){
+      if(!photosOf(txId).length){toast('첨부된 영수증 사진이 없습니다.');return}
+      openLightboxNow(txId);
+    }).catch(function(err){
+      toast('영수증 사진을 불러오지 못했습니다. '+((err&&err.message)||''));
+    });
+    return true;
+  }
+  if(!photosOf(txId).length){toast('첨부된 영수증 사진이 없습니다.');return false}
+  return openLightboxNow(txId);
+}
+function openLightboxNow(txId){
+  var t=findTx(txId);
   lbState={txId:txId,index:0};
   var title=$('lbTitle');
   if(title)title.textContent=t?((t.date||'')+' · '+(t.category||'')+' · '+won(Math.abs(num(t.amount)))):'영수증 사진';
@@ -1998,13 +2211,621 @@ function deleteLightboxPhoto(){
   var arr=photosOf(lbState.txId).slice();
   if(!arr.length)return;
   if(!confirm('이 영수증 사진을 삭제할까요?'))return;
-  arr.splice(lbState.index,1);
+  var idx=lbState.index;
+  arr.splice(idx,1);
   var id=lbState.txId;
-  savePhotos(id,arr).then(function(){
-    if(!arr.length){closeLightbox();toast('영수증 사진을 모두 삭제했습니다.')}
-    else{renderLightbox();toast('영수증 사진을 삭제했습니다.')}
-    render();
-  }).catch(function(){toast('사진을 삭제하지 못했습니다.')});
+  var t=findTx(id);
+  var meta=(t&&t.photos)?t.photos:[];
+  var after=function(){
+    savePhotos(id,arr).then(function(){
+      if(!arr.length){closeLightbox();toast('영수증 사진을 모두 삭제했습니다.')}
+      else{renderLightbox();toast('영수증 사진을 삭제했습니다.')}
+      render();
+    }).catch(function(){toast('사진을 삭제하지 못했습니다.')});
+  };
+  if(cloudEnabled()&&meta[idx]){
+    cloudSend({action:'photo_delete',txId:id,photoId:meta[idx].id}).then(function(r){
+      if(!r||r.ok!==true)return;
+      t.photos=r.photos||[];
+      t.receipt=!!r.receipt;
+      after();
+    });
+    return;
+  }
+  after();
+}
+
+/* =========================================================
+   v4 — 구글 시트 · 드라이브 실시간 연동 + 정식 재정보고서
+   · 설정(localStorage 'hanbitFinanceCloud_v1')에 웹앱 URL·관리자 비밀번호를 저장
+     (코드에 URL/비밀번호 하드코딩 없음)
+   · 연결되면 추가·수정·삭제·사진 업로드가 서버(Code.gs)로 자동 전송
+   · 영수증 사진은 GET ?action=photo&id=...&code=... 로만 받아 메모리·IndexedDB 에 캐시
+   ========================================================= */
+var CLOUD_KEY='hanbitFinanceCloud_v1';
+var cloudCfg=loadCloudCfgFromStorage();
+var cloudStatus='off';      /* off | busy | ok | err */
+var cloudLastAt='';
+var cloudPhotoPending={};
+var cloudMsgEls=['scCloudMsg','mcCloudMsg'];
+
+function loadCloudCfgFromStorage(){
+  try{
+    var x=JSON.parse(localStorage.getItem(CLOUD_KEY)||'null');
+    if(x&&x.url&&x.code)return {url:String(x.url),code:String(x.code)};
+  }catch(e){}
+  return null;
+}
+function cloudEnabled(){return !!(cloudCfg&&cloudCfg.url&&cloudCfg.code)}
+function saveCloudCfg(){
+  try{
+    if(cloudCfg)localStorage.setItem(CLOUD_KEY,JSON.stringify({url:cloudCfg.url,code:cloudCfg.code}));
+    else localStorage.removeItem(CLOUD_KEY);
+  }catch(e){}
+}
+function cloudNormUrl(u){
+  var s=String(u||'').trim();
+  if(!/^https:\/\/(script\.google\.com|script\.googleusercontent\.com)\//i.test(s))return '';
+  return s;
+}
+function cloudNowLabel(){
+  var d=kstDate();
+  return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())+' '+pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes());
+}
+function cloudParseResponse(text){
+  var s=String(text==null?'':text).trim();
+  try{return JSON.parse(s)}catch(e){}
+  var i=s.indexOf('{'),j=s.lastIndexOf('}');
+  if(i>=0&&j>i){try{return JSON.parse(s.slice(i,j+1))}catch(e2){}}
+  throw new Error('응답을 해석할 수 없습니다.');
+}
+function cloudGetJson(params){
+  var u=cloudCfg.url;
+  var qs=Object.keys(params||{}).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(params[k])}).join('&');
+  var sep=u.indexOf('?')>=0?'&':'?';
+  return fetch(u+sep+qs+'&_='+Date.now(),{method:'GET',redirect:'follow',cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(cloudParseResponse);
+}
+function cloudPostJson(payload){
+  return fetch(cloudCfg.url,{method:'POST',redirect:'follow',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(cloudParseResponse);
+}
+function setCloudMsg(msg,isErr){
+  cloudMsgEls.forEach(function(id){var el=$(id);if(!el)return;el.textContent=String(msg||'');el.classList.toggle('err',!!isErr)});
+}
+function updateCloudUi(){
+  var on=cloudEnabled();
+  var label='연결 안 됨', stCls='';
+  if(on){
+    if(cloudStatus==='ok'){label='☁ 동기화됨';stCls='ok'}
+    else if(cloudStatus==='busy'){label='☁ 동기화 중…';stCls=''}
+    else if(cloudStatus==='err'){label='☁ 동기화 오류';stCls='err'}
+    else{label='☁ 연결됨';stCls='ok'}
+  }
+  ['scCloudState','mcCloudState'].forEach(function(id){var el=$(id);if(!el)return;el.textContent=label;el.className='cloudstate'+(stCls?' '+stCls:'')});
+  if(on){
+    ['scCloudUrl','mcCloudUrl'].forEach(function(id){var el=$(id);if(el&&!el.value)el.value=cloudCfg.url});
+    ['scCloudCode','mcCloudCode'].forEach(function(id){var el=$(id);if(el&&!el.value)el.value=cloudCfg.code});
+  }
+  ['sc','mc'].forEach(function(p){
+    var rf=$(p+'CloudRefresh');if(rf)rf.disabled=!on;
+    var dc=$(p+'CloudDisconnect');if(dc)dc.disabled=!on;
+    var wrap=$(p+'CloudPushWrap');if(wrap)wrap.classList.toggle('hidden',!on);
+  });
+  var bar=$('cloudBar');
+  if(bar){
+    if(!on){bar.classList.add('hidden')}
+    else{
+      bar.classList.remove('hidden');
+      bar.classList.toggle('err',cloudStatus==='err');
+      bar.classList.toggle('busy',cloudStatus==='busy');
+      var t='☁ 동기화됨';
+      if(cloudStatus==='err')t='☁ 동기화 오류 · 설정에서 다시 시도해 주세요';
+      else if(cloudStatus==='busy')t='☁ 구글 시트와 동기화 중…';
+      bar.textContent=t+((cloudLastAt&&cloudStatus==='ok')?' · '+cloudLastAt:'');
+    }
+  }
+}
+function cloudFail(msg){
+  cloudStatus='err';
+  setCloudMsg(msg||'동기화에 실패했습니다.',true);
+  updateCloudUi();
+  toast('☁ '+(msg||'구글 시트 동기화에 실패했습니다.'));
+}
+function cloudOk(){
+  cloudStatus='ok';cloudLastAt=cloudNowLabel();
+  updateCloudUi();
+}
+function cloudSend(payload){
+  if(!cloudEnabled())return Promise.resolve({ok:true,skipped:true});
+  var p={},k;
+  for(k in payload){if(Object.prototype.hasOwnProperty.call(payload,k))p[k]=payload[k]}
+  p.code=cloudCfg.code;
+  cloudStatus='busy';updateCloudUi();
+  return cloudPostJson(p).then(function(r){
+    if(!r||r.ok!==true){var e=(r&&r.error)||'저장하지 못했습니다.';cloudFail(e);return {ok:false,error:e}}
+    cloudOk();
+    return r;
+  }).catch(function(err){
+    var msg=(err&&err.message)?err.message:'연결할 수 없습니다.';
+    cloudFail(msg);
+    return {ok:false,error:msg};
+  });
+}
+function applyCloudData(d,isConnect){
+  if(!d||d.ok!==true)return false;
+  var raw={version:3,opening:d.opening||{kb:0,nh:0,cash:0},budget:d.budget,closedWeeks:d.closedWeeks||{},transactions:d.transactions||[],transfers:d.transfers||[]};
+  db=normalizeDb(raw);
+  editTx=null;editTr=null;
+  draftPhotos={income:[],expense:[]};
+  save();
+  fillOpeningInputs();fillBudgetInputs();
+  renderPhotoThumbs('income');renderPhotoThumbs('expense');
+  if(isConnect){
+    var latest='';
+    db.transactions.forEach(function(t){var m=String(t.date||'').slice(0,7);if(m>latest)latest=m});
+    db.transfers.forEach(function(t){var m=String(t.date||'').slice(0,7);if(m>latest)latest=m});
+    if(latest){
+      ['dashMonth','cashMonth','bankMonth','repMonth'].forEach(function(id){var el=$(id);if(el)el.value=latest});
+      setMonthRangeInputs(latest,true);
+      setDashMonthLabels(latest);
+    }
+  }
+  return true;
+}
+function cloudConnect(urlInputId,codeInputId){
+  var url=cloudNormUrl(val(urlInputId));
+  var code=String(val(codeInputId)||'').trim();
+  if(!url){toast('웹앱 URL을 확인해 주세요. (https://script.google.com/…/exec)');setCloudMsg('웹앱 URL을 확인해 주세요.',true);return}
+  if(!code){toast('관리자 비밀번호를 입력해 주세요.');setCloudMsg('관리자 비밀번호를 입력해 주세요.',true);return}
+  var prev=cloudCfg;
+  cloudCfg={url:url,code:code};
+  cloudStatus='busy';updateCloudUi();
+  setCloudMsg('연결 확인 중…',false);
+  cloudGetJson({action:'ping'}).then(function(p){
+    if(!p||p.ok!==true)throw new Error('웹앱 연결을 확인하지 못했습니다.');
+    return cloudGetJson({action:'data',code:code});
+  }).then(function(d){
+    if(!d||d.ok!==true)throw new Error((d&&d.error)||'불러오지 못했습니다.');
+    if((db.transactions.length>0||db.transfers.length>0)&&!confirm('구글 시트의 장부('+d.transactions.length+'건)로 이 화면의 장부를 바꿉니다. 계속할까요?')){
+      cloudCfg=prev;saveCloudCfg();
+      cloudStatus=prev?'ok':'off';updateCloudUi();
+      setCloudMsg('연결을 취소했습니다.',false);
+      return;
+    }
+    saveCloudCfg();
+    applyCloudData(d,true);
+    cloudOk();
+    setCloudMsg('연결 완료 · 거래 '+db.transactions.length+'건 · '+(cloudLastAt||''),false);
+    toast('☁ 구글 시트와 연결했습니다. (거래 '+db.transactions.length+'건)');
+  }).catch(function(err){
+    cloudCfg=prev;saveCloudCfg();
+    cloudStatus=prev?'ok':'off';
+    var msg=(err&&err.message)?err.message:String(err);
+    setCloudMsg('연결 실패: '+msg,true);
+    updateCloudUi();
+    toast('구글 시트에 연결하지 못했습니다. '+msg);
+  });
+}
+function cloudRefresh(silent){
+  if(!cloudEnabled())return;
+  cloudStatus='busy';updateCloudUi();
+  cloudGetJson({action:'data',code:cloudCfg.code}).then(function(d){
+    if(!d||d.ok!==true)throw new Error((d&&d.error)||'불러오지 못했습니다.');
+    applyCloudData(d,false);
+    cloudOk();
+    setCloudMsg('최신 장부를 불러왔습니다 · '+(cloudLastAt||''),false);
+    if(!silent)toast('☁ 구글 시트에서 최신 장부를 불러왔습니다.');
+  }).catch(function(err){
+    var msg=(err&&err.message)?err.message:String(err);
+    cloudStatus='err';updateCloudUi();
+    setCloudMsg('불러오기 실패: '+msg,true);
+    if(!silent)toast('☁ 불러오지 못했습니다. '+msg);
+  });
+}
+function cloudDisconnect(){
+  if(!cloudEnabled())return;
+  if(!confirm('구글 시트 연결을 해제할까요? 이 기기의 장부는 그대로 남습니다.'))return;
+  cloudCfg=null;saveCloudCfg();
+  cloudStatus='off';cloudLastAt='';
+  setCloudMsg('연결을 해제했습니다.',false);
+  updateCloudUi();
+  toast('구글 시트 연결을 해제했습니다.');
+}
+function cloudTxPayload(t){
+  return {id:t.id,type:t.type,date:t.date,category:t.category,amount:num(t.amount),account:t.account,memo:t.memo||'',needsCheck:!!t.needsCheck,receipt:!!t.receipt};
+}
+function cloudTrPayload(t){
+  return {id:t.id,date:t.date,amount:num(t.amount),from:t.from,to:t.to,memo:t.memo||''};
+}
+function cloudTxAdd(tx,photos){
+  if(!cloudEnabled())return;
+  cloudSend({action:'tx_add',tx:cloudTxPayload(tx),photos:photos||[]}).then(function(r){
+    if(!r||r.ok!==true)return;
+    var meta=r.photos||(r.tx&&r.tx.photos)||[];
+    tx.photos=meta;
+    if(meta.length)tx.receipt=true;
+    save();
+  });
+}
+function cloudTxEdit(tx,origCache,draft){
+  if(!cloudEnabled())return;
+  var beforeMeta=(tx.photos||[]).slice();
+  var removed=[];
+  if(origCache.length===beforeMeta.length&&beforeMeta.length){
+    beforeMeta.forEach(function(p,k){if(draft.indexOf(origCache[k])<0)removed.push(p.id)});
+  }
+  var newPhotos=[];
+  draft.forEach(function(u){if(origCache.indexOf(u)<0)newPhotos.push(u)});
+  var chain=Promise.resolve();
+  removed.forEach(function(pid){
+    chain=chain.then(function(){return cloudSend({action:'photo_delete',txId:tx.id,photoId:pid})});
+  });
+  if(newPhotos.length){
+    chain=chain.then(function(){return cloudSend({action:'photo_add',txId:tx.id,photos:newPhotos})});
+  }
+  chain=chain.then(function(){return cloudSend({action:'tx_edit',tx:cloudTxPayload(tx)})});
+  chain.then(function(r){
+    if(!r||r.ok!==true)return;
+    if(r.photos)tx.photos=r.photos;
+    if(r.tx&&typeof r.tx.receipt==='boolean')tx.receipt=r.tx.receipt;
+    save();
+  });
+}
+function cloudTxDelete(id){
+  if(!cloudEnabled())return;
+  cloudSend({action:'tx_delete',id:id});
+}
+function cloudTxFlag(tx){
+  if(!cloudEnabled())return;
+  cloudSend({action:'tx_edit',tx:cloudTxPayload(tx)});
+}
+function cloudTransferAdd(tr){
+  if(!cloudEnabled())return;
+  cloudSend({action:'transfer_add',transfer:cloudTrPayload(tr)});
+}
+function cloudTransferEdit(tr){
+  if(!cloudEnabled())return;
+  cloudSend({action:'transfer_edit',transfer:cloudTrPayload(tr)});
+}
+function cloudTransferDelete(id){
+  if(!cloudEnabled())return;
+  cloudSend({action:'transfer_delete',id:id});
+}
+function cloudSettingsSave(){
+  if(!cloudEnabled())return;
+  var op=db.opening||{};
+  cloudSend({action:'settings_save',opening:{kb:num(op.kb),nh:num(op.nh),cash:num(op.cash)},budget:num(db.budget),closedWeeks:db.closedWeeks||{}});
+}
+function cloudPushAll(){
+  if(!cloudEnabled())return;
+  var list=db.transactions.map(function(t){return {id:t.id,type:t.type,date:t.date,category:t.category,amount:num(t.amount),account:t.account,memo:t.memo||'',needsCheck:!!t.needsCheck,receipt:t.receipt!==false,photos:t.photos||[]}});
+  if(!confirm('이 기기의 장부(거래 '+db.transactions.length+'건 · 이체 '+db.transfers.length+'건)로 구글 시트의 거래내역·자산이동·설정을 모두 바꿉니다. 계속할까요?'))return;
+  var op=db.opening||{};
+  cloudSend({action:'sync_all',confirm:'REPLACE_ALL',opening:{kb:num(op.kb),nh:num(op.nh),cash:num(op.cash)},budget:num(db.budget),closedWeeks:db.closedWeeks||{},transactions:list,transfers:db.transfers}).then(function(r){
+    if(r&&r.ok===true)toast('☁ 이 기기 장부를 구글 시트에 전체 저장했습니다.');
+  });
+}
+function cloudPhotoMetaCount(txId){
+  var t=findTx(txId);
+  return (t&&t.photos&&t.photos.length)?t.photos.length:0;
+}
+function cloudPhotosTotal(txId){
+  return Math.max(photosOf(txId).length, cloudEnabled()?cloudPhotoMetaCount(txId):0);
+}
+function cloudLoadPhotos(txId){
+  var t=findTx(txId);
+  if(!t||!(t.photos||[]).length)return Promise.resolve(photosOf(txId));
+  var key=String(txId);
+  if(cloudPhotoPending[key])return cloudPhotoPending[key];
+  var meta=t.photos.slice();
+  var results=[];
+  var chain=Promise.resolve();
+  meta.forEach(function(p){
+    chain=chain.then(function(){
+      return cloudGetJson({action:'photo',id:p.id,code:cloudCfg.code}).then(function(r){
+        if(!r||r.ok!==true)throw new Error((r&&r.error)||'사진을 불러오지 못했습니다.');
+        results.push(r.dataUrl);
+      });
+    });
+  });
+  var pr=chain.then(function(){
+    photoCache[key]=results.slice();
+    if(photoSupported){
+      try{_photoReq('readwrite',function(st){return st.put({txId:_photoKey(txId),photos:results.slice(),updatedAt:new Date().toISOString()})}).catch(function(){})}catch(e){}
+    }
+    delete cloudPhotoPending[key];
+    if(!locked){renderTxList();renderCash();renderBanks()}
+    return results;
+  },function(err){delete cloudPhotoPending[key];throw err});
+  cloudPhotoPending[key]=pr;
+  return pr;
+}
+function bindCloudCard(prefix){
+  var on=function(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)};
+  on(prefix+'CloudConnect','click',function(){cloudConnect(prefix+'CloudUrl',prefix+'CloudCode')});
+  on(prefix+'CloudRefresh','click',function(){cloudRefresh(false)});
+  on(prefix+'CloudDisconnect','click',cloudDisconnect);
+  on(prefix+'CloudPushAll','click',cloudPushAll);
+}
+function initCloud(){
+  cloudCfg=loadCloudCfgFromStorage();
+  if(cloudCfg){
+    ['scCloudUrl','mcCloudUrl'].forEach(function(id){setVal(id,cloudCfg.url)});
+    ['scCloudCode','mcCloudCode'].forEach(function(id){setVal(id,cloudCfg.code)});
+    cloudStatus='ok';cloudLastAt='';
+    updateCloudUi();
+    cloudRefresh(true);
+  }else{
+    updateCloudUi();
+  }
+}
+
+/* =========================================================
+   v4 — 정식 한글 재정보고서 (화면 + 인쇄 #printReport)
+   · 대분류/세부 항목: 한빛교회 월별 재정보고서 공식 분류
+   · 전월 이월금·기말 잔액·통장별 잔액·누계는 기초 잔액 + 거래에서 동적 계산
+   ========================================================= */
+var REPORT_GROUPS={
+  income:[
+    {label:'헌금',items:['주일헌금','십일조','감사헌금','라방선교비','찬양팀간식 후원','특별 헌금']},
+    {label:'외부 헌금',items:['외부 십일조','외부 후원금']},
+    {label:'기타 수입',items:['대관료','양평한빛 대관비','이전예배헌금','주일식사 후원','화재보험금','기타수입','기타 및 이자','교회계약금']}
+  ],
+  expense:[
+    {label:'사례비',items:['교역자 사례비','주일 찬양팀 사례비','찬양팀 사례비','외부강사 및 사례비','이전예배비']},
+    {label:'선교',items:['선교비','건빵 전도비','구제비']},
+    {label:'건빵 영상 선교',items:['강사·출연료','라방팀 사례비','라방 식사·간식','찬양팀 간식비','라방비']},
+    {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료','신촌교회 시설비','신촌교회계약금','신촌교회 인테리어','교회이전 인테리어','장비·시설']},
+    {label:'기타 비용',items:['식사비','절기행사','2부행사비','수련회비','비품','생일 케익','간사임명선물','심방비','경조사비','비품 및 간식','케익 및 성탄선물']}
+  ]
+};
+var repCollapsed={};
+
+function monthRange(ym){
+  var p=/^(\d{4})-(\d{2})$/.exec(String(ym||''));if(!p)return null;
+  return {y:Number(p[1]),m:Number(p[2]),start:ym+'-01',end:ym+'-'+pad2(daysInMonth(ym))};
+}
+function balancesWhere(pred){
+  var b={kb:num(db.opening&&db.opening.kb),nh:num(db.opening&&db.opening.nh),cash:num(db.opening&&db.opening.cash)};
+  db.transactions.forEach(function(t){var d=String(t.date||'').slice(0,10);if(!pred(d))return;if(ACCOUNTS.indexOf(t.account)<0)return;b[t.account]+=(t.type==='income'?1:-1)*num(t.amount)});
+  db.transfers.forEach(function(t){var d=String(t.date||'').slice(0,10);if(!pred(d))return;var a=num(t.amount);if(ACCOUNTS.indexOf(t.from)>=0)b[t.from]-=a;if(ACCOUNTS.indexOf(t.to)>=0)b[t.to]+=a});
+  return b;
+}
+function reportModel(ym){
+  var r=monthRange(ym);if(!r)return null;
+  var st=monthStats(ym);
+  var carry=balancesWhere(function(d){return d<r.start});
+  var end=balancesWhere(function(d){return d<=r.end});
+  var carryTotal=num(carry.kb)+num(carry.nh)+num(carry.cash);
+  var endTotal=num(end.kb)+num(end.nh)+num(end.cash);
+  var minD='',maxD='';
+  db.transactions.forEach(function(t){var d=String(t.date||'').slice(0,10);if(d.slice(0,7)!==ym)return;if(!minD||d<minD)minD=d;if(!maxD||d>maxD)maxD=d});
+  db.transfers.forEach(function(t){var d=String(t.date||'').slice(0,10);if(d.slice(0,7)!==ym)return;if(!minD||d<minD)minD=d;if(!maxD||d>maxD)maxD=d});
+  var lastDay=Number(r.end.slice(8,10));
+  var mid=!!maxD&&maxD<r.end;
+  var yStart=r.y+'-01-01';
+  var cumInc=0,cumExp=0;
+  db.transactions.forEach(function(t){
+    var d=String(t.date||'').slice(0,10);
+    if(d<yStart||d>r.end)return;
+    if(t.type==='income')cumInc+=num(t.amount);else cumExp+=num(t.amount);
+  });
+  function buildGroups(type){
+    var list=st[type==='income'?'incomeByCat':'expenseByCat'];
+    var byCat={};list.forEach(function(x){byCat[x.category]=x.amount});
+    var out=[];var used={};
+    REPORT_GROUPS[type].forEach(function(g){
+      var items=[],sub=0;
+      g.items.forEach(function(c){
+        if(byCat[c]===undefined||byCat[c]===0)return;
+        used[c]=true;items.push({name:c,amount:byCat[c]});sub+=byCat[c];
+      });
+      if(type==='income'&&g.label==='헌금'){
+        Object.keys(byCat).forEach(function(c){
+          if(used[c]||byCat[c]===0)return;
+          if(c.indexOf('특별헌금')===0){used[c]=true;items.push({name:c,amount:byCat[c]});sub+=byCat[c]}
+        });
+      }
+      if(items.length)out.push({label:g.label,items:items,subtotal:sub});
+    });
+    var rest=[],restSub=0;
+    Object.keys(byCat).forEach(function(c){if(used[c]||byCat[c]===0)return;rest.push({name:c,amount:byCat[c]});restSub+=byCat[c]});
+    if(rest.length)out.push({label:'기타',items:rest,subtotal:restSub});
+    return out;
+  }
+  return {
+    ym:ym,y:r.y,m:r.m,start:r.start,end:r.end,label:monthLabel(ym),
+    minDate:minD,maxDate:maxD,mid:mid,lastDay:lastDay,
+    carry:carry,carryTotal:carryTotal,end:end,endTotal:endTotal,
+    income:st.income,expense:st.expense,net:st.net,
+    groups:{income:buildGroups('income'),expense:buildGroups('expense')},
+    cum:{income:cumInc,expense:cumExp,net:cumInc-cumExp},
+    stats:st
+  };
+}
+function dDot(d){var p=String(d||'').split('-');return Number(p[1])+'. '+Number(p[2])}
+function reportRangeText(m){
+  if(!m.minDate)return '';
+  return m.y+'. '+dDot(m.minDate)+' ~ '+dDot(m.maxDate);
+}
+function reportPeriodText(m){
+  if(!m.minDate)return m.label+' · 기록된 거래 없음';
+  var t=reportRangeText(m);
+  if(m.mid){
+    var nd=Number(m.maxDate.slice(8,10))+1;
+    var tail=(nd<=m.lastDay)?(' ('+m.m+'. '+nd+' ~ '+m.m+'. '+m.lastDay+' 거래는 추후 반영)'):'';
+    return '기준: '+t+tail;
+  }
+  return '기준: '+t;
+}
+function reportRowHtml(name,amount){
+  return '<div class="rg-row"><span>'+esc(name)+'</span><b>'+esc(won(amount))+'</b></div>';
+}
+function reportGroupHtml(type,label,sub,rows){
+  var key=type+'|'+label;
+  var col=!!repCollapsed[key];
+  return '<div class="rg'+(col?' collapsed':'')+'" data-gkey="'+esc(key)+'">'+
+    '<button type="button" class="rg-head'+(type==='expense'?' ex':'')+'" data-gtoggle="'+esc(key)+'" aria-expanded="'+(col?'false':'true')+'">'+
+    '<span class="rg-name">'+esc(label)+'</span><span class="rg-sub">소계 '+esc(won(sub))+'</span>'+
+    '<svg class="rg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg></button>'+
+    '<div class="rg-body">'+rows+'</div></div>';
+}
+function screenTableHtml(type,m){
+  var isInc=type==='income';
+  var h='';
+  if(isInc){
+    var carryRows=reportRowHtml('국민 전월 이월금',m.carry.kb)+reportRowHtml('농협 전월 이월금',m.carry.nh);
+    if(num(m.carry.cash)!==0)carryRows+=reportRowHtml('현금 전월 이월금',m.carry.cash);
+    h+=reportGroupHtml('income','전월 이월금',m.carryTotal,carryRows);
+  }
+  m.groups[type].forEach(function(g){
+    var rows=g.items.map(function(it){return reportRowHtml(it.name,it.amount)}).join('');
+    h+=reportGroupHtml(type,g.label,g.subtotal,rows);
+  });
+  if(!m.groups[type].length){
+    h+='<div class="empty" style="border:0;border-radius:0">이 달에 등록된 '+(isInc?'수입':'지출')+'이 없습니다.</div>';
+  }
+  h+='<div class="rg-total'+(isInc?'':' ex')+'"><span>합계</span><b>'+esc(won(isInc?m.income:m.expense))+'</b></div>';
+  return h;
+}
+function formalSideHtml(e,side){
+  var blank='<td class="empty"></td><td class="empty"></td><td class="empty"></td>';
+  if(!e)return blank;
+  if(e.k==='group'){
+    return '<td class="grp '+(side==='in'?'in-grp':'ex-grp')+'">'+esc(e.label)+'</td><td class="empty"></td><td class="empty"></td>';
+  }
+  if(e.k==='item'){
+    return '<td>'+esc(e.name)+'</td><td class="num">'+comma(e.amt)+'</td><td class="num">'+(e.sub===null||e.sub===undefined?'':comma(e.sub))+'</td>';
+  }
+  if(e.k==='sub'){
+    return '<td class="subrow '+e.cls+'">'+esc(e.label)+'</td><td class="num subrow '+e.cls+'">'+comma(e.amt)+'</td><td class="subrow '+e.cls+'"></td>';
+  }
+  if(e.k==='total'){
+    return '<td class="totrow">'+esc(e.label)+'</td><td class="num totrow red">'+comma(e.amt)+'</td><td class="totrow"></td>';
+  }
+  return blank;
+}
+function formalReportHtml(m){
+  var L=[],R=[];
+  L.push({k:'group',label:'전월 이월금'});
+  L.push({k:'item',name:'국민 전월 이월금',amt:m.carry.kb});
+  L.push({k:'item',name:'농협 전월 이월금',amt:m.carry.nh});
+  if(num(m.carry.cash)!==0)L.push({k:'item',name:'현금 전월 이월금',amt:m.carry.cash});
+  L.push({k:'sub',cls:'carry',label:'전월 이월금 소계',amt:m.carryTotal});
+  m.groups.income.forEach(function(g){
+    L.push({k:'group',label:g.label});
+    g.items.forEach(function(it,i){L.push({k:'item',name:it.name,amt:it.amount,sub:(i===g.items.length-1?g.subtotal:null)})});
+  });
+  L.push({k:'sub',cls:'month',label:'월간수입 소계',amt:m.income});
+  L.push({k:'total',label:'합 계',amt:m.carryTotal+m.income});
+
+  m.groups.expense.forEach(function(g){
+    R.push({k:'group',label:g.label});
+    g.items.forEach(function(it,i){R.push({k:'item',name:it.name,amt:it.amount,sub:(i===g.items.length-1?g.subtotal:null)})});
+  });
+  R.push({k:'total',label:'합 계',amt:m.expense});
+
+  var n=Math.max(L.length,R.length);
+  var body='';
+  for(var i=0;i<n;i++){body+='<tr>'+formalSideHtml(L[i],'in')+formalSideHtml(R[i],'ex')+'</tr>'}
+
+  var asOf=cloudNowLabel();
+  var range=reportRangeText(m);
+  var netTxt=(m.net<0?'− ':'')+comma(Math.abs(m.net));
+  var bankDate=m.maxDate?(m.y+'. '+Number(m.maxDate.slice(5,7))+'. '+Number(m.maxDate.slice(8,10))+' 기준'):'-';
+  var cumRange=(m.minDate?m.y+'. 1. 1 ~ '+dDot(m.maxDate):(m.y+'. 1. 1 ~ '+m.m+'. '+m.lastDay));
+  var sub='한빛교회 · '+m.label+' · 수입 '+won(m.income)+' / 지출 '+won(m.expense)+' / 차액 '+won(m.net);
+  return ''+
+    '<h1 class="fr-title">한빛교회 재정보고 <span class="fr-month">('+m.label+')</span></h1>'+
+    '<div class="fr-sub"><span id="printSub">'+esc(sub)+'</span></div>'+
+    '<div class="fr-sub"><span id="printBasis">'+esc(reportPeriodText(m))+'</span> · <span id="printAsOf">출력 기준일 '+esc(asOf)+'</span></div>'+
+    '<table class="fr-table fr-summary"><tr><th>전월 이월금</th><th>당월 수입</th><th>당월 지출</th><th>기말 잔액</th></tr>'+
+    '<tr><td>'+comma(m.carryTotal)+'</td><td>'+comma(m.income)+'</td><td>'+comma(m.expense)+'</td><td class="end">'+comma(m.endTotal)+'</td></tr></table>'+
+    '<table class="fr-ledger"><colgroup><col style="width:24%"><col style="width:13%"><col style="width:13%"><col style="width:24%"><col style="width:13%"><col style="width:13%"></colgroup>'+
+    '<thead><tr><th class="in">수입</th><th class="in">금액(원)</th><th class="in">항목소계</th><th class="ex">지출</th><th class="ex">금액(원)</th><th class="ex">항목소계</th></tr></thead>'+
+    '<tbody>'+body+'</tbody></table>'+
+    '<div class="fr-note">* '+m.m+'월 신규수입 '+comma(m.income)+'원 − 지출 '+comma(m.expense)+'원 = '+netTxt+'원'+(range?' ('+range+' 기준)':'')+(m.mid?' · '+(m.m+'. '+(Number(m.maxDate.slice(8,10))+1)+' ~ '+m.m+'. '+m.lastDay)+' 거래는 추후 반영':'')+'</div>'+
+    '<table class="fr-table fr-bank"><tr><th>통장잔액</th><th>국민은행</th><th>농협은행</th><th>현금 보관함</th><th>잔액합계</th></tr>'+
+    '<tr><td class="fr-date">'+esc(bankDate)+'</td><td class="num">'+comma(m.end.kb)+'</td><td class="num">'+comma(m.end.nh)+'</td><td class="num">'+comma(m.end.cash)+'</td><td class="num red">'+comma(m.endTotal)+'</td></tr></table>'+
+    '<table class="fr-table fr-cum"><tr><th>1~'+m.m+'월 누계 (이월금 제외)</th><th>수입 누계</th><th>지출 누계</th><th>수지 누계</th></tr>'+
+    '<tr><td class="fr-date">'+esc(cumRange)+'</td><td class="num">'+comma(m.cum.income)+'</td><td class="num">'+comma(m.cum.expense)+'</td><td class="num">'+(m.cum.net<0?'− ':'')+comma(Math.abs(m.cum.net))+'</td></tr></table>'+
+    '<div class="fr-foot">한빛교회 재정관리 · 출력 기준일 '+esc(asOf)+'</div>';
+}
+function renderReport(){
+  var ym=val('repMonth')||currentYM();
+  var m=reportModel(ym);
+  if(!m)return;
+  var st=m.stats;
+  /* 숨김 그래프 영역 (기존 막대그래프 호환) */
+  setText('repIncome',won(st.income));
+  setText('repExpense',won(st.expense));
+  setText('repNet',won(st.net));
+  var rn=$('repNet');if(rn)rn.style.color=(st.net>=0?'#0E7A4B':'#D32F2F');
+  setText('repIncomeTotal','합계 '+won(st.income));
+  setText('repExpenseTotal','합계 '+won(st.expense));
+  renderCatBars('repIncomeBars',st.incomeByCat,'income',st.income);
+  renderCatBars('repExpenseBars',st.expenseByCat,'expense',st.expense);
+
+  var ld=lastDateInMonth(ym);
+  setText('repSub',m.label+' · 수입 '+won(m.income)+' · 지출 '+won(m.expense)+' · 기말 잔액 '+won(m.endTotal)+(ld?' · 마지막 거래 '+ld:''));
+  setText('repPeriod',m.minDate?reportRangeText(m)+(m.mid?' (중간 집계)':''):'기록 없음');
+
+  setText('sumCarry',won(m.carryTotal));
+  setText('sumIncome',won(m.income));
+  setText('sumExpense',won(m.expense));
+  setText('sumEnd',won(m.endTotal));
+  setText('repNetLine',m.label+' 수입 '+won(m.income)+' − 지출 '+won(m.expense)+' = '+(m.net<0?'− ':'')+comma(Math.abs(m.net))+'원'+(m.minDate?' ('+reportRangeText(m)+' 기준)':''));
+  setText('repIncomeHead','합계 '+won(m.income));
+  setText('repExpenseHead','합계 '+won(m.expense));
+  setText('repBankBasis',m.label+' 기말 기준');
+  setText('repBankDate',m.maxDate?(m.y+'. '+Number(m.maxDate.slice(5,7))+'. '+Number(m.maxDate.slice(8,10))+' 기준'):'-');
+  setText('bankEndKb',won(m.end.kb));
+  setText('bankEndNh',won(m.end.nh));
+  setText('bankEndCash',won(m.end.cash));
+  setText('bankEndTotal',won(m.endTotal));
+  setText('repCumLine','1~'+m.m+'월 누계 (이월금 제외) · 수입 누계 '+won(m.cum.income)+' · 지출 누계 '+won(m.cum.expense)+' · 수지 누계 '+won(m.cum.net));
+
+  setHTML('repIncomeTable',screenTableHtml('income',m));
+  setHTML('repExpenseTable',screenTableHtml('expense',m));
+  setHTML('printReport',formalReportHtml(m));
+}
+function bindReportActions(){
+  ['repIncomeTable','repExpenseTable'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('click',function(e){
+      var btn=e&&e.target&&e.target.closest?e.target.closest('button[data-gtoggle]'):null;
+      if(!btn)return;
+      var key=btn.getAttribute('data-gtoggle');
+      repCollapsed[key]=!repCollapsed[key];
+      var rg=btn.parentNode;
+      if(rg&&rg.classList)rg.classList.toggle('collapsed',!!repCollapsed[key]);
+      btn.setAttribute('aria-expanded',repCollapsed[key]?'false':'true');
+    });
+  });
+  var gt=$('repGraphToggle');
+  if(gt)gt.addEventListener('click',function(){
+    var box=$('repGraphBox');if(!box)return;
+    var show=box.classList.contains('hidden');
+    box.classList.toggle('hidden',!show);
+    gt.setAttribute('aria-expanded',show?'true':'false');
+    gt.textContent=show?'📊 그래프 접기':'📊 그래프로 보기 (항목별 막대)';
+  });
+}
+function openFormalPreview(){
+  renderReport();
+  var el=$('formalModal');if(el)el.classList.remove('hidden');
+  return true;
+}
+function closeFormalPreview(){var el=$('formalModal');if(el)el.classList.add('hidden');return true}
+function printReport(){
+  openFormalPreview();
+  try{window.print()}catch(e){}
+  return true;
 }
 
 /* ---------- 탭 / 이벤트 ---------- */
@@ -2152,6 +2973,10 @@ function bindStatic(){
   on('pinLockNowBtn','click',function(){closePinModal();lockNow()});
   on('pinModalClose','click',closePinModal);
   on('newPin2','keydown',function(e){if(e&&(e.key==='Enter'||e.keyCode===13))changePin()});
+  bindCloudCard('sc');bindCloudCard('mc');
+  on('formalCloseBtn','click',closeFormalPreview);
+  on('formalModal','click',function(e){if(e&&e.target===$('formalModal'))closeFormalPreview()});
+  bindReportActions();
 }
 function boot(){
   ['inDate','outDate','trDate'].forEach(function(id){var el=$(id);if(el&&!el.value)el.value=today()});
@@ -2181,6 +3006,7 @@ function boot(){
     render();
   }
   loadPhotoCache();
+  initCloud();
 }
 
 /* 테스트용 노출 (로컬 파일 전용) */
@@ -2204,6 +3030,8 @@ if(typeof window!=='undefined'){
     isLocked:function(){return locked},pinEnabled:pinEnabled,getSec:function(){return sec},getEdit:function(){return {tx:editTx,tr:editTr}},
     getState:function(){return {page:currentPage,txFlag:txFlag,txType:txType,bankSel:bankSel,entryMode:entryMode}},
     categoryOptionsHtml:categoryOptionsHtml,
+    CLOUD_KEY:CLOUD_KEY,cloudEnabled:cloudEnabled,getCloudCfg:function(){return cloudCfg},cloudConnect:cloudConnect,cloudRefresh:cloudRefresh,cloudDisconnect:cloudDisconnect,cloudSend:cloudSend,cloudLoadPhotos:cloudLoadPhotos,applyCloudData:applyCloudData,cloudState:function(){return {status:cloudStatus,lastAt:cloudLastAt}},cloudPhotosTotal:cloudPhotosTotal,cloudPushAll:cloudPushAll,
+    reportModel:reportModel,openFormalPreview:openFormalPreview,closeFormalPreview:closeFormalPreview,toggleRepGroup:function(k){repCollapsed[k]=!repCollapsed[k];renderReport()},formalReportHtml:formalReportHtml,
     PHOTO_DB:PHOTO_DB,PHOTO_STORE:PHOTO_STORE,photoSupported:photoSupported,photosOf:photosOf,savePhotos:savePhotos,removePhotos:removePhotos,clearAllPhotos:clearAllPhotos,loadPhotoCache:loadPhotoCache,compressedMax:1280,
     openLightbox:openLightbox,closeLightbox:closeLightbox,deleteLightboxPhoto:deleteLightboxPhoto
   };
