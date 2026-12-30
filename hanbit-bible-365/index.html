@@ -239,17 +239,23 @@ html, body {
 @media (prefers-color-scheme: dark) {
   .community-slim-fill { background: var(--key); }
 }
-/* 홈 화면만 섹션 간격을 조여 한눈에 더 많이 보이도록 */
-#view-home .section-head { margin: 16px 2px 8px; }
-#view-home .section-head.first { margin-top: 4px; }
-#view-home .hero-media { margin-bottom: 12px; }
-#view-home .quick-grid { margin-top: 10px; }
-#view-home .reading-card { padding: 16px 18px 16px; }
-#view-home .reading-card .reading-date { margin-bottom: 4px; font-size: 13.5px; }
-#view-home .reading-card .reading-theme { margin: 4px 0 12px; font-size: 14.5px; }
-#view-home .reading-card .progress-head { margin-bottom: 6px; }
-#view-home .reading-card .progress-meta { margin-bottom: 12px; font-size: 13.5px; }
-#view-home .reading-card .primary-btn { min-height: 48px; }
+/* 홈 화면만 섹션 간격·히어로·카드를 조여 한눈에 더 많이 보이도록 */
+#view-home .header { padding: 0 2px 10px; }
+#view-home .section-head { margin: 12px 2px 6px; }
+#view-home .section-head.first { margin-top: 2px; }
+#view-home .hero-media { aspect-ratio: 16 / 7; margin-bottom: 10px; }
+#view-home .home-news-section { margin-bottom: 10px; }
+#view-home .quick-grid { margin-top: 8px; gap: 8px; }
+#view-home .quick-tile { min-height: 62px; padding: 10px 6px; gap: 5px; }
+#view-home .reading-card { padding: 14px 16px 14px; }
+#view-home .reading-card .reading-date { margin-bottom: 2px; font-size: 13px; }
+#view-home .reading-card .reading-theme { margin: 2px 0 10px; font-size: 14px; }
+#view-home .reading-card .progress-head { margin-bottom: 5px; }
+#view-home .reading-card .progress-meta { margin-bottom: 10px; font-size: 13px; }
+#view-home .reading-card .primary-btn { min-height: 44px; }
+#view-home .community-card.community-slim,
+#view-home .prayer-preview-card { margin-bottom: 10px; }
+#view-home .life-tile { min-height: 72px; padding: 12px 8px 11px; gap: 7px; }
 .community-sub {
   margin: 0 0 14px;
   font-size: 14px;
