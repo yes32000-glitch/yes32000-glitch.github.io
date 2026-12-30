@@ -391,6 +391,27 @@ input[type=month]{min-height:35px}
 .quick2 .qbic svg{width:26px;height:26px}
 .quick2 .qbtn:active{transform:scale(.98)}
 @media (max-width:374px){.quick2 .qbtn{font-size:15px;min-height:50px}}
+/* ---------- v15: 대시보드 슬림 정리 — 이번 주 재정 현황(수입·지출 검정) · 현재 잔액 한 줄 ---------- */
+.weekdual{padding:7px 8px 8px}
+.weekcard .ctitle{margin-bottom:4px}
+.weekcard .ctitle .wrng{margin-left:auto;font-size:10.5px;font-weight:700;color:#8A98AC;letter-spacing:-.1px;white-space:nowrap}
+.weekcol{border-radius:9px;padding:6px 4px 7px;background:#F8FAFC;border:1px solid #E7ECF2}
+.weekcol.in,.weekcol.out{background:#F8FAFC}
+.weekcol .wklbl{display:block;font-size:11px;font-weight:800;color:#51647C;letter-spacing:.4px;line-height:1.25;margin-bottom:1px}
+.weekcol .weekamt{font-size:18px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin-top:0;color:#111827}
+.weekcol.in .weekamt,.weekcol.out .weekamt{color:#111827}
+.weekcol .weekamt.zero{color:#7A8CA3}
+@media (max-width:374px){.weekcol .weekamt{font-size:16px}}
+/* 이번 달 재정 현황: 현재 잔액 · 계좌 합계 — 라벨 + 금액 한 줄 슬림 바 */
+.balbig{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;border-radius:10px;border:1.5px solid #B7D2F5;background:#EAF3FD;padding:8px 12px;text-align:left}
+.balbig .ballbl{display:inline;font-size:12px;font-weight:800;letter-spacing:.2px;color:#173A66;margin:0;white-space:nowrap}
+.balbig .balamt{font-size:21px;font-weight:800;letter-spacing:-.7px;line-height:1.2;white-space:nowrap;color:#0B2447}
+@media (max-width:374px){.balbig .balamt{font-size:19px}}
+/* 이번 달 재정 현황: 위쪽 여백 살짝 다듬기 */
+.sumbox{padding:8px 4px 7px}
+.netslim{margin-top:4px;padding:2px 6px}
+.netslim .netlbl{font-size:11.5px}
+.netslim .netval{font-size:12.5px}
 .lightbox{width:100%;max-width:440px;margin:auto;background:#0F2440;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:92vh}
 .lb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-size:12.5px;font-weight:800}
 .lb-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -714,18 +735,15 @@ input[type=month]{min-height:35px}
   </div>
 
   <div class="card weekcard weekdual" id="weekCard">
+    <div class="ctitle"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="#1A7BF0" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h2>이번 주 재정 현황</h2><span class="wrng" id="weekRange">-</span></div>
     <div class="weekgrid">
-      <div class="weekcol in" id="weekDonCol" role="button" tabindex="0" aria-label="이번 주 헌금 내역 보기">
-        <div class="wkhead"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="#12A05A" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5"/></svg><h2>이번 주 헌금</h2></div>
-        <div class="range" id="weekRange">-</div>
+      <div class="weekcol in" id="weekDonCol" role="button" tabindex="0" aria-label="이번 주 수입 내역 보기">
+        <span class="wklbl">수입</span>
         <div class="weekamt" id="weekCash">0원</div>
-        <div class="weeksub" id="weekSub">대관료·이자·환입 제외</div>
       </div>
       <div class="weekcol out" id="weekExpCol" role="button" tabindex="0" aria-label="이번 주 지출 내역 보기">
-        <div class="wkhead"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="#D32F2F" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9" stroke-linecap="round"/></svg><h2>이번 주 지출</h2></div>
-        <div class="range" id="weekExpRange">-</div>
+        <span class="wklbl">지출</span>
         <div class="weekamt" id="weekExpense">0원</div>
-        <div class="weeksub" id="weekExpSub">이번 주 지출 전체 합산</div>
       </div>
     </div>
   </div>
@@ -737,7 +755,7 @@ input[type=month]{min-height:35px}
       <div class="sumbox exp"><span class="lbl">지출</span><div class="amt" id="monthExpense">0원</div></div>
     </div>
     <div class="netslim zero" id="netBox"><span class="netlbl">이달 차액</span><b class="netval" id="monthNet">0원</b></div>
-    <div class="balbig" id="balBox"><span class="ballbl">현재 잔액 · 계좌 합계</span><div class="balamt" id="acctGrand">0원</div></div>
+    <div class="balbig" id="balBox"><span class="ballbl">현재 잔액 · 계좌 합계</span><b class="balamt" id="acctGrand">0원</b></div>
   </div>
 
   <div class="duo">
@@ -4316,7 +4334,8 @@ function hfRenderWeekDonation(){
   var s=hfWeekDonationStats();
   if(!s.start)return;
   var md=function(x){return String(x||'').slice(5).replace('-','.')};
-  setText('weekRange','이번 주 ('+md(s.start)+'~'+md(s.end)+') · '+s.count+'건');
+  /* v15: 헤더 오른쪽에 주간 기간만 작게 (12.27~01.02) — 건수·부가 설명 없음 */
+  setText('weekRange',md(s.start)+'~'+md(s.end));
   setText('weekCash',won(s.amount));
   var el=$('weekCash');if(el)el.classList.toggle('zero',s.count===0);
 }
@@ -4650,8 +4669,7 @@ function hfWeekExpenseStats(){
 function hfRenderWeekExpense(){
   var e=hfWeekExpenseStats();
   if(!e.start)return;
-  var md=function(x){return String(x||'').slice(5).replace('-','.')};
-  setText('weekExpRange','이번 주 ('+md(e.start)+'~'+md(e.end)+') · '+e.count+'건');
+  /* v15: 지출 칸은 금액만 (기간·건수·설명 줄 제거) */
   setText('weekExpense',won(e.amount));
   var el=$('weekExpense');if(el)el.classList.toggle('zero',e.count===0);
 }
