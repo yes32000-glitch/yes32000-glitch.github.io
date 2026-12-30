@@ -1876,6 +1876,14 @@ html, body {
 .member-name { font-size: 15px; font-weight: 700; color: var(--text); }
 .member-meta { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
 .member-count { font-size: 14px; font-weight: 750; color: var(--key); white-space: nowrap; }
+/* 관리자 대시보드 '회원 목록' — 이름 + 최근 활동 + 활동 칩 + 얇은 진행률 바 */
+.admin-member-row { display: block; }
+.member-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.member-last { font-size: 12px; color: var(--quiet); white-space: nowrap; flex-shrink: 0; }
+.member-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.member-chip { font-size: 11.5px; font-weight: 600; color: var(--key); background: var(--key-soft); border-radius: 999px; padding: 3px 9px; line-height: 1.4; }
+.member-bar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin-top: 8px; }
+.member-bar-fill { height: 100%; background: var(--key); border-radius: 999px; }
 .toast {
   position: fixed;
   left: 50%;
@@ -3645,6 +3653,7 @@ const HOME_MEDITATION_DAYS_MAX = 4;
 const MED_FOCUS_MS = 1900;
 let homeMedItems = [];       // [{ id, day, name, text, time, order }] 최신순 상위 2건
 let homeMedState = "idle";   // idle | loading | ok | pending | error | local
+let medDayCache = {};        // guideId("med_day_XXX") -> [{ name, text, time }] 로드된 공개 묵상 캐시 (관리자 회원 집계용)
 let homeMedReqSeq = 0;
 let medFocusTimer = null;
 
@@ -3736,10 +3745,17 @@ async function loadHomeMeditation() {
     homeMedItems = [];
   } else {
     homeMedState = "ok";
+    // 관리자 회원 집계를 위해 조회된 일차의 공개 묵상을 med_day_XXX 캐시에 남깁니다. (화면은 최신 2건만)
+    for (let k = 0; k < results.length; k++) {
+      const r = results[k];
+      if (!r || !r.ok) continue;
+      medDayCache[medGuideId(r.day)] = Array.isArray(r.comments) ? r.comments : [];
+    }
     items.sort(homeMedCompare);
     homeMedItems = items.slice(0, HOME_MEDITATION_MAX);
   }
   renderHomeMeditationPreview();
+  if (currentSheet === "admin") rerenderOpenSheet();
 }
 
 function homeMeditationRowHtml(item) {
@@ -4772,6 +4788,7 @@ async function loadMedShared(day) {
     } else {
       medShareComments[d] = Array.isArray(data.comments) ? data.comments : [];
       medShareState[d] = "ok";
+      medDayCache[medGuideId(d)] = medShareComments[d];
     }
   } catch (err) {
     if (medShareReqSeq[d] !== seq) return;
@@ -4801,6 +4818,7 @@ async function sendMedShared(day) {
       medShareComments[d] = prev.concat([{ name: getMe().name, text: text, time: "" }]);
     }
     medShareState[d] = "ok";
+    medDayCache[medGuideId(d)] = medShareComments[d];
     showToast("묵상을 나누었어요.");
     sent = true;
   } catch (err) {
@@ -5636,6 +5654,7 @@ function openSheet(kind) {
   if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
   if (kind === "prayer" || (kind === "admin" && API_URL)) loadCommunityPrayers();
   if (kind === "admin" && API_URL) loadPastorPrayers();
+  if (kind === "admin" && API_URL) loadHomeMeditation();
   if (kind === "smallgroup" && API_URL) {
     SMALL_GROUP_GUIDES.forEach(g => loadSmallGroupComments(smallGroupGuideKey(g)));
   }
@@ -5835,27 +5854,185 @@ function communitySheetHtml() {
     <button class="outline-btn" onclick="openSheet('identity')">${hasIdentity() ? "내 이름 · 구분코드 변경" : "내 이름 · 구분코드 설정"}</button>
     <p class="progress-meta" style="margin:10px 0 0;">같은 이름의 성도님을 구분하려고 휴대폰 번호 뒷자리 4자리를 구분코드로 씁니다. 구분코드는 다른 성도 화면에 보이지 않습니다.</p>`;
 }
-function memberListHtml() {
-  if (!API_URL) {
-    return `<p class="progress-meta" style="margin:8px 0 0;">구글 시트(Apps Script) 주소를 연결하면 성도별 통독 현황이 여기에 실시간으로 표시됩니다.</p>`;
-  }
-  const s = communityStats;
-  if (!s) {
-    return `<p class="progress-meta" style="margin:8px 0 0;">${syncState === "error" ? "현황을 불러오지 못했어요. '새로고침'을 눌러 주세요." : "성도별 현황을 불러오는 중입니다…"}</p>`;
-  }
-  const list = s.members || [];
-  if (!list.length) {
-    return `<p class="progress-meta" style="margin:8px 0 0;">아직 통독 기록이 있는 성도님이 없어요.</p>`;
-  }
-  return list.map(m => `
-    <div class="member-row">
-      <div>
-        <div class="member-name">${esc(m.name)}</div>
-        <div class="member-meta">${m.lastUpdated ? "최근 기록 " + esc(fmtUpdated(m.lastUpdated)) : "기록 없음"}</div>
-      </div>
-      <div class="member-count">${Number(m.doneCount) || 0}일 · ${Number(m.pct) || 0}%</div>
-    </div>`).join("");
+/* ── 관리자 대시보드: 통합 회원 디렉터리 (기존 v7 라이브 API 데이터만 재사용) ──
+ * 통독(communityStats.members) · 함께 나누는 기도(communityPrayers: 글·댓글)
+ * · 목회자만 기도제목(pastorPrayers: 목회자 본인 조회 성공 시만, 내용은 노출하지 않고 수치만)
+ * · 공개 묵상 캐시(medDayCache: med_day_XXX) 에서 이름 기준으로 중복을 제거해
+ *   회원별 활동을 한 목록으로 모읍니다. 구분코드(pin)는 어디에도 담지 않습니다. */
+function adminNormName(v) {
+  return String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 }
+
+function buildAdminMemberDirectory() {
+  const map = {};
+  const names = [];
+  function ensure(raw) {
+    const name = adminNormName(raw);
+    if (!name) return null;
+    let rec = map[name];
+    if (!rec) {
+      rec = {
+        name: name, readingDays: 0, readingPct: 0, prayerCount: 0, pastorPrayerCount: 0,
+        commentCount: 0, meditationCount: 0, likesReceived: 0, lastActive: "", sources: [],
+        _readingRows: 0
+      };
+      map[name] = rec;
+      names.push(name);
+    }
+    return rec;
+  }
+  function addSource(rec, label) {
+    if (rec.sources.indexOf(label) < 0) rec.sources.push(label);
+  }
+  function touch(rec, t) {
+    const s = String(t == null ? "" : t).trim();
+    if (s && (!rec.lastActive || s > rec.lastActive)) rec.lastActive = s;
+  }
+
+  // 1) 통독 현황
+  const members = (communityStats && Array.isArray(communityStats.members)) ? communityStats.members : [];
+  for (let i = 0; i < members.length; i++) {
+    const m = members[i];
+    if (!m || typeof m !== "object") continue;
+    const rec = ensure(m.name);
+    if (!rec) continue;
+    const days = Math.max(0, Number(m.doneCount) || 0);
+    rec._readingRows += 1;
+    rec.readingDays += days;
+    rec.readingPct = rec._readingRows > 1
+      ? Math.min(100, Math.round((rec.readingDays / 365) * 100))
+      : Math.max(0, Number(m.pct) || 0);
+    addSource(rec, "통독");
+    touch(rec, m.lastUpdated);
+  }
+
+  // 2) 함께 나누는 기도 — 글 작성자 · 댓글 작성자
+  const prayers = Array.isArray(communityPrayers) ? communityPrayers : [];
+  for (let i = 0; i < prayers.length; i++) {
+    const p = prayers[i];
+    if (!p || typeof p !== "object") continue;
+    const author = ensure(p.name);
+    if (author) {
+      author.prayerCount += 1;
+      author.likesReceived += Math.max(0, Number(p.prayCount) || 0);
+      addSource(author, "기도");
+      touch(author, p.time != null ? p.time : p.createdAt);
+    }
+    const comments = Array.isArray(p.comments) ? p.comments : [];
+    for (let j = 0; j < comments.length; j++) {
+      const c = comments[j];
+      if (!c || typeof c !== "object") continue;
+      const cr = ensure(c.name);
+      if (!cr) continue;
+      cr.commentCount += 1;
+      addSource(cr, "댓글");
+      touch(cr, c.time != null ? c.time : c.createdAt);
+    }
+  }
+
+  // 3) 목회자만 기도제목 — 관리자(목회자) 조회가 성공했을 때만 집계 (제목·내용은 여기 담지 않음)
+  if (pastorPrayersState === "ok" && Array.isArray(pastorPrayers)) {
+    for (let i = 0; i < pastorPrayers.length; i++) {
+      const p = pastorPrayers[i];
+      if (!p || typeof p !== "object") continue;
+      const rec = ensure(p.name);
+      if (!rec) continue;
+      rec.pastorPrayerCount += 1;
+      addSource(rec, "목회자 기도");
+      touch(rec, p.createdAt != null ? p.createdAt : p.time);
+    }
+  }
+
+  // 4) 공개 묵상 캐시 (med_day_XXX) — 홈·통독 탭에서 불러온 공개 묵상
+  const medSeen = {};
+  function addMedList(gid, list) {
+    const g = String(gid == null ? "" : gid);
+    if (g.indexOf(MED_SHARE_PREFIX) !== 0 || !Array.isArray(list)) return;
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (!c || typeof c !== "object") continue;
+      const text = adminNormName(c.text);
+      if (!text) continue;
+      const rec = ensure(c.name);
+      if (!rec) continue;
+      const t = String(c.time != null ? c.time : (c.createdAt != null ? c.createdAt : "")).trim();
+      const sig = g + "\u241F" + rec.name + "\u241F" + t + "\u241F" + text;
+      if (medSeen[sig]) continue;
+      medSeen[sig] = true;
+      rec.meditationCount += 1;
+      addSource(rec, "묵상");
+      touch(rec, t);
+    }
+  }
+  Object.keys(medDayCache || {}).forEach(gid => addMedList(gid, medDayCache[gid]));
+  Object.keys(medShareComments || {}).forEach(day => addMedList(medGuideId(day), medShareComments[day]));
+
+  const list = names.map(n => map[n]);
+  for (let i = 0; i < list.length; i++) delete list[i]._readingRows;
+  list.sort((a, b) => {
+    const ta = a.lastActive || "";
+    const tb = b.lastActive || "";
+    if (ta !== tb) {
+      if (!ta) return 1;
+      if (!tb) return -1;
+      return ta < tb ? 1 : -1;
+    }
+    if (b.readingDays !== a.readingDays) return b.readingDays - a.readingDays;
+    return String(a.name).localeCompare(String(b.name), "ko");
+  });
+  return list;
+}
+
+/* 전체 참여 회원 요약: 총 N명 · 통독 M명 · 기도/묵상 나눔 K명 */
+function adminMemberSummaryHtml(dir) {
+  const list = Array.isArray(dir) ? dir : buildAdminMemberDirectory();
+  if (!list.length && API_URL && !communityStats) {
+    return syncState === "error" ? "불러오지 못했어요" : "불러오는 중…";
+  }
+  const total = list.length;
+  const reading = list.filter(m => (Number(m.readingDays) || 0) > 0).length;
+  const sharing = list.filter(m =>
+    (Number(m.prayerCount) || 0) > 0 || (Number(m.pastorPrayerCount) || 0) > 0 ||
+    (Number(m.commentCount) || 0) > 0 || (Number(m.meditationCount) || 0) > 0
+  ).length;
+  return `총 <b>${total}명</b> · 통독 <b>${reading}명</b> · 기도/묵상 나눔 <b>${sharing}명</b>`;
+}
+
+function adminMemberChipsHtml(m) {
+  const chips = [];
+  const days = Math.max(0, Number(m.readingDays) || 0);
+  if (days > 0) chips.push(`통독 ${days}일 (${Math.max(0, Number(m.readingPct) || 0)}%)`);
+  if ((Number(m.prayerCount) || 0) > 0) chips.push(`기도 ${Number(m.prayerCount)}`);
+  if ((Number(m.pastorPrayerCount) || 0) > 0) chips.push(`목회자 기도 ${Number(m.pastorPrayerCount)}`);
+  if ((Number(m.commentCount) || 0) > 0) chips.push(`댓글 ${Number(m.commentCount)}`);
+  if ((Number(m.meditationCount) || 0) > 0) chips.push(`묵상 ${Number(m.meditationCount)}`);
+  return chips.map(c => `<span class="member-chip">${esc(c)}</span>`).join("");
+}
+
+function memberListHtml(dir) {
+  if (!API_URL) {
+    return `<p class="progress-meta" style="margin:8px 0 0;">구글 시트(Apps Script) 주소를 연결하면 회원 목록이 여기에 실시간으로 표시됩니다.</p>`;
+  }
+  const list = Array.isArray(dir) ? dir : buildAdminMemberDirectory();
+  if (!list.length) {
+    if (!communityStats) {
+      return `<p class="progress-meta" style="margin:8px 0 0;">${syncState === "error" ? "현황을 불러오지 못했어요. '새로고침'을 눌러 주세요." : "회원 현황을 불러오는 중입니다…"}</p>`;
+    }
+    return `<p class="progress-meta" style="margin:8px 0 0;">아직 참여한 성도님이 없습니다.</p>`;
+  }
+  return list.map(m => {
+    const pct = Math.max(0, Math.min(100, Number(m.readingPct) || 0));
+    const hasReading = (Number(m.readingDays) || 0) > 0;
+    return `<div class="member-row admin-member-row" data-member-name="${esc(m.name)}">` +
+      `<div class="member-main">` +
+        `<div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="member-last">${esc(m.lastActive ? fmtUpdated(m.lastActive) : "—")}</span></div>` +
+        `<div class="member-chips">${adminMemberChipsHtml(m)}</div>` +
+        (hasReading ? `<div class="member-bar"><div class="member-bar-fill" style="width:${pct}%"></div></div>` : "") +
+      `</div>` +
+    `</div>`;
+  }).join("");
+}
+
 function adminPrayerSummaryHtml() {
   let online;
   if (prayersState === "ok") {
@@ -5954,6 +6131,8 @@ function renderAdminPastorSection() {
   const el = document.getElementById("admin-pastor-prayers");
   if (!el) return;
   el.innerHTML = adminPastorPrayersHtml();
+  // 목회자만 기도제목 작성자 수도 회원 목록 집계에 포함되므로 응답이 오면 관리자 시트를 갱신
+  if (currentSheet === "admin") rerenderOpenSheet();
 }
 
 async function loadPastorPrayers() {
@@ -6010,6 +6189,7 @@ async function refreshAdminDashboard() {
     if (API_URL) jobs.push(refreshStats());
     if (API_URL) jobs.push(loadCommunityPrayers());
     if (API_URL) jobs.push(loadPastorPrayers());
+    jobs.push(loadHomeMeditation());
     await Promise.all(jobs);
   } finally {
     adminRefreshing = false;
@@ -6020,12 +6200,15 @@ async function refreshAdminDashboard() {
 
 function adminSheetHtml() {
   const s = communityStats;
+  const dir = buildAdminMemberDirectory();
   const summary = s
     ? `참여 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${Number(s.avgPct) || 0}%</b>`
     : (API_URL ? (syncState === "error" ? "불러오지 못했어요" : "불러오는 중…") : "구글 시트 연결 대기");
   return `
     <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">${API_URL ? "성도님들의 실시간 통독 현황입니다. '새로고침'을 누르면 최신 상태로 다시 불러옵니다." : "지금은 로컬 모드로 이 기기에만 저장됩니다."}</p>
     <div class="sheet-kv"><strong>공동체 요약</strong>${summary}</div>
+    <div class="sheet-kv"><strong>전체 참여 회원</strong><span id="admin-member-summary">${adminMemberSummaryHtml(dir)}</span></div>
+    <p class="progress-meta" style="margin:-4px 2px 12px;font-size:12.5px;">통독 체크·기도·댓글·묵상에 참여한 성도님 기준 집계입니다. (구분코드는 표시되지 않습니다.)</p>
     <div class="sheet-kv"><strong>함께 나누는 기도</strong>${adminPrayerSummaryHtml()}</div>
     <p class="progress-meta" style="margin:-4px 2px 12px;font-size:12.5px;">비공개 메모는 성도님 개인 메모라 관리자 화면에도 표시되지 않습니다.</p>
     <div class="sheet-kv"><strong>개인 통독 체크</strong>${countDone()}일 / 365일 완료</div>
@@ -6036,9 +6219,10 @@ function adminSheetHtml() {
     <p class="pastor-prayer-note">'목회자만'으로 전달된 기도제목만 최신순으로 보입니다.</p>
     <div id="admin-pastor-prayers">${adminPastorPrayersHtml()}</div>
     <div class="sheet-head" style="margin:16px 0 2px;">
-      <h4 style="margin:0;font-size:15.5px;font-weight:700;">성도별 통독 현황</h4>
+      <h4 id="admin-member-heading" style="margin:0;font-size:15.5px;font-weight:700;">회원 목록 (${dir.length}명)</h4>
     </div>
-    <div id="admin-member-list">${memberListHtml()}</div>`;
+    <div id="admin-member-list">${memberListHtml(dir)}</div>
+    <p class="progress-meta" style="margin:8px 2px 0;font-size:12.5px;">이름만 등록하고 아직 활동하지 않은 분은 집계되지 않습니다.</p>`;
 }
 function identitySheetHtml() {
   const me = getMe();
