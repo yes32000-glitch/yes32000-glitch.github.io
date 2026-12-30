@@ -523,6 +523,40 @@ input[type=month]{min-height:35px}
   body.donor-receipt-open .dr-foot{font-size:7.5pt}
   body.donor-receipt-open .dr-tbl,body.donor-receipt-open .dr-sign{page-break-inside:avoid}
 }
+/* ---------- v6: 보고서 항목 클릭 드릴다운 · 인라인 메모 수정 ---------- */
+.rg-drillbtn{display:flex;width:100%;border:0;border-top:1px solid #EEF2F7;background:#fff;text-align:left;align-items:center;cursor:pointer;font-family:inherit}
+.rg-drillbtn:active{background:#F3F8FE}
+.rg-drillbtn.open{background:#F1F7FF}
+.rg-drillbtn .rd-name{flex:1;min-width:0;display:flex;align-items:center;gap:4px;color:#26374E;font-weight:700;font-size:11.5px;word-break:break-all}
+.rg-count{font-size:10.5px;font-weight:800;color:#5B6E85;white-space:nowrap}
+.rd-chev{width:10px;height:10px;flex-shrink:0;color:#8A9CB2;transition:transform .15s}
+.rg-drillbtn.open .rd-chev{transform:rotate(90deg);color:var(--blue)}
+.rg-drillbtn b{font-weight:900;white-space:nowrap;color:#13233A;letter-spacing:-.2px}
+.rd-panel{border-top:1px solid #DCE7F4;background:#F7FAFE;padding:6px 8px 7px}
+.rd-item{background:#fff;border:1px solid #E1EAF4;border-radius:9px;padding:6px 7px 5px}
+.rd-item+.rd-item{margin-top:5px}
+.rd-top{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.rd-date{font-size:11px;font-weight:900;color:#17273E;white-space:nowrap}
+.rd-acc{font-size:10px;font-weight:800;color:#51647C;background:#F1F5FA;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.rd-donor{font-size:10px;font-weight:800;color:#8A5A00;background:#FFF1DC;border-radius:5px;padding:1px 5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rd-amt{margin-left:auto;font-size:12px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;color:#13233A}
+.rd-amt.neg{color:var(--red)}
+.rd-memo{display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap}
+.rd-mlabel{flex-shrink:0;font-size:9.5px;font-weight:900;color:#5B6E85;background:#EEF3F8;border-radius:5px;padding:1px 5px}
+.rd-mtext{flex:1;min-width:0;font-size:11px;font-weight:700;color:#26374E;word-break:break-all}
+.rd-nomemo{color:#98A8BB;font-weight:700}
+.rd-acts{display:flex;align-items:center;gap:2px;margin-left:auto;flex-shrink:0}
+.rd-memobtn{padding:5px 8px}
+.rd-allbtn{font-size:10.5px;padding:6px 3px;white-space:nowrap}
+.rd-edit{display:flex;gap:4px;margin-top:5px}
+.rd-edit.hidden{display:none!important}
+.rd-input{flex:1;min-width:0;font-size:16px;font-weight:700;padding:8px 9px;border:2px solid #2E86E8;border-radius:9px;background:#F4F9FF;color:#12243C;-webkit-appearance:none;appearance:none}
+.rd-input:focus{outline:none;border-color:#1A6FE0;background:#fff;box-shadow:0 0 0 3px rgba(46,134,232,.18)}
+.rd-save{border:0;border-radius:9px;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:0 11px;white-space:nowrap}
+.rd-cancel{border:1px solid #C9D5E3;border-radius:9px;background:#fff;color:#3B4C63;font-size:12px;font-weight:800;padding:0 10px;white-space:nowrap}
+.rd-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;padding:0 2px;font-size:10px;font-weight:800;color:#51647C}
+.rd-empty{font-size:11px;color:var(--muted);text-align:center;padding:4px}
+@media print{.rd-panel,.rd-edit,.rd-chev,.rg-count{display:none!important}}
 </style>
 </head>
 <body>
@@ -2842,7 +2876,7 @@ function screenTableHtml(type,m){
     h+=reportGroupHtml('income','전월 이월금',m.carryTotal,carryRows);
   }
   m.groups[type].forEach(function(g){
-    var rows=g.items.map(function(it){return reportRowHtml(it.name,it.amount)}).join('');
+    var rows=g.items.map(function(it){return drillRowHtml(type,m.ym,it.name,it.amount)}).join('');
     h+=reportGroupHtml(type,g.label,g.subtotal,rows);
   });
   if(!m.groups[type].length){
@@ -3342,6 +3376,138 @@ function bindDonorActions(){
   });
 }
 
+/* =========================================================
+   v6 — 보고서 항목 클릭 드릴다운 · 인라인 메모 수정
+   · 수입·지출 표의 세부 항목 행을 누르면 그 달의 개별 거래가 날짜순으로 펼쳐짐
+   · 거래별 메모를 그 자리에서 고쳐 저장 (localStorage + 구글 시트 tx_edit)
+   · 인쇄(@media print)에는 펼침 패널·메모 입력칸·건수 화살표 숨김
+   ========================================================= */
+var repDrillOpen={};   /* "ym|type|category" → true */
+function drillKey(ym,type,cat){return String(ym)+'|'+String(type)+'|'+String(cat)}
+function drillTxList(ym,type,cat){
+  var out=db.transactions.filter(function(t){
+    return String(t.date||'').slice(0,7)===String(ym)&&t.type===type&&String(t.category==null?'':t.category)===String(cat);
+  });
+  out.sort(function(a,b){
+    var da=String(a.date||''),db2=String(b.date||'');
+    if(da!==db2)return da<db2?-1:1;
+    return (Number(a.id)||0)-(Number(b.id)||0);
+  });
+  return out;
+}
+function drillRowHtml(type,ym,name,amount){
+  var key=drillKey(ym,type,name);
+  var open=!!repDrillOpen[key];
+  var list=drillTxList(ym,type,name);
+  var h='<button type="button" class="rg-row rg-drillbtn'+(open?' open':'')+'" data-rdtoggle="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+
+    '<span class="rd-name">'+esc(name)+'<span class="rg-count">('+list.length+'건)</span>'+
+    '<svg class="rd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>'+
+    '<b>'+esc(won(amount))+'</b></button>';
+  if(open)h+=drillPanelHtml(type,ym,name,list);
+  return h;
+}
+function drillPanelHtml(type,ym,name,list){
+  var h='<div class="rd-panel" data-rdpanel="'+esc(drillKey(ym,type,name))+'">';
+  if(!list.length){h+='<div class="rd-empty">이 항목의 거래가 없습니다.</div>';}
+  else{h+='<div class="rd-list">'+list.map(function(t){return drillItemHtml(type,t)}).join('')+'</div>';}
+  var sum=0;list.forEach(function(t){sum+=num(t.amount)});
+  h+='<div class="rd-foot"><span>'+list.length+'건</span><span>합계 '+esc(won(sum))+'</span></div>';
+  return h+'</div>';
+}
+function drillItemHtml(type,t){
+  var id=esc(String(t.id));
+  var memo=String(t.memo==null?'':t.memo);
+  var memoHtml=memo?'<span class="rd-mtext" data-rdmemotext>'+esc(memo)+'</span>':'<span class="rd-mtext rd-nomemo" data-rdmemotext>메모 없음</span>';
+  var donor=(type==='income'&&String(t.donor||'').trim())?'<span class="rd-donor">🙏 '+esc(String(t.donor).trim())+'</span>':'';
+  var neg=num(t.amount)<0?' neg':'';
+  return '<div class="rd-item" data-rdtx="'+id+'">'+
+    '<div class="rd-top"><span class="rd-date">'+esc(fmtMd(t.date))+'</span><span class="rd-acc">'+esc(names[t.account]||t.account||'')+'</span>'+donor+
+    '<b class="rd-amt'+neg+'">'+esc(won(t.amount))+'</b></div>'+
+    '<div class="rd-memo"><span class="rd-mlabel">메모</span>'+memoHtml+
+    '<span class="rd-acts"><button type="button" class="mini rd-memobtn" data-rdmemo="'+id+'">📝 메모</button>'+
+    '<button type="button" class="linkbtn rd-allbtn" data-rdedit="'+id+'">전체 수정</button></span></div>'+
+    '<div class="rd-edit hidden" data-rdeditbox="'+id+'">'+
+    '<input type="text" class="rd-input" data-rdinput="'+id+'" maxlength="200" value="'+esc(memo)+'" placeholder="메모 입력" autocomplete="off" aria-label="메모">'+
+    '<button type="button" class="rd-save" data-rdsave="'+id+'">저장</button>'+
+    '<button type="button" class="rd-cancel" data-rdcancel="'+id+'">취소</button></div>'+
+    '</div>';
+}
+function toggleReportDrill(key){
+  if(!key)return false;
+  if(repDrillOpen[key])delete repDrillOpen[key];else repDrillOpen[key]=true;
+  renderReport();
+  return true;
+}
+function rdEditBox(id){
+  var boxes=document.querySelectorAll('[data-rdeditbox]');
+  for(var i=0;i<boxes.length;i++){if(boxes[i].getAttribute('data-rdeditbox')===String(id))return boxes[i]}
+  return null;
+}
+function closeReportMemoEdit(id){
+  var box=rdEditBox(id);if(!box)return;
+  box.classList.add('hidden');
+  var tx=findTx(id);var inp=box.querySelector('[data-rdinput]');
+  if(inp&&tx)inp.value=String(tx.memo==null?'':tx.memo);
+}
+function openReportMemoEdit(id){
+  var tx=findTx(id);if(!tx)return false;
+  var boxes=document.querySelectorAll('[data-rdeditbox]');
+  for(var i=0;i<boxes.length;i++){
+    if(boxes[i].getAttribute('data-rdeditbox')!==String(id))boxes[i].classList.add('hidden');
+  }
+  var box=rdEditBox(id);if(!box)return false;
+  var inp=box.querySelector('[data-rdinput]');
+  if(inp)inp.value=String(tx.memo==null?'':tx.memo);
+  box.classList.remove('hidden');
+  if(inp){try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
+  return true;
+}
+function cloudTxMemoSave(tx){
+  if(!cloudEnabled())return;
+  cloudSend({action:'tx_edit',tx:cloudTxPayload(tx)});
+}
+function saveReportMemo(id){
+  var tx=findTx(id);if(!tx)return false;
+  var box=rdEditBox(id);if(!box)return false;
+  var inp=box.querySelector('[data-rdinput]');
+  var memo=String(inp?inp.value:'').trim();
+  if(memo===String(tx.memo==null?'':tx.memo)){closeReportMemoEdit(id);return true}
+  tx.memo=memo;
+  if(!save())return false;
+  cloudTxMemoSave(tx);
+  toast('메모를 저장했습니다.');
+  return true;
+}
+function onReportDrillClick(e){
+  var t=e&&e.target;if(!t||!t.closest)return;
+  var tg=t.closest('[data-rdtoggle]');
+  if(tg){e.preventDefault();toggleReportDrill(tg.getAttribute('data-rdtoggle'));return}
+  var mb=t.closest('[data-rdmemo]');
+  if(mb){e.preventDefault();openReportMemoEdit(mb.getAttribute('data-rdmemo'));return}
+  var sb=t.closest('[data-rdsave]');
+  if(sb){e.preventDefault();saveReportMemo(sb.getAttribute('data-rdsave'));return}
+  var cb=t.closest('[data-rdcancel]');
+  if(cb){e.preventDefault();closeReportMemoEdit(cb.getAttribute('data-rdcancel'));return}
+  var ed=t.closest('[data-rdedit]');
+  if(ed){e.preventDefault();startEditTx(ed.getAttribute('data-rdedit'));return}
+}
+function onReportDrillKey(e){
+  var t=e&&e.target;if(!t||!t.getAttribute)return;
+  var id=t.getAttribute('data-rdinput');
+  if(!id)return;
+  if(e.key==='Enter'){e.preventDefault();saveReportMemo(id)}
+  else if(e.key==='Escape'){e.preventDefault();closeReportMemoEdit(id)}
+}
+function bindReportDrill(){
+  ['repIncomeTable','repExpenseTable'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    if(el.getAttribute('data-rdbound'))return;
+    el.setAttribute('data-rdbound','1');
+    el.addEventListener('click',onReportDrillClick);
+    el.addEventListener('keydown',onReportDrillKey);
+  });
+}
+
 /* ---------- 탭 / 이벤트 ---------- */
 var topTabBtns=[],bottomTabBtns=[];
 function show(id){
@@ -3492,6 +3658,7 @@ function bindStatic(){
   on('formalModal','click',function(e){if(e&&e.target===$('formalModal'))closeFormalPreview()});
   bindReportActions();
   bindDonorActions();
+  bindReportDrill();
 }
 function boot(){
   ['inDate','outDate','trDate'].forEach(function(id){var el=$(id);if(el&&!el.value)el.value=today()});
@@ -3550,6 +3717,8 @@ if(typeof window!=='undefined'){
     isDonationCat:isDonationCat,donorSummary:donorSummary,donationReceiptHtml:donationReceiptHtml,openDonationReceipt:openDonationReceipt,closeDonationReceipt:closeDonationReceipt,
     cloudTxPayload:cloudTxPayload,DONOR_NONE:DONOR_NONE,ORG_KEY:ORG_KEY,getDonorOrg:function(){return donorOrg},
     DONOR_MEM_KEY:DONOR_MEM_KEY,getDonorMem:function(){return donorMem},applyDonorMem:applyDonorMem,rebuildDonorMem:rebuildDonorMem,
+    drillKey:drillKey,drillTxList:drillTxList,drillRowHtml:drillRowHtml,drillPanelHtml:drillPanelHtml,toggleReportDrill:toggleReportDrill,
+    openReportMemoEdit:openReportMemoEdit,closeReportMemoEdit:closeReportMemoEdit,saveReportMemo:saveReportMemo,getRepDrillOpen:function(){return repDrillOpen},
     PHOTO_DB:PHOTO_DB,PHOTO_STORE:PHOTO_STORE,photoSupported:photoSupported,photosOf:photosOf,savePhotos:savePhotos,removePhotos:removePhotos,clearAllPhotos:clearAllPhotos,loadPhotoCache:loadPhotoCache,compressedMax:1280,
     openLightbox:openLightbox,closeLightbox:closeLightbox,deleteLightboxPhoto:deleteLightboxPhoto
   };
