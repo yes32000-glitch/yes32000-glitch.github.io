@@ -7143,9 +7143,11 @@ function memberBirthLineHtml(m) {
   return `<div class="member-birth">생년월일 ${b ? esc(b) : "미등록"}</div>`;
 }
 
-/* 관리자 본인(현재 로그인한 관리자와 같은 이름·isAdmin) 행에는 강제 탈퇴 버튼을 숨깁니다. */
+/* 관리자 본인(현재 로그인한 관리자와 같은 이름·isAdmin) 행에는 강제 탈퇴 버튼을 숨깁니다.
+ * v9 서버에서 회원으로 로그인한 상태(authState === "member")에서만 보입니다. (v8 서버 호환 모드에서는 숨김) */
 function canKickMember(m) {
   if (!m) return false;
+  if (authState !== "member") return false;
   if (String(m.status || "활성") !== "활성") return false;
   if (m.isAdmin === true) return false;
   const me = getMe();
