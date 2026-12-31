@@ -559,6 +559,21 @@ html, body {
 }
 .blog-card:active { transform: scale(0.98); }
 .blog-card + .blog-card { margin-top: 10px; }
+.blog-card-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.blog-card-btn .blog-title,
+.blog-card-btn .blog-sub { display: block; }
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+}
+.share-btn .glyph { width: 18px; height: 18px; }
 .blog-icon {
   width: 46px;
   height: 46px;
@@ -2442,6 +2457,7 @@ html, body {
   <symbol id="glyph-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
   <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="glyph-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="glyph-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></symbol>
   <symbol id="glyph-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 </svg>
@@ -2640,6 +2656,21 @@ html, body {
       <svg class="glyph blog-arrow" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
     </a>
 
+    <button type="button" class="blog-card blog-card-btn" onclick="shareBibleApp()">
+      <span class="blog-icon">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+          <path d="m16 6-4-4-4 4"></path>
+          <path d="M12 2v13"></path>
+        </svg>
+      </span>
+      <span class="blog-body">
+        <span class="blog-title">앱 공유하기</span>
+        <span class="blog-sub">카카오톡 · 문자로 성도님께 보내기</span>
+      </span>
+      <svg class="glyph blog-arrow" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
+    </button>
+
     <button class="admin-card" onclick="openSheet('admin')">
       <div class="admin-left">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
@@ -2825,6 +2856,18 @@ html, body {
         <span class="info-item-label">통독 계획</span>
         <span class="info-item-val">구약 + 신약 365일</span>
       </div>
+    </div>
+
+    <div class="reading-card" style="margin-top:14px;">
+      <div class="progress-head">
+        <span class="progress-label">앱 공유하기</span>
+        <span class="day-pill">한빛 말씀동행 365</span>
+      </div>
+      <p class="progress-meta" style="margin-bottom:12px;">카카오톡이나 문자로 성도님께 앱 주소를 보낼 수 있어요. 받은 분은 링크를 눌러 바로 시작할 수 있습니다.</p>
+      <button type="button" class="outline-btn share-btn" onclick="shareBibleApp()">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>
+        <span>앱 공유하기</span>
+      </button>
     </div>
   </section>
 </div>
@@ -5718,6 +5761,42 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 let toastTimer = null;
+/* ── 앱 공유하기 — 카카오톡·문자 등 시스템 공유 시트, 미지원이면 주소 복사 ── */
+const BIBLE_APP_SHARE_URL = "https://yes32000-glitch.github.io/hanbit-bible-365/";
+const BIBLE_APP_SHARE_TITLE = "한빛 말씀동행 365";
+const BIBLE_APP_SHARE_TEXT = "한빛교회와 함께 365일 성경 1독을 이어가는 말씀동행 앱입니다.";
+function shareBibleApp() {
+  const copyFallback = () => {
+    const done = () => showToast("공유 링크를 복사했습니다. 카톡이나 문자에 붙여넣어 보내세요.");
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(BIBLE_APP_SHARE_URL).then(done).catch(() => fallbackCopy(BIBLE_APP_SHARE_URL, done));
+      } else {
+        fallbackCopy(BIBLE_APP_SHARE_URL, done);
+      }
+    } catch (e) {
+      fallbackCopy(BIBLE_APP_SHARE_URL, done);
+    }
+  };
+  if (typeof navigator.share === "function") {
+    let result;
+    try {
+      result = navigator.share({ title: BIBLE_APP_SHARE_TITLE, text: BIBLE_APP_SHARE_TEXT, url: BIBLE_APP_SHARE_URL });
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      copyFallback();
+      return;
+    }
+    if (result && typeof result.then === "function") {
+      result.catch(err => {
+        if (err && err.name === "AbortError") return;
+        copyFallback();
+      });
+    }
+    return;
+  }
+  copyFallback();
+}
 function copyAccount(num, bank) {
   const done = () => showToast(`${bank} 계좌번호를 복사했어요!`);
   if (navigator.clipboard && navigator.clipboard.writeText) {
