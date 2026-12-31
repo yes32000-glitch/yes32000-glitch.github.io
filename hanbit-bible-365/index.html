@@ -3336,6 +3336,19 @@ function countDone() {
   return c;
 }
 
+// 진행률(%) 공통 규칙 — 소수점 한 자리 표시 (0일 → 0%, 365일 → 100%)
+//  1일 → 0.3%, 2일 → 0.5%, 10일 → 2.7%, 183일 → 50.1%, 364일 → 99.7%
+function pctFromDays(days) {
+  const d = Math.max(0, Math.min(365, Number(days) || 0));
+  return (d / 365) * 100;
+}
+function formatPct(days) {
+  const d = Number(days) || 0;
+  if (d <= 0) return "0%";
+  if (d >= 365) return "100%";
+  return pctFromDays(d).toFixed(1) + "%";
+}
+
 let selectedDay = 1;
 let calMonth = 0; // 0 = Jan 2027
 
@@ -3343,7 +3356,8 @@ function pad3(n) { return String(n).padStart(3, "0"); }
 
 function renderAll() {
   const doneCount = countDone();
-  const pct = Math.round((doneCount / 365) * 100);
+  const pctText = formatPct(doneCount);
+  const pctWidth = Math.min(100, Math.max(0, pctFromDays(doneCount))) + "%";
   const todayItem = PLAN[(getTodayDayNumber() || 1) - 1];
 
   // Home
@@ -3351,8 +3365,8 @@ function renderAll() {
   document.getElementById("home-reading-date").textContent = `${todayItem.dateLabel} · 오늘의 말씀`;
   document.getElementById("home-passage").textContent = todayItem.passage;
   document.getElementById("home-theme").textContent = todayItem.theme;
-  document.getElementById("home-pct").textContent = pct + "%";
-  document.getElementById("home-progress-fill").style.width = pct + "%";
+  document.getElementById("home-pct").textContent = pctText;
+  document.getElementById("home-progress-fill").style.width = pctWidth;
   document.getElementById("home-progress-meta").textContent = `${doneCount}일 완료 · 365일 전체`;
 
   const homeBtn = document.getElementById("home-read-btn");
@@ -3413,9 +3427,9 @@ function renderAll() {
   // Profile
   document.getElementById("stat-done").textContent = doneCount;
   document.getElementById("stat-left").textContent = 365 - doneCount;
-  document.getElementById("stat-pct").textContent = pct + "%";
-  document.getElementById("profile-pct").textContent = pct + "%";
-  document.getElementById("profile-progress-fill").style.width = pct + "%";
+  document.getElementById("stat-pct").textContent = pctText;
+  document.getElementById("profile-pct").textContent = pctText;
+  document.getElementById("profile-progress-fill").style.width = pctWidth;
 }
 
 function renderCalendar() {
@@ -6867,6 +6881,29 @@ function communityNote() {
     ? `오늘은 2027년 통독 ${s.todayDay}일차입니다. · ${fmtUpdated(s.updatedAt)} 기준`
     : `함께 읽은 말씀의 실시간 현황입니다. · ${fmtUpdated(s.updatedAt)} 기준`;
 }
+/* ── 공동체 평균 진행률 ──
+ * stats 응답의 members[].doneCount(회원별 완료 일수) 합계로 소수점 한 자리 평균을 계산합니다.
+ * 멤버 배열이 없는 응답이면 서버가 준 정수 avgPct를 그대로 표시합니다. */
+function communityAvgDays(s) {
+  const members = s && Array.isArray(s.members) ? s.members : [];
+  if (!members.length) return null;
+  let total = 0;
+  for (let i = 0; i < members.length; i++) {
+    total += Math.max(0, Number(members[i] && members[i].doneCount) || 0);
+  }
+  return total / members.length;
+}
+function communityAvgText(s) {
+  if (!s) return "--%";
+  const avgDays = communityAvgDays(s);
+  return avgDays == null ? `${Number(s.avgPct) || 0}%` : formatPct(avgDays);
+}
+function communityAvgWidth(s) {
+  if (!s) return "0%";
+  const avgDays = communityAvgDays(s);
+  const pct = avgDays == null ? Math.max(0, Math.min(100, Number(s.avgPct) || 0)) : pctFromDays(avgDays);
+  return pct + "%";
+}
 function communitySheetHtml() {
   const s = communityStats;
   return `
@@ -6874,7 +6911,7 @@ function communitySheetHtml() {
     <div class="community-stats" style="grid-template-columns:repeat(3,1fr);">
       <div class="community-stat"><span>참여 성도</span><strong style="font-size:19px;">${s ? s.totalMembers + "명" : "--명"}</strong></div>
       <div class="community-stat"><span>오늘 완료</span><strong style="font-size:19px;">${s ? s.todayDoneCount + "명" : "--명"}</strong></div>
-      <div class="community-stat"><span>평균 진행률</span><strong style="font-size:19px;">${s ? s.avgPct + "%" : "--%"}</strong></div>
+      <div class="community-stat"><span>평균 진행률</span><strong style="font-size:19px;">${communityAvgText(s)}</strong></div>
     </div>
     <p class="progress-meta" style="margin-bottom:14px;">${esc(communityNote())}</p>
     <button class="outline-btn" onclick="openSheet('identity')">${hasIdentity() ? "내 이름 · 구분코드 변경" : "내 이름 · 구분코드 설정"}</button>
@@ -6927,9 +6964,7 @@ function buildMemberDirectory(opts) {
     const days = Math.max(0, Number(m.doneCount) || 0);
     rec._readingRows += 1;
     rec.readingDays += days;
-    rec.readingPct = rec._readingRows > 1
-      ? Math.min(100, Math.round((rec.readingDays / 365) * 100))
-      : Math.max(0, Number(m.pct) || 0);
+    rec.readingPct = Math.round(pctFromDays(rec.readingDays) * 10) / 10;
     addSource(rec, "통독");
     touch(rec, m.lastUpdated);
   }
@@ -7094,7 +7129,7 @@ function adminMemberSummaryHtml(dir) {
 function adminMemberChipsHtml(m) {
   const chips = [];
   const days = Math.max(0, Number(m.readingDays) || 0);
-  if (days > 0) chips.push(`통독 ${days}일 (${Math.max(0, Number(m.readingPct) || 0)}%)`);
+  if (days > 0) chips.push(`통독 ${days}일 (${formatPct(days)})`);
   if ((Number(m.prayerCount) || 0) > 0) chips.push(`기도 ${Number(m.prayerCount)}`);
   if ((Number(m.pastorPrayerCount) || 0) > 0) chips.push(`목회자 기도 ${Number(m.pastorPrayerCount)}`);
   if ((Number(m.commentCount) || 0) > 0) chips.push(`댓글 ${Number(m.commentCount)}`);
@@ -7114,7 +7149,7 @@ function memberListHtml(dir) {
     return `<p class="progress-meta" style="margin:8px 0 0;">아직 참여한 성도님이 없습니다.</p>`;
   }
   return list.map(m => {
-    const pct = Math.max(0, Math.min(100, Number(m.readingPct) || 0));
+    const pct = pctFromDays(m.readingDays);
     const hasReading = (Number(m.readingDays) || 0) > 0;
     return `<div class="member-row admin-member-row" data-member-name="${esc(m.name)}">` +
       `<div class="member-main">` +
@@ -7140,7 +7175,7 @@ let membersRequestSeq = 0;
 function serverMemberChipsHtml(m) {
   const chips = [];
   const days = Math.max(0, Number(m.readingDays) || 0);
-  if (days > 0) chips.push(`통독 ${days}일 (${Math.max(0, Number(m.readingPct) || 0)}%)`);
+  if (days > 0) chips.push(`통독 ${days}일 (${formatPct(days)})`);
   if ((Number(m.prayerCount) || 0) > 0) chips.push(`기도 ${Number(m.prayerCount)}`);
   if ((Number(m.commentCount) || 0) > 0) chips.push(`댓글 ${Number(m.commentCount)}`);
   if ((Number(m.meditationCount) || 0) > 0) chips.push(`묵상 ${Number(m.meditationCount)}`);
@@ -7166,7 +7201,7 @@ function canKickMember(m) {
 }
 
 function serverMemberRowHtml(m) {
-  const pct = Math.max(0, Math.min(100, Number(m.readingPct) || 0));
+  const pct = pctFromDays(m.readingDays);
   const hasReading = (Number(m.readingDays) || 0) > 0;
   const joined = m.joinedAt ? fmtUpdated(m.joinedAt) : "—";
   const key = String(m.memberKey || "");
@@ -7451,7 +7486,7 @@ function adminSheetHtml() {
   const s = communityStats;
   const dir = buildAdminMemberDirectory();
   const summary = s
-    ? `참여 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${Number(s.avgPct) || 0}%</b>`
+    ? `참여 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${communityAvgText(s)}</b>`
     : (API_URL ? (syncState === "error" ? "불러오지 못했어요" : "불러오는 중…") : "구글 시트 연결 대기");
   // 회원 명단 (v8): 서버 응답이 ok 이면 회원명단 + 기존 활동자 합산 목록, 아니면 기존 회원 목록으로 폴백
   const memberTitle = membersState === "ok"
@@ -7501,9 +7536,9 @@ function updateCommunityUI() {
   const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
   setText("community-members", s ? `${Number(s.totalMembers) || 0}명` : "--명");
   setText("community-today", s ? `${Number(s.todayDoneCount) || 0}명` : "--명");
-  setText("community-pct", s ? `${Number(s.avgPct) || 0}%` : "--%");
+  setText("community-pct", communityAvgText(s));
   const fill = document.getElementById("community-fill");
-  if (fill) fill.style.width = (s ? Math.max(0, Math.min(100, Number(s.avgPct) || 0)) : 0) + "%";
+  if (fill) fill.style.width = communityAvgWidth(s);
   setText("community-note", communityNote());
   renderPrayerPreview();
   updateHomeMemberTotal();
