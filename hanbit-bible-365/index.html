@@ -3496,6 +3496,8 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: "instant" });
   if (tab === "calendar") renderCalendar();
   if (tab === "read") renderMeditationUi(false);
+  currentTab = tab;
+  hb365HistorySync();
 }
 
 function getPrayers() {
@@ -3787,6 +3789,7 @@ function openPhotoLightbox(url) {
   img.src = u;
   box.classList.add("open");
   if (box.setAttribute) box.setAttribute("aria-hidden", "false");
+  hb365HistorySync();
 }
 
 function closePhotoLightbox() {
@@ -3797,6 +3800,7 @@ function closePhotoLightbox() {
   if (box.setAttribute) box.setAttribute("aria-hidden", "true");
   if (img && img.removeAttribute) img.removeAttribute("src");
   else if (img) img.src = "";
+  hb365HistorySync();
 }
 
 function saveLocalPrayer(text, scope, timeLabel, pending) {
@@ -5967,6 +5971,7 @@ function openSheet(kind) {
     SMALL_GROUP_GUIDES.forEach(g => loadSmallGroupComments(smallGroupGuideKey(g)));
   }
   if (kind === "news" && API_URL) loadChurchNews();
+  hb365HistorySync();
 }
 
 function closeSheet() {
@@ -5983,6 +5988,7 @@ function closeSheet() {
     markPrayersSeen();
     refreshPrayerBadges();
   }
+  hb365HistorySync();
 }
 
 /* ============================================================
@@ -6252,12 +6258,14 @@ function showGate(tab, message) {
   if (tab === "signup" || tab === "login") gateTab = tab;
   renderGate();
   if (message) showGateError(message);
+  hb365HistorySync();
 }
 function hideGate() {
   const gate = document.getElementById("login-gate");
   if (!gate) return;
   gate.hidden = true;
   if (gate.setAttribute) gate.setAttribute("aria-hidden", "true");
+  hb365HistorySync();
 }
 function showGateError(msg) {
   const el = document.getElementById("gate-error");
@@ -6627,6 +6635,7 @@ function showConfirm(opts) {
   confirmAction = typeof o.action === "function" ? o.action : null;
   confirmBusy = false;
   bg.classList.add("open");
+  hb365HistorySync();
 }
 function closeConfirm() {
   confirmSeq++;
@@ -6634,6 +6643,7 @@ function closeConfirm() {
   if (bg) bg.classList.remove("open");
   confirmAction = null;
   confirmBusy = false;
+  hb365HistorySync();
 }
 function cancelConfirm() {
   if (confirmBusy) return;
@@ -7592,8 +7602,119 @@ async function sendPrayer(text, scope, timeLabel, photos) {
 }
 
 /* ============================================================
+ *  뒤로가기 (안드로이드·브라우저 back) — 열린 창 → 시트 → 홈 탭
+ *   · 앱 안에 닫을 것이 있을 때만 history state를 하나 쌓아 두고(가드),
+ *     뒤로가기(popstate)가 오면 가장 위 레이어부터 하나씩 닫습니다.
+ *   · × 버튼·배경 터치로 직접 닫았을 때는 쌓아 둔 가드를 history.back()으로
+ *     걷어내 유령 뒤로가기가 남지 않게 합니다. (popstate 처리 중 재호출 금지)
+ *   · 입장 게이트가 화면을 막고 있으면 가드를 두지 않아 뒤로가기로 우회되지 않습니다.
+ * ============================================================ */
+let currentTab = "home";          // 지금 보이는 하단 탭 (home | read | calendar | profile)
+let hb365GuardArmed = false;      // 지금 history entry가 우리가 쌓은 가드인지
+let hb365BackSuppress = 0;        // 직접 닫으며 부른 history.back()의 popstate를 무시하는 횟수
+let hb365PopHandling = false;     // popstate 처리 중 history.back() 재호출(루프) 방지
+let hb365HistoryOk = (function () {
+  try {
+    return typeof history !== "undefined" && !!history &&
+      typeof history.pushState === "function" && typeof history.back === "function";
+  } catch (e) { return false; }
+})();
+
+function hb365IsOurState(st) {
+  return !!(st && typeof st === "object" && st.hb365Back === true);
+}
+function hb365GateOpen() {
+  const g = document.getElementById("login-gate");
+  return !!(g && !g.hidden);
+}
+function hb365ConfirmOpen() {
+  const bg = document.getElementById("confirm-backdrop");
+  return !!(bg && bg.classList && bg.classList.contains("open"));
+}
+function hb365LightboxOpen() {
+  const box = document.getElementById("photo-lightbox");
+  return !!(box && box.classList && box.classList.contains("open"));
+}
+function hb365SheetOpen() {
+  const bg = document.getElementById("sheet-backdrop");
+  return !!(bg && bg.classList && bg.classList.contains("open"));
+}
+/* 뒤로가기로 닫을 레이어가 남아 있는지 (게이트가 떠 있으면 없음) */
+function hb365HasLayer() {
+  if (hb365GateOpen()) return false;
+  return hb365LightboxOpen() || hb365ConfirmOpen() || hb365SheetOpen() || currentTab !== "home";
+}
+function hb365ArmGuard() {
+  if (!hb365HistoryOk || hb365GuardArmed) return;
+  try {
+    history.pushState({ hb365Back: true }, "");
+    hb365GuardArmed = true;
+  } catch (e) {}
+}
+/* UI로 직접 닫았을 때만: 쌓아 둔 가드 하나를 걷어냅니다. */
+function hb365DisarmGuard() {
+  if (!hb365HistoryOk || !hb365GuardArmed) return;
+  if (hb365PopHandling) return;
+  hb365GuardArmed = false;
+  hb365BackSuppress++;
+  try { history.back(); }
+  catch (e) { hb365BackSuppress = Math.max(0, hb365BackSuppress - 1); }
+}
+/* 열린 레이어 상태에 맞춰 가드(history state)를 하나만 유지 */
+function hb365HistorySync() {
+  if (!hb365HistoryOk) return;
+  if (hb365PopHandling) return;
+  if (hb365GateOpen()) {
+    if (hb365GuardArmed) hb365DisarmGuard();
+    return;
+  }
+  if (hb365HasLayer()) hb365ArmGuard();
+  else if (hb365GuardArmed) hb365DisarmGuard();
+}
+/* 뒤로가기: 라이트박스 → 확인 모달 → 시트 → 홈 탭 순서로 하나씩 닫음 */
+function hb365OnPopState(e) {
+  const st = (e && typeof e === "object") ? e.state : null;
+  hb365GuardArmed = hb365IsOurState(st);
+  if (hb365BackSuppress > 0) {
+    // × 버튼 등으로 직접 닫으며 걷어낸 가드가 도착함 → 상태만 다시 맞춤
+    hb365BackSuppress--;
+    hb365HistorySync();
+    return;
+  }
+  if (hb365GateOpen()) {
+    // 게이트 화면에서는 그대로 유지 (뒤로가기로 게이트가 닫히거나 빈 화면이 되지 않음)
+    return;
+  }
+  hb365PopHandling = true;
+  try {
+    if (hb365LightboxOpen()) {
+      closePhotoLightbox();
+    } else if (hb365ConfirmOpen()) {
+      if (!confirmBusy) cancelConfirm();
+    } else if (hb365SheetOpen()) {
+      closeSheet();
+    } else if (currentTab !== "home") {
+      switchTab("home");
+    }
+    // 홈 탭이고 열린 것도 없으면 기본 뒤로가기(앱 나가기) 그대로
+  } finally {
+    hb365PopHandling = false;
+  }
+  if (!hb365GateOpen() && hb365HasLayer()) hb365ArmGuard();
+}
+function hb365HistoryInit() {
+  if (!hb365HistoryOk) return;
+  try { hb365GuardArmed = hb365IsOurState(history.state); } catch (e) { hb365GuardArmed = false; }
+  if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
+    window.addEventListener("popstate", hb365OnPopState);
+  }
+  hb365HistorySync();
+}
+
+/* ============================================================
  *  시작
  * ============================================================ */
+hb365HistoryInit();
 renderAll();
 renderMe();
 updateCommunityUI();
