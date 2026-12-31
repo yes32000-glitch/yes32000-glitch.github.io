@@ -2441,6 +2441,175 @@ html, body {
   line-height: 1.6;
   color: var(--quiet);
 }
+
+/* ── 회원제 입장 게이트 (v14) — 로그인 / 실명 회원가입 ── */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--ground);
+  overflow-y: auto;
+  padding: max(22px, env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom));
+}
+.gate[hidden] { display: none; }
+.gate-inner { max-width: 420px; margin: 0 auto; }
+.gate-brand { text-align: center; padding: 14px 0 8px; }
+.gate-logo { width: 68px; height: 68px; border-radius: 20px; box-shadow: var(--shadow); display: block; margin: 0 auto 12px; }
+.gate-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.gate-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--quiet); }
+.gate-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 5px;
+  margin: 18px 0 14px;
+}
+.gate-tab {
+  min-height: 46px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gate-tab.active { background: var(--card); color: var(--key); box-shadow: var(--shadow); }
+.gate-help { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); text-align: center; }
+.gate-card { background: var(--card); border-radius: var(--radius-card); padding: 16px 16px 18px; box-shadow: var(--shadow); }
+.gate-card[hidden] { display: none; }
+.gate-label { display: block; font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 4px; }
+.gate-input {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 17px;
+  background: var(--card);
+  color: var(--text);
+  margin: 6px 0 14px;
+}
+.gate-input:focus { outline: 2px solid var(--focus-ring); outline-offset: 1px; border-color: transparent; }
+.gate-hint { margin: -8px 0 12px; font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+.gate-error {
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(194, 65, 59, 0.1);
+  color: var(--alert);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.gate-error[hidden] { display: none; }
+.gate-foot { margin: 16px 0 0; font-size: 12.5px; color: var(--faint); text-align: center; line-height: 1.55; }
+
+/* ── 확인 모달 (v14) — 강제 탈퇴 · 회원 탈퇴 2단계 · 로그아웃 ── */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(15, 18, 16, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+.confirm-backdrop.open { display: flex; }
+.confirm-box {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+.confirm-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.confirm-body { font-size: 14.5px; line-height: 1.65; color: var(--quiet); }
+.confirm-body strong { color: var(--text); }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.confirm-actions .outline-btn,
+.confirm-actions .danger-btn { min-height: 48px; margin: 0; }
+.danger-btn {
+  width: 100%;
+  border: 1px solid var(--alert);
+  background: var(--alert);
+  color: #ffffff;
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.danger-outline-btn {
+  border: 1px solid rgba(194, 65, 59, 0.55);
+  background: var(--card);
+  color: var(--alert);
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.danger-outline-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* ── 내 정보: 회원 정보 · 로그아웃 · 회원 탈퇴 (v14) ── */
+.member-birth { font-size: 12.5px; color: var(--quiet); margin: 4px 0 0; }
+.member-actions { margin-top: 8px; display: flex; justify-content: flex-end; }
+.logout-btn { margin-top: 12px; }
+.logout-btn[hidden] { display: none; }
+.withdraw-zone { margin-top: 22px; text-align: center; }
+.withdraw-btn {
+  border: none;
+  background: transparent;
+  color: var(--faint);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 12px 10px;
+  cursor: pointer;
+}
+.withdraw-note { margin: 2px 0 0; font-size: 12px; color: var(--faint); line-height: 1.55; }
+.withdrawn-block { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.withdrawn-block > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.withdrawn-block > summary::-webkit-details-marker { display: none; }
+.withdrawn-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.withdrawn-row:last-child { border-bottom: none; }
+.withdrawn-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.withdrawn-status {
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 9px;
+  line-height: 1.4;
+  background: rgba(194, 65, 59, 0.1);
+  color: var(--alert);
+  white-space: nowrap;
+}
+.withdrawn-reason { font-size: 12px; color: var(--faint); margin-top: 3px; line-height: 1.5; }
+.withdrawn-restore { margin-top: 8px; padding: 8px 12px; font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -2820,8 +2989,10 @@ html, body {
         <span class="progress-label">내 정보</span>
         <span class="day-pill" id="profile-me-badge">미설정</span>
       </div>
-      <p class="progress-meta" id="profile-me-line" style="margin-bottom:12px;">이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.</p>
-      <button class="outline-btn" onclick="openSheet('identity')">이름 · 구분코드 설정</button>
+      <p class="progress-meta" id="profile-me-line" style="margin-bottom:6px;">이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.</p>
+      <p class="member-birth" id="profile-me-birth"></p>
+      <button type="button" class="outline-btn logout-btn" id="logout-btn" hidden onclick="startLogout()">로그아웃</button>
+      <button class="outline-btn" id="profile-identity-btn" hidden onclick="openSheet('identity')">이름 · 구분코드 설정</button>
     </div>
 
     <div class="reading-card" style="margin-bottom:14px;">
@@ -2869,6 +3040,12 @@ html, body {
         <span>앱 공유하기</span>
       </button>
     </div>
+
+    <!-- 회원제 (v14) — 회원 탈퇴 (2단계 확인 모달) -->
+    <div class="withdraw-zone" id="withdraw-zone">
+      <button type="button" class="withdraw-btn" id="member-withdraw-btn" onclick="startMemberWithdraw()">회원 탈퇴</button>
+      <p class="withdraw-note" id="withdraw-note">탈퇴하면 함께 나눈 기도·묵상·통독 기록이 공동체 집계와 목록에서 빠지고, 이 기기에서는 로그아웃됩니다.</p>
+    </div>
   </section>
 </div>
 
@@ -2909,6 +3086,56 @@ html, body {
 <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-hidden="true" onclick="if(event.target===this) closePhotoLightbox()">
   <button type="button" class="photo-lightbox-close" aria-label="사진 닫기" onclick="closePhotoLightbox()">×</button>
   <img class="photo-lightbox-img" id="photo-lightbox-img" alt="기도제목 사진 크게 보기">
+</div>
+
+<!-- 회원 입장 게이트 (v14) — 회원만 입장: 로그인 / 실명 회원가입 -->
+<div class="gate" id="login-gate" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-inner">
+    <div class="gate-brand">
+      <img class="gate-logo" src="icon-192.png?v=6" alt="한빛 말씀동행 365 아이콘">
+      <h1 class="gate-title serif" id="gate-title">한빛 말씀동행 365</h1>
+      <p class="gate-sub">한빛교회 · 2027 성경통독</p>
+    </div>
+    <div class="gate-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+      <button type="button" class="gate-tab active" id="gate-tab-login" role="tab" aria-selected="true" onclick="setGateTab('login')">로그인</button>
+      <button type="button" class="gate-tab" id="gate-tab-signup" role="tab" aria-selected="false" onclick="setGateTab('signup')">회원가입</button>
+    </div>
+    <p class="gate-help">한빛교회 성도님만 함께하는 공간이에요. 실명과 생년월일로 가입해 주세요.</p>
+
+    <div class="gate-card" id="gate-login-panel">
+      <label class="gate-label" for="gate-login-name">실명</label>
+      <input class="gate-input" id="gate-login-name" type="text" autocomplete="name" placeholder="예) 한미연">
+      <label class="gate-label" for="gate-login-pin">비밀번호 (숫자 4자리)</label>
+      <input class="gate-input" id="gate-login-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      <button type="button" class="primary-btn" id="gate-login-submit" onclick="submitGateLogin()">로그인</button>
+    </div>
+
+    <div class="gate-card" id="gate-signup-panel" hidden>
+      <label class="gate-label" for="gate-signup-name">실명</label>
+      <input class="gate-input" id="gate-signup-name" type="text" autocomplete="name" placeholder="예) 홍길동">
+      <label class="gate-label" for="gate-signup-birth">생년월일</label>
+      <input class="gate-input" id="gate-signup-birth" type="text" inputmode="numeric" maxlength="10" autocomplete="bday" placeholder="예) 19750408">
+      <p class="gate-hint">숫자 8자리로 적어 주세요. (예: 1975년 4월 8일 → 19750408)</p>
+      <label class="gate-label" for="gate-signup-pin">비밀번호 (숫자 4자리)</label>
+      <input class="gate-input" id="gate-signup-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">
+      <button type="button" class="primary-btn" id="gate-signup-submit" onclick="submitGateSignup()">회원가입</button>
+    </div>
+
+    <p class="gate-error" id="gate-error" role="alert" hidden></p>
+    <p class="gate-foot">이름과 구분코드(4자리)를 쓰시던 성도님은 그대로 로그인하시면 됩니다.</p>
+  </div>
+</div>
+
+<!-- 확인 모달 (v14) — 강제 탈퇴 · 회원 탈퇴 2단계 · 로그아웃 -->
+<div class="confirm-backdrop" id="confirm-backdrop" onclick="if(event.target===this) cancelConfirm()">
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h3 class="confirm-title serif" id="confirm-title">확인</h3>
+    <div class="confirm-body" id="confirm-body"></div>
+    <div class="confirm-actions">
+      <button type="button" class="outline-btn" id="confirm-cancel" onclick="cancelConfirm()">취소</button>
+      <button type="button" class="danger-btn" id="confirm-ok" onclick="runConfirmAction()">확인</button>
+    </div>
+  </div>
 </div>
 
 <!-- Toast -->
@@ -4078,6 +4305,10 @@ async function prayerPost(payload) {
   });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const data = await res.json();
+  if (data && (data.blocked || data.withdrawn)) {
+    handleMemberBlocked(data);
+    throw new Error((data && data.error) || "요청을 처리하지 못했어요.");
+  }
   if (!data || !data.ok) throw new Error((data && data.error) || "요청을 처리하지 못했어요.");
   if (data.stats) communityStats = data.stats;
   return data;
@@ -5838,7 +6069,8 @@ function getTodayDayNumber() {
 function getMe() {
   return {
     name: (localStorage.getItem("hb365_name") || "").trim(),
-    pin: (localStorage.getItem("hb365_pin") || "").trim()
+    pin: (localStorage.getItem("hb365_pin") || "").trim(),
+    birth: (localStorage.getItem(HB_BIRTH_KEY) || "").trim()
   };
 }
 function hasIdentity() {
@@ -5868,6 +6100,10 @@ function memberRegisterPost() {
     if (!res || !res.ok) return null;
     return res.json().catch(() => null);
   }).then(data => {
+    if (data && (data.blocked || data.withdrawn)) {
+      handleMemberBlocked(data);
+      return data;
+    }
     if (data && data.ok) {
       markMemberRegisteredToday();
       loadMemberCount();
@@ -5906,13 +6142,30 @@ function renderMe() {
   const me = getMe();
   const badge = document.getElementById("profile-me-badge");
   const line = document.getElementById("profile-me-line");
+  const birthLine = document.getElementById("profile-me-birth");
   const state = document.getElementById("profile-sync-state");
   const note = document.getElementById("profile-sync-note");
-  if (badge) badge.textContent = hasIdentity() ? me.name : "미설정";
+  const legacyBtn = document.getElementById("profile-identity-btn");
+  const logoutBtn = document.getElementById("logout-btn");
+  const loggedIn = hasIdentity();
+  if (badge) badge.textContent = loggedIn ? me.name : "미설정";
   if (line) {
-    line.textContent = hasIdentity()
-      ? `이름 ${me.name} · 구분코드 ${me.pin} — 이 정보로 통독 기록이 저장됩니다.`
-      : "이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.";
+    if (loggedIn && me.birth) {
+      line.textContent = `이름 ${me.name} · 생년월일 ${me.birth} — 이 정보로 통독 기록이 저장됩니다.`;
+    } else if (loggedIn) {
+      line.textContent = `이름 ${me.name} — 이 정보로 통독 기록이 저장됩니다.`;
+    } else {
+      line.textContent = "이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.";
+    }
+  }
+  if (birthLine) {
+    if (loggedIn && authState === "member") {
+      birthLine.textContent = me.birth ? `생년월일 ${me.birth}` : "생년월일 미등록 — 관리자에게 알려 주세요";
+    } else if (loggedIn && authState === "legacy") {
+      birthLine.textContent = "기존 이름·구분코드로 로그인한 상태입니다.";
+    } else {
+      birthLine.textContent = "";
+    }
   }
   if (state) {
     state.textContent = !API_URL
@@ -5922,10 +6175,622 @@ function renderMe() {
   if (note) {
     note.textContent = !API_URL
       ? "현재 기기에 통독 체크와 기도제목이 자동 저장됩니다."
-      : (hasIdentity()
+      : (loggedIn
           ? "완료 체크가 실시간으로 저장되어 공동체 현황에 함께 반영됩니다."
           : "이름·구분코드를 설정하면 내 기록이 공동체와 함께 저장됩니다.");
   }
+  // 회원 모드(v9 서버)에서는 '이름·구분코드 설정'(v8) 대신 로그아웃 버튼을 보여 줍니다.
+  // v8 서버 호환 모드(legacy)에서는 기존 설정 버튼을 그대로 둡니다.
+  const memberMode = authState === "member" || authState === "offline";
+  if (legacyBtn) legacyBtn.hidden = memberMode;
+  if (logoutBtn) logoutBtn.hidden = !loggedIn;
+}
+
+/* ============================================================
+ *  회원제 (v14) — 입장 게이트 · 실명 회원가입 · 탈퇴 · 관리자 강제 탈퇴
+ *   · 회원만 입장: 로그인(실명 + 비밀번호 4자리) / 회원가입(실명 + 생년월일 + 비밀번호 4자리)
+ *   · v9 서버의 member_* 액션을 쓰고, v8 서버(알 수 없는 action)면 기존 이름+구분코드로 안전하게 폴백합니다.
+ * ============================================================ */
+const HB_BIRTH_KEY = "hb365_birth";
+let authState = "boot";   // boot | checking | member | legacy | offline | signedout | local
+let memberSession = null; // { name, status, isAdmin, memberKey }
+let gateTab = "login";
+let gateBusy = false;
+
+function isAdminSession() {
+  return !!(memberSession && memberSession.isAdmin === true);
+}
+function setMemberSession(member) {
+  if (!member || typeof member !== "object") return;
+  const me = getMe();
+  memberSession = {
+    name: adminNormName(member.name) || me.name,
+    status: String(member.status || "활성"),
+    isAdmin: member.isAdmin === true,
+    memberKey: String(member.memberKey || "")
+  };
+}
+function clearIdentity() {
+  try {
+    localStorage.removeItem("hb365_name");
+    localStorage.removeItem("hb365_pin");
+    localStorage.removeItem(HB_BIRTH_KEY);
+  } catch (e) {}
+  memberSession = null;
+}
+
+function memberPost(payload) {
+  if (!API_URL) return Promise.reject(new Error("offline"));
+  return fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    redirect: "follow"
+  }).then(res => {
+    if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+    return res.json();
+  });
+}
+function memberGet(params) {
+  if (!API_URL) return Promise.reject(new Error("offline"));
+  return fetch(apiGetUrl(params), { method: "GET", cache: "no-store", redirect: "follow" }).then(res => {
+    if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+    return res.json();
+  });
+}
+function isUnknownActionData(data) {
+  return !!(data && data.ok === false && /알 수 없는 action/i.test(String(data.error || "")));
+}
+
+/* ── 입장 게이트 표시 ──────────────────────────────────────── */
+function showGate(tab, message) {
+  const gate = document.getElementById("login-gate");
+  if (!gate) return;
+  authState = "signedout";
+  gate.hidden = false;
+  if (gate.setAttribute) gate.setAttribute("aria-hidden", "false");
+  if (tab === "signup" || tab === "login") gateTab = tab;
+  renderGate();
+  if (message) showGateError(message);
+}
+function hideGate() {
+  const gate = document.getElementById("login-gate");
+  if (!gate) return;
+  gate.hidden = true;
+  if (gate.setAttribute) gate.setAttribute("aria-hidden", "true");
+}
+function showGateError(msg) {
+  const el = document.getElementById("gate-error");
+  if (!el) return;
+  const text = String(msg == null ? "" : msg).trim();
+  if (!text) {
+    el.textContent = "";
+    el.hidden = true;
+    return;
+  }
+  el.textContent = text;
+  el.hidden = false;
+}
+function renderGate() {
+  const isLogin = gateTab !== "signup";
+  const tLogin = document.getElementById("gate-tab-login");
+  const tSignup = document.getElementById("gate-tab-signup");
+  const pLogin = document.getElementById("gate-login-panel");
+  const pSignup = document.getElementById("gate-signup-panel");
+  if (tLogin) {
+    tLogin.classList.toggle("active", isLogin);
+    if (tLogin.setAttribute) tLogin.setAttribute("aria-selected", isLogin ? "true" : "false");
+  }
+  if (tSignup) {
+    tSignup.classList.toggle("active", !isLogin);
+    if (tSignup.setAttribute) tSignup.setAttribute("aria-selected", !isLogin ? "true" : "false");
+  }
+  if (pLogin) pLogin.hidden = !isLogin;
+  if (pSignup) pSignup.hidden = isLogin;
+  showGateError("");
+  setGateBusy(false);
+}
+function setGateTab(tab) {
+  if (gateBusy) return;
+  gateTab = tab === "signup" ? "signup" : "login";
+  renderGate();
+}
+function setGateBusy(busy) {
+  gateBusy = !!busy;
+  const pairs = [
+    ["gate-login-submit", busy ? "로그인 중…" : "로그인"],
+    ["gate-signup-submit", busy ? "가입 중…" : "회원가입"]
+  ];
+  pairs.forEach(pair => {
+    const b = document.getElementById(pair[0]);
+    if (!b) return;
+    b.disabled = !!busy;
+    b.textContent = pair[1];
+  });
+}
+
+/* ── 입력 정리·검사 (서버와 같은 기준) ──────────────────────── */
+function normRealName(v) {
+  return String(v == null ? "" : v).replace(/\s+/g, "");
+}
+function normBirthInput(v) {
+  const raw = String(v == null ? "" : v).trim();
+  if (!raw) return "";
+  const sep = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/.exec(raw);
+  if (sep) return `${sep[1]}-${String(sep[2]).padStart(2, "0")}-${String(sep[3]).padStart(2, "0")}`;
+  const d = raw.replace(/[^0-9]/g, "");
+  if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+  return "";
+}
+function isValidRealNameFront(nm) {
+  return /^[가-힣A-Za-z]{2,10}$/.test(String(nm == null ? "" : nm));
+}
+function isValidBirthFront(b) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(b || ""));
+  if (!m) return false;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return false;
+  return String(b) <= seoulTodayKey();
+}
+
+/* ── 로그인 / 회원가입 제출 ─────────────────────────────────── */
+async function submitGateLogin() {
+  if (gateBusy) return;
+  const nameEl = document.getElementById("gate-login-name");
+  const pinEl = document.getElementById("gate-login-pin");
+  const name = normRealName(nameEl ? nameEl.value : "");
+  const pin = String(pinEl ? pinEl.value : "").replace(/\D/g, "");
+  if (!name) { showGateError("실명을 입력해 주세요."); return; }
+  if (!/^\d{4}$/.test(pin)) { showGateError("비밀번호는 숫자 4자리로 입력해 주세요."); return; }
+  setGateBusy(true);
+  showGateError("");
+  let data = null;
+  try {
+    data = await memberPost({ action: "member_login", name: name, pin: pin });
+  } catch (err) {
+    setGateBusy(false);
+    showGateError("연결이 원활하지 않아요. 잠시 후 다시 눌러 주세요.");
+    return;
+  }
+  setGateBusy(false);
+  if (isUnknownActionData(data)) {
+    // v9 배포 전(v8 서버) 호환: 기존 이름+구분코드로 입장시킵니다.
+    await legacyFallbackLogin(name, pin);
+    return;
+  }
+  if (data && data.ok && data.member) {
+    onMemberLoggedIn(data.member, name, pin, "로그인되었습니다.");
+    return;
+  }
+  const msg = String((data && data.error) || "로그인하지 못했어요.");
+  if (data && data.needSignup) {
+    // 아직 가입 전 → 회원가입 탭으로 안내 (이름은 그대로 채워 둡니다)
+    const sName = document.getElementById("gate-signup-name");
+    if (sName && !sName.value) sName.value = name;
+    gateTab = "signup";
+    renderGate();
+    showGateError(msg);
+    return;
+  }
+  showGateError(msg);
+}
+
+async function submitGateSignup() {
+  if (gateBusy) return;
+  const nameEl = document.getElementById("gate-signup-name");
+  const birthEl = document.getElementById("gate-signup-birth");
+  const pinEl = document.getElementById("gate-signup-pin");
+  const name = normRealName(nameEl ? nameEl.value : "");
+  const birth = normBirthInput(birthEl ? birthEl.value : "");
+  const pin = String(pinEl ? pinEl.value : "").replace(/\D/g, "");
+  if (!isValidRealNameFront(name)) { showGateError("이름은 한글 또는 영문 2~10자로 입력해 주세요."); return; }
+  if (!birth || !isValidBirthFront(birth)) { showGateError("생년월일을 정확히 입력해 주세요. (예: 19750408)"); return; }
+  if (!/^\d{4}$/.test(pin)) { showGateError("비밀번호는 숫자 4자리로 입력해 주세요."); return; }
+  setGateBusy(true);
+  showGateError("");
+  let data = null;
+  try {
+    data = await memberPost({ action: "member_signup", name: name, birth: birth, pin: pin });
+  } catch (err) {
+    setGateBusy(false);
+    showGateError("연결이 원활하지 않아요. 잠시 후 다시 눌러 주세요.");
+    return;
+  }
+  setGateBusy(false);
+  if (isUnknownActionData(data)) {
+    // v9 배포 전(v8 서버) 호환: 기존 이름+구분코드로 입장시킵니다.
+    await legacyFallbackLogin(name, pin);
+    return;
+  }
+  if (data && data.ok && data.member) {
+    onMemberLoggedIn(data.member, name, pin, "회원가입이 완료되었습니다. 환영합니다!");
+    return;
+  }
+  const msg = String((data && data.error) || "가입하지 못했어요.");
+  if (data && data.exists) {
+    const lName = document.getElementById("gate-login-name");
+    if (lName && !lName.value) lName.value = name;
+    gateTab = "login";
+    renderGate();
+    showGateError(msg);
+    return;
+  }
+  showGateError(msg);
+}
+
+function onMemberLoggedIn(member, inputName, pin, toastMsg) {
+  const nm = adminNormName((member && member.name) || inputName);
+  localStorage.setItem("hb365_name", nm);
+  localStorage.setItem("hb365_pin", pin);
+  try { localStorage.setItem(HB_BIRTH_KEY, (member && member.birth) || ""); } catch (e) {}
+  setMemberSession(member || { name: nm, status: "활성" });
+  authState = "member";
+  hideGate();
+  renderMe();
+  renderAll();
+  updateCommunityUI();
+  if (toastMsg) showToast(toastMsg);
+  startAppSync();
+}
+
+/* ── v8 서버(회원제 이전) 호환 폴백 ─────────────────────────── */
+async function legacyFallbackLogin(name, pin) {
+  setGateBusy(true);
+  let data = null;
+  try {
+    data = await memberPost({ action: "member_register", name: name, pin: pin });
+  } catch (err) {
+    setGateBusy(false);
+    showGateError("연결이 원활하지 않아요. 잠시 후 다시 눌러 주세요.");
+    return;
+  }
+  setGateBusy(false);
+  if (data && data.ok) {
+    localStorage.setItem("hb365_name", name);
+    localStorage.setItem("hb365_pin", pin);
+    try { localStorage.setItem(HB_BIRTH_KEY, ""); } catch (e) {}
+    memberSession = { name: name, status: "활성", isAdmin: false, memberKey: "" };
+    authState = "legacy";
+    markMemberRegisteredToday();
+    hideGate();
+    renderMe();
+    renderAll();
+    updateCommunityUI();
+    showToast("로그인되었습니다.");
+    startAppSync();
+    return;
+  }
+  showGateError("지금은 서버 준비 중이라 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.");
+}
+async function legacyStoredSession(me) {
+  authState = "legacy";
+  memberSession = { name: me.name, status: "활성", isAdmin: false, memberKey: "" };
+  hideGate();
+  renderMe();
+  autoRegisterMemberOnce();
+}
+
+/* ── 앱 시작: 저장된 이름·비밀번호가 있으면 회원 상태를 확인합니다 ── */
+async function bootMemberAuth() {
+  if (!API_URL) { authState = "local"; hideGate(); return; }
+  if (!hasIdentity()) {
+    showGate("login");
+    return;
+  }
+  authState = "checking";
+  const me = getMe();
+  let data = null;
+  try {
+    data = await memberGet({ action: "member_status", name: me.name, pin: me.pin });
+  } catch (err) {
+    // 서버에 닿지 않으면 이 기기의 저장 정보로 계속 사용합니다. (쓰기는 서버가 다시 검증)
+    authState = "offline";
+    hideGate();
+    renderMe();
+    return;
+  }
+  if (isUnknownActionData(data)) {
+    await legacyStoredSession(me);
+    return;
+  }
+  if (data && data.ok && data.member) {
+    setMemberSession(data.member);
+    authState = "member";
+    hideGate();
+    renderMe();
+    renderAll();
+    updateCommunityUI();
+    return;
+  }
+  if (data && (data.blocked || data.withdrawn)) {
+    handleMemberBlocked(data);
+    return;
+  }
+  // 회원 정보 없음 → member_login 으로 기존 활동 회원·관리자인지 확인
+  let login = null;
+  try {
+    login = await memberPost({ action: "member_login", name: me.name, pin: me.pin });
+  } catch (err) {
+    authState = "offline";
+    hideGate();
+    renderMe();
+    return;
+  }
+  if (isUnknownActionData(login)) {
+    await legacyStoredSession(me);
+    return;
+  }
+  if (login && login.ok && login.member) {
+    try { localStorage.setItem(HB_BIRTH_KEY, login.member.birth || ""); } catch (e) {}
+    setMemberSession(login.member);
+    authState = "member";
+    hideGate();
+    renderMe();
+    renderAll();
+    updateCommunityUI();
+    return;
+  }
+  clearIdentity();
+  renderMe();
+  showGate("login", String((login && login.error) || "회원가입 후 이용해 주세요."));
+}
+
+async function verifyMemberStatusSilently() {
+  if (!API_URL || !hasIdentity() || authState !== "member") return;
+  const me = getMe();
+  try {
+    const data = await memberGet({ action: "member_status", name: me.name, pin: me.pin });
+    if (isUnknownActionData(data)) return;
+    if (data && data.ok && data.member) { setMemberSession(data.member); return; }
+    if (data && (data.blocked || data.withdrawn)) handleMemberBlocked(data);
+  } catch (err) {}
+}
+
+/* 쓰기 응답이 '강제 탈퇴/탈퇴'이면 즉시 로그아웃하고 입장 화면으로 */
+function handleMemberBlocked(data) {
+  if (!data) return false;
+  if (!(data.blocked || data.withdrawn)) return false;
+  clearIdentity();
+  try { closeSheet(); } catch (e) {}
+  renderMe();
+  showGate("login", String(data.error || (data.blocked ? "강제 탈퇴되어 이용할 수 없습니다." : "탈퇴한 계정입니다.")));
+  return true;
+}
+
+function startAppSync() {
+  if (!API_URL) return;
+  refreshStats();
+  loadCommunityPrayers();
+  loadMemberCount();
+  autoRegisterMemberOnce();
+  loadHomeMeditation();
+  loadChurchNews();
+}
+
+function refreshAfterMemberChange() {
+  if (!API_URL) return;
+  refreshStats();
+  loadCommunityPrayers();
+  loadMemberCount();
+  loadHomeMeditation();
+  loadChurchNews();
+}
+
+/* ── 로그아웃 ───────────────────────────────────────────────── */
+function startLogout() {
+  if (!hasIdentity()) { showGate("login"); return; }
+  showConfirm({
+    title: "로그아웃",
+    body: "이 기기에서 로그아웃할까요? 다시 들어오려면 실명과 비밀번호로 로그인하면 됩니다.",
+    okLabel: "로그아웃",
+    danger: false,
+    action: confirmLogout
+  });
+}
+function confirmLogout() {
+  closeConfirm();
+  clearIdentity();
+  closeSheet();
+  renderMe();
+  showGate("login");
+  showToast("로그아웃되었습니다.");
+}
+
+/* ── 확인 모달 (강제 탈퇴 · 회원 탈퇴 2단계 · 복구 · 로그아웃) ── */
+let confirmAction = null;
+let confirmBusy = false;
+let confirmSeq = 0;
+function showConfirm(opts) {
+  const o = opts || {};
+  const bg = document.getElementById("confirm-backdrop");
+  if (!bg) return;
+  const title = document.getElementById("confirm-title");
+  const body = document.getElementById("confirm-body");
+  const ok = document.getElementById("confirm-ok");
+  const cancel = document.getElementById("confirm-cancel");
+  confirmSeq++;
+  if (title) title.textContent = o.title || "확인";
+  if (body) body.innerHTML = o.body || "";
+  if (ok) {
+    ok.textContent = o.okLabel || "확인";
+    ok.disabled = false;
+    ok.className = o.danger === false ? "outline-btn" : "danger-btn";
+  }
+  if (cancel) {
+    cancel.textContent = o.cancelLabel || "취소";
+    cancel.disabled = false;
+  }
+  confirmAction = typeof o.action === "function" ? o.action : null;
+  confirmBusy = false;
+  bg.classList.add("open");
+}
+function closeConfirm() {
+  confirmSeq++;
+  const bg = document.getElementById("confirm-backdrop");
+  if (bg) bg.classList.remove("open");
+  confirmAction = null;
+  confirmBusy = false;
+}
+function cancelConfirm() {
+  if (confirmBusy) return;
+  closeConfirm();
+}
+async function runConfirmAction() {
+  if (confirmBusy) return;
+  const act = confirmAction;
+  if (typeof act !== "function") { closeConfirm(); return; }
+  const mySeq = confirmSeq;
+  confirmBusy = true;
+  const ok = document.getElementById("confirm-ok");
+  const cancel = document.getElementById("confirm-cancel");
+  const prevLabel = ok ? ok.textContent : "";
+  if (ok) { ok.disabled = true; ok.textContent = "처리 중…"; }
+  if (cancel) cancel.disabled = true;
+  try {
+    await act();
+  } catch (err) {
+    if (confirmSeq === mySeq) {
+      closeConfirm();
+      showToast("처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+    return;
+  }
+  if (confirmSeq === mySeq) {
+    confirmBusy = false;
+    if (ok) { ok.disabled = false; ok.textContent = prevLabel; }
+    if (cancel) cancel.disabled = false;
+  }
+}
+
+/* ── 본인 회원 탈퇴 (2단계 확인) ────────────────────────────── */
+function startMemberWithdraw() {
+  const me = getMe();
+  if (!hasIdentity()) { showGate("login"); return; }
+  if (isAdminSession()) { showToast("관리자 계정은 탈퇴할 수 없습니다."); return; }
+  showConfirm({
+    title: "회원 탈퇴",
+    body: `<p style="margin:0;">정말 회원 탈퇴를 하시겠어요?</p><p style="margin:8px 0 0;">탈퇴하면 <strong>${esc(me.name)}</strong>님의 통독 현황·기도·묵상이 공동체 집계와 목록에서 빠지고, 이 기기에서 로그아웃됩니다.</p>`,
+    okLabel: "다음",
+    danger: false,
+    action: startMemberWithdrawStep2
+  });
+}
+function startMemberWithdrawStep2() {
+  const me = getMe();
+  showConfirm({
+    title: "한 번 더 확인해 주세요",
+    body: `<p style="margin:0;">탈퇴하면 관리자가 복구하기 전까지 다시 로그인할 수 없습니다.</p><p style="margin:8px 0 0;"><strong>${esc(me.name)}</strong>님, 정말 회원 탈퇴하시겠어요?</p>`,
+    okLabel: "회원 탈퇴",
+    danger: true,
+    action: confirmMemberWithdraw
+  });
+}
+async function confirmMemberWithdraw() {
+  const me = getMe();
+  let data = null;
+  try {
+    data = await memberPost({ action: "member_withdraw", name: me.name, pin: me.pin });
+  } catch (err) {
+    closeConfirm();
+    showToast("연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  closeConfirm();
+  if (isUnknownActionData(data)) {
+    showToast("서버 준비 중이라 아직 회원 탈퇴를 할 수 없어요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  if (data && data.ok) {
+    clearIdentity();
+    closeSheet();
+    renderMe();
+    showGate("login", "회원 탈퇴가 완료되었어요. 함께 읽은 기록은 공동체 집계에서 제외됩니다.");
+    showToast("회원 탈퇴가 완료되었습니다. 집계에서 제외되었어요.");
+    refreshAfterMemberChange();
+    return;
+  }
+  showToast(String((data && data.error) || "회원 탈퇴를 하지 못했어요."));
+}
+
+/* ── 관리자: 강제 탈퇴 · 복구 ──────────────────────────────── */
+function startMemberKick(memberKey, targetName) {
+  if (!hasIdentity()) { showGate("login"); return; }
+  showConfirm({
+    title: "강제 탈퇴",
+    body: `<p style="margin:0;"><strong>${esc(targetName)}</strong>님을 강제 탈퇴할까요?</p>` +
+      `<p style="margin:8px 0 0;">강제 탈퇴하면 로그인과 재가입이 막히고, 통독 현황·기도·묵상 집계와 목록에서 빠집니다.</p>` +
+      `<label class="gate-label" for="kick-reason-input" style="margin-top:12px;">사유 (선택)</label>` +
+      `<input class="gate-input" id="kick-reason-input" type="text" maxlength="100" placeholder="예) 이상한 글 게시">`,
+    okLabel: "강제 탈퇴",
+    danger: true,
+    cancelLabel: "취소",
+    action: () => confirmMemberKick(memberKey, targetName)
+  });
+}
+async function confirmMemberKick(memberKey, targetName) {
+  const me = getMe();
+  const reasonEl = document.getElementById("kick-reason-input");
+  const reason = reasonEl ? String(reasonEl.value || "").trim().slice(0, 100) : "";
+  let data = null;
+  try {
+    data = await memberPost({
+      action: "member_kick", adminName: me.name, adminPin: me.pin,
+      memberKey: String(memberKey || ""), targetName: String(targetName || ""), reason: reason
+    });
+  } catch (err) {
+    closeConfirm();
+    showToast("연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  closeConfirm();
+  if (isUnknownActionData(data)) {
+    showToast("서버 준비 중이라 아직 강제 탈퇴를 할 수 없어요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  if (data && data.ok) {
+    showToast(`${targetName}님을 강제 탈퇴했어요. 집계와 목록에서 제외됩니다.`);
+    refreshAfterMemberChange();
+    loadMembersList();
+    return;
+  }
+  showToast(String((data && data.error) || "강제 탈퇴를 하지 못했어요."));
+}
+function startMemberRestore(memberKey, targetName) {
+  if (!hasIdentity()) { showGate("login"); return; }
+  showConfirm({
+    title: "탈퇴 복구",
+    body: `<p style="margin:0;"><strong>${esc(targetName)}</strong>님을 다시 활성 회원으로 복구할까요?</p>`,
+    okLabel: "복구",
+    danger: false,
+    action: () => confirmMemberRestore(memberKey, targetName)
+  });
+}
+async function confirmMemberRestore(memberKey, targetName) {
+  const me = getMe();
+  let data = null;
+  try {
+    data = await memberPost({ action: "member_restore", adminName: me.name, adminPin: me.pin, memberKey: String(memberKey || ""), targetName: String(targetName || "") });
+  } catch (err) {
+    closeConfirm();
+    showToast("연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  closeConfirm();
+  if (isUnknownActionData(data)) {
+    showToast("서버 준비 중이라 아직 복구할 수 없어요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  if (data && data.ok) {
+    showToast(`${targetName}님을 다시 활성 회원으로 복구했어요.`);
+    refreshAfterMemberChange();
+    loadMembersList();
+    return;
+  }
+  showToast(String((data && data.error) || "복구하지 못했어요."));
 }
 
 /* ============================================================
@@ -6257,6 +7122,7 @@ function memberListHtml(dir) {
 let membersList = [];
 let membersTotal = 0;
 let membersRegisteredCount = 0;
+let membersWithdrawnCount = 0;
 let membersUpdatedAt = "";
 let membersState = "idle"; // idle | loading | ok | pending | denied | unset | error | local
 let membersRequestSeq = 0;
@@ -6272,24 +7138,82 @@ function serverMemberChipsHtml(m) {
   return chips.map(c => `<span class="member-chip">${esc(c)}</span>`).join("");
 }
 
+function memberBirthLineHtml(m) {
+  const b = String(m && m.birth ? m.birth : "").trim();
+  return `<div class="member-birth">생년월일 ${b ? esc(b) : "미등록"}</div>`;
+}
+
+/* 관리자 본인(현재 로그인한 관리자와 같은 이름·isAdmin) 행에는 강제 탈퇴 버튼을 숨깁니다. */
+function canKickMember(m) {
+  if (!m) return false;
+  if (String(m.status || "활성") !== "활성") return false;
+  if (m.isAdmin === true) return false;
+  const me = getMe();
+  if (me.name && adminNormName(m.name) === adminNormName(me.name)) return false;
+  return true;
+}
+
+function serverMemberRowHtml(m) {
+  const pct = Math.max(0, Math.min(100, Number(m.readingPct) || 0));
+  const hasReading = (Number(m.readingDays) || 0) > 0;
+  const joined = m.joinedAt ? fmtUpdated(m.joinedAt) : "—";
+  const key = String(m.memberKey || "");
+  const kickBtn = canKickMember(m)
+    ? `<button type="button" class="danger-outline-btn kick-btn" data-kick-name="${esc(m.name)}" onclick="startMemberKick('${jsAttrStr(key)}', '${jsAttrStr(m.name)}')">강제 탈퇴</button>`
+    : "";
+  return `<div class="member-row admin-member-row" data-member-name="${esc(m.name)}" data-member-key="${esc(key)}">` +
+    `<div class="member-main">` +
+      `<div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="member-last">최근접속 ${esc(m.lastSeenAt ? fmtUpdated(m.lastSeenAt) : "—")}</span></div>` +
+      `<div class="member-sub">가입 ${esc(joined)}</div>` +
+      memberBirthLineHtml(m) +
+      `<div class="member-chips">${serverMemberChipsHtml(m)}</div>` +
+      (hasReading ? `<div class="member-bar"><div class="member-bar-fill" style="width:${pct}%"></div></div>` : "") +
+    `</div>` +
+    (kickBtn ? `<div class="member-actions">${kickBtn}</div>` : "") +
+  `</div>`;
+}
+
+/* 탈퇴·강제 탈퇴 회원 — 집계·목록에서 빠졌지만 누가 빠졌는지 확인·복구할 수 있는 접힘 영역 */
+function withdrawnMemberBlockHtml(inactive) {
+  const rows = inactive.map(m => {
+    const st = String((m && m.status) || "탈퇴");
+    const when = m && m.withdrawnAt ? fmtUpdated(m.withdrawnAt) : "";
+    const reason = String((m && m.reason) || "").trim();
+    const key = String((m && m.memberKey) || "");
+    const restoreBtn = key
+      ? `<button type="button" class="outline-btn withdrawn-restore" onclick="startMemberRestore('${jsAttrStr(key)}', '${jsAttrStr(m.name)}')">복구</button>`
+      : "";
+    return `<div class="withdrawn-row" data-withdrawn-name="${esc(m.name)}">` +
+      `<div class="withdrawn-top"><span class="member-name">${esc(m.name)}</span><span class="withdrawn-status">${esc(st)}</span></div>` +
+      memberBirthLineHtml(m) +
+      (when ? `<div class="member-sub">${esc(when)} 탈퇴</div>` : "") +
+      (reason ? `<div class="withdrawn-reason">사유: ${esc(reason)}</div>` : "") +
+      restoreBtn +
+    `</div>`;
+  }).join("");
+  return `<details class="withdrawn-block" id="withdrawn-block">` +
+    `<summary><span>탈퇴 · 강제 탈퇴 회원 (${inactive.length}명)</span><span>집계·목록 제외</span></summary>` +
+    rows +
+  `</details>`;
+}
+
 function serverMemberListHtml(list) {
   const arr = Array.isArray(list) ? list : [];
   if (!arr.length) {
     return `<p class="progress-meta" style="margin:8px 0 0;">아직 등록된 회원이 없습니다.</p>`;
   }
-  return arr.map(m => {
-    const pct = Math.max(0, Math.min(100, Number(m.readingPct) || 0));
-    const hasReading = (Number(m.readingDays) || 0) > 0;
-    const joined = m.joinedAt ? fmtUpdated(m.joinedAt) : "—";
-    return `<div class="member-row admin-member-row" data-member-name="${esc(m.name)}">` +
-      `<div class="member-main">` +
-        `<div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="member-last">최근접속 ${esc(m.lastSeenAt ? fmtUpdated(m.lastSeenAt) : "—")}</span></div>` +
-        `<div class="member-sub">가입 ${esc(joined)}</div>` +
-        `<div class="member-chips">${serverMemberChipsHtml(m)}</div>` +
-        (hasReading ? `<div class="member-bar"><div class="member-bar-fill" style="width:${pct}%"></div></div>` : "") +
-      `</div>` +
-    `</div>`;
-  }).join("");
+  const active = [];
+  const inactive = [];
+  arr.forEach(m => {
+    if (!m) return;
+    if (String(m.status || "활성") === "활성") active.push(m);
+    else inactive.push(m);
+  });
+  let html = active.length
+    ? active.map(serverMemberRowHtml).join("")
+    : `<p class="progress-meta" style="margin:8px 0 0;">활성 회원이 없습니다.</p>`;
+  if (inactive.length) html += withdrawnMemberBlockHtml(inactive);
+  return html;
 }
 
 async function loadMembersList() {
@@ -6330,6 +7254,10 @@ async function loadMembersList() {
       membersTotal = isFinite(total) && total >= 0 ? Math.round(total) : membersList.length;
       const reg = Number(data.registeredCount);
       membersRegisteredCount = isFinite(reg) && reg >= 0 ? Math.round(reg) : 0;
+      const wd = Number(data.withdrawnCount);
+      membersWithdrawnCount = isFinite(wd) && wd >= 0
+        ? Math.round(wd)
+        : membersList.filter(x => x && String(x.status || "활성") !== "활성").length;
       membersUpdatedAt = data.updatedAt || "";
       membersState = "ok";
     }
@@ -6519,7 +7447,7 @@ function adminSheetHtml() {
     : `회원 목록 (${dir.length}명)`;
   const memberBody = membersState === "ok" ? serverMemberListHtml(membersList) : memberListHtml(dir);
   const memberNote = membersState === "ok"
-    ? `회원 명단에 등록된 성도님 ${membersRegisteredCount}명을 포함한 전체 회원입니다. 가입일·최근접속과 활동(통독·기도·댓글·묵상)을 보여 드리며, 아직 활동이 없는 회원은 '활동 전'으로 표시됩니다. (구분코드는 표시되지 않습니다.)`
+    ? `회원 명단에 등록된 성도님 ${membersRegisteredCount}명을 포함한 전체 회원입니다. 가입일·최근접속과 활동(통독·기도·댓글·묵상)을 보여 드리며, 아직 활동이 없는 회원은 '활동 전'으로 표시됩니다. (구분코드는 표시되지 않습니다.)<br>탈퇴·강제 탈퇴 회원 ${membersWithdrawnCount}명은 집계와 목록에서 빠지고, 아래 접힌 '탈퇴 · 강제 탈퇴 회원' 영역에서 확인·복구할 수 있습니다.`
     : (membersState === "pending"
         ? `이름만 등록하고 아직 활동하지 않은 분은 집계되지 않습니다.<br>회원 명단은 새 버전(v8) 배포 후 자동 표시됩니다.`
         : (membersState === "error"
@@ -6587,6 +7515,12 @@ async function syncToggle(day, done) {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
+    if (data && (data.blocked || data.withdrawn)) {
+      setDone(day, !done); // 거부되면 원래 상태로 되돌림
+      renderAll();
+      handleMemberBlocked(data);
+      return;
+    }
     if (!data || !data.ok) throw new Error((data && data.error) || "저장 실패");
     if (data.stats) communityStats = data.stats;
     syncState = "synced";
@@ -6670,6 +7604,7 @@ if (API_URL) loadMemberCount();
 autoRegisterMemberOnce();
 loadHomeMeditation();
 if (API_URL) loadChurchNews();
+bootMemberAuth();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (API_URL) refreshStats();
@@ -6677,9 +7612,15 @@ document.addEventListener("visibilitychange", () => {
   if (API_URL) loadMemberCount();
   if (API_URL) loadHomeMeditation();
   if (API_URL) loadChurchNews();
+  verifyMemberStatusSilently();
 });
 document.addEventListener("keydown", (e) => {
-  if (e && e.key === "Escape") closePhotoLightbox();
+  if (e && e.key === "Escape") {
+    if (confirmBusy) return;
+    const bg = document.getElementById("confirm-backdrop");
+    if (bg && bg.classList.contains("open")) { cancelConfirm(); return; }
+    closePhotoLightbox();
+  }
 });
 </script>
 </body>
