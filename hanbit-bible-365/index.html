@@ -4054,7 +4054,8 @@ function formatPct(days) {
   return pctFromDays(d).toFixed(1) + "%";
 }
 
-let selectedDay = 1;
+let selectedDay = 1;           // 시작부에서 오늘 일차(한국 시간 기준)로 맞춥니다
+let selectedDayManual = false; // 달력·이전/다음으로 사용자가 직접 고른 일차면 true — 자정이 지나도 오늘로 덮지 않음
 let calMonth = 0; // 0 = Jan 2027
 
 function pad3(n) { return String(n).padStart(3, "0"); }
@@ -4143,7 +4144,7 @@ function renderCalendar() {
     const rangeHtml = esc(shortRange).replace(/·/g, "·<wbr>");   // 책이 바뀌는 곳에서만 줄바꿈
     btn.innerHTML = `<span class="cal-num">${date}</span><span class="${rangeCls}" aria-hidden="true">${rangeHtml}</span>` + (hasNote ? `<span class="cal-med-dot" aria-label="묵상 메모 있음"></span>` : "");
     if (btn.setAttribute) btn.setAttribute("aria-label", date + "일" + (hasNote ? " · 묵상 메모 있음" : ""));
-    btn.onclick = () => { selectedDay = dayNum; renderAll(); };
+    btn.onclick = () => { selectedDay = dayNum; selectedDayManual = dayNum !== (getTodayDayNumber() || 1); renderAll(); };
     grid.appendChild(btn);
   }
 
@@ -4179,6 +4180,7 @@ function toggleDayComplete(day) {
 
 function stepSelectedDay(delta) {
   selectedDay = Math.max(1, Math.min(365, selectedDay + delta));
+  selectedDayManual = selectedDay !== (getTodayDayNumber() || 1);
   renderAll();
 }
 
@@ -4189,7 +4191,18 @@ function stepMonth(delta) {
 
 function openTodayReading() {
   selectedDay = getTodayDayNumber() || 1;
+  selectedDayManual = false;
   switchTab('read');
+  renderAll();
+}
+
+/* 자정이 지나 앱으로 돌아왔을 때 — 직접 다른 일차를 고르지 않았으면 오늘 일차로 맞춥니다 */
+function followTodayIfAuto() {
+  if (selectedDayManual) return;
+  const today = getTodayDayNumber() || 1;
+  if (selectedDay === today) return;
+  selectedDay = today;
+  renderAll();
 }
 
 /* 홈 '오늘의 성경통독' 카드 — 하단 버튼 바깥 영역(제목·날짜·진행률)을 누르면 통독 탭(오늘 본문)으로 이동 */
@@ -4211,7 +4224,7 @@ function switchTab(tab) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   window.scrollTo({ top: 0, behavior: "instant" });
   if (tab === "calendar") renderCalendar();
-  if (tab === "read") renderMeditationUi(false);
+  if (tab === "read") { followTodayIfAuto(); renderMeditationUi(false); }
   currentTab = tab;
   hb365HistorySync();
 }
@@ -4837,6 +4850,7 @@ function openMeditationDetail(day) {
   const readView = document.getElementById("view-read");
   const onRead = !!(readView && readView.classList && readView.classList.contains("active"));
   selectedDay = d;
+  selectedDayManual = d !== (getTodayDayNumber() || 1);
   if (!onRead) switchTab("read");
   renderAll();
   clearMedFocus();
@@ -9151,6 +9165,8 @@ function hb365HistoryInit() {
 /* ============================================================
  *  시작
  * ============================================================ */
+// 처음 열 때(최초 renderAll 전) 오늘 일차(한국 시간 기준)로 자동 진입 — 1일차 고정 버그 수정
+selectedDay = getTodayDayNumber() || 1;
 hb365HistoryInit();
 renderAll();
 renderMe();
@@ -9168,6 +9184,7 @@ if (API_URL) loadMedTextList();
 bootMemberAuth();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
+  followTodayIfAuto();
   if (API_URL) refreshStats();
   if (API_URL || currentSheet === "prayer") loadCommunityPrayers();
   if (API_URL) loadMemberCount();
