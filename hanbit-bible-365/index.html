@@ -253,6 +253,9 @@ html, body {
 #view-home .reading-card .progress-head { margin-bottom: 5px; }
 #view-home .reading-card .progress-meta { margin-bottom: 10px; font-size: 13px; }
 #view-home .reading-card .primary-btn { min-height: 44px; }
+/* 오늘의 성경통독 카드 — 하단 버튼 바깥 영역(제목·날짜·진행률)을 누르면 통독 탭(오늘 본문)으로 이동 */
+#home-today-card { cursor: pointer; }
+#home-today-card:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 #view-home .community-card.community-slim,
 #view-home .prayer-preview-card { margin-bottom: 10px; }
 #view-home .life-tile { min-height: 72px; padding: 12px 8px 11px; gap: 7px; }
@@ -685,6 +688,32 @@ html, body {
   margin-top: 10px;
 }
 .link-btn:active { transform: scale(0.98); }
+
+/* 통독 카드 버튼 — 위: 성경플랫폼 본문 링크(primary-btn = 강조 올리브그린) / 아래: 읽기 완료 토글(차분한 베이지) */
+.read-platform-btn { text-decoration: none; }
+.read-toggle-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.read-toggle-btn:active { transform: scale(0.98); }
+.read-toggle-btn.done-state {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
 
 /* ── 통독 탭: 오늘의 묵상 노트 (나만 보기 = 이 기기 · 교회 공동체와 나누기 = v7 sg_comments 재사용) ── */
 .med-card {
@@ -2647,7 +2676,8 @@ html, body {
       <span class="day-pill" id="home-day-pill">DAY 001</span>
     </div>
 
-    <div class="reading-card">
+    <!-- 오늘의 성경통독 카드 — 제목·날짜·진행률 영역(하단 버튼 바깥 전체)을 누르면 통독 탭으로 이동 -->
+    <div class="reading-card" id="home-today-card" role="button" tabindex="0" aria-label="창세기 1–3장 — 눌러서 통독 화면 열기" onclick="onHomeTodayCardClick(event)" onkeydown="onHomeTodayCardKeydown(event)">
       <p class="reading-date" id="home-reading-date">1월 1일 · 오늘의 말씀</p>
       <h3 class="reading-passage serif" id="home-passage">창세기 1–3장</h3>
       <p class="reading-theme" id="home-theme">천지창조와 인간의 시작</p>
@@ -2661,7 +2691,7 @@ html, body {
       </div>
       <p class="progress-meta" id="home-progress-meta">0일 완료 · 365일 전체</p>
 
-      <button class="primary-btn" id="home-read-btn" onclick="openTodayReading()">
+      <button class="primary-btn" id="home-read-btn" onclick="event.stopPropagation(); openTodayReading()">
         <span>오늘의 말씀 읽기</span>
         <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-arrow-right"></use></svg>
       </button>
@@ -2877,15 +2907,16 @@ html, body {
         <div id="read-guide">오늘 본문에서 하나님은 어떤 분으로 나타나시나요? 내 삶에 붙잡고 싶은 말씀 한 절을 골라 마음에 새겨 보시기 바랍니다.</div>
       </div>
 
-      <button class="primary-btn" id="read-toggle-btn" onclick="toggleDayComplete(selectedDay)">
+      <!-- 위: 성경플랫폼 본문 링크(강조 초록) / 아래: 읽기 완료 토글(차분한 베이지) -->
+      <a class="primary-btn read-platform-btn" id="read-external-link" href="https://bible.bskorea.or.kr/bible/NKRV/GEN.1" target="_blank" rel="noopener">
+        <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-link"></use></svg>
+        <span>성경플랫폼에서 본문 바로 읽기</span>
+      </a>
+
+      <button type="button" class="read-toggle-btn" id="read-toggle-btn" onclick="toggleDayComplete(selectedDay)">
         <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-check"></use></svg>
         <span id="read-toggle-label">오늘의 말씀 읽기 완료</span>
       </button>
-
-      <a class="link-btn" id="read-external-link" href="https://bible.bskorea.or.kr/bible/NKRV/GEN.1" target="_blank" rel="noopener">
-        <svg class="glyph" style="width:17px;height:17px;"><use href="#glyph-link"></use></svg>
-        <span>성경플랫폼에서 본문 바로 읽기</span>
-      </a>
     </div>
 
     <!-- 오늘의 묵상 노트 — 나만 보기(이 기기 localStorage) / 교회 공동체와 나누기(v7 sg_comments·sg_comment 재사용) -->
@@ -3368,6 +3399,8 @@ function renderAll() {
   document.getElementById("home-progress-fill").style.width = pctWidth;
   document.getElementById("home-progress-meta").textContent = `${doneCount}일 완료 · 365일 전체`;
 
+  document.getElementById("home-today-card").setAttribute("aria-label", `${todayItem.passage} — 눌러서 통독 화면 열기`);
+
   const homeBtn = document.getElementById("home-read-btn");
   if (isDone(todayItem.day)) {
     homeBtn.classList.add("done-state");
@@ -3500,6 +3533,19 @@ function stepMonth(delta) {
 function openTodayReading() {
   selectedDay = getTodayDayNumber() || 1;
   switchTab('read');
+}
+
+/* 홈 '오늘의 성경통독' 카드 — 하단 버튼 바깥 영역(제목·날짜·진행률)을 누르면 통독 탭(오늘 본문)으로 이동 */
+function onHomeTodayCardClick(e) {
+  if (e && e.target && e.target.closest && e.target.closest("#home-read-btn")) return; // 버튼 클릭은 기존 버튼 동작 그대로
+  openTodayReading();
+}
+function onHomeTodayCardKeydown(e) {
+  if (e.target !== e.currentTarget) return; // 안쪽 버튼의 Enter/Space는 그 버튼이 처리
+  if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+    e.preventDefault();
+    openTodayReading();
+  }
 }
 
 function switchTab(tab) {
