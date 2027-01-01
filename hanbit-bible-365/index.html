@@ -752,6 +752,20 @@ html, body {
   background: var(--fill);
   box-shadow: var(--shadow);
 }
+/* 오늘의 묵상 카드 아래 묵상 글 (meditations/day-XXX.txt · 없는 날은 조용히 숨김) */
+.med-day-text {
+  max-width: 380px;
+  margin: 0 auto 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .med-scope-seg {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2924,6 +2938,8 @@ html, body {
       <div class="med-day-card" id="med-day-card" style="display:none">
         <img class="med-day-card-img" id="med-day-img" alt="오늘의 묵상 카드" onclick="openPhotoLightbox(this.src)" onload="this.parentNode.style.display='block'" onerror="this.parentNode.style.display='none'">
       </div>
+      <!-- 묵상 카드 바로 아래 묵상 글 (meditations/day-XXX.txt · 없으면 조용히 숨김) -->
+      <div class="med-day-text" id="med-day-text" style="display:none"></div>
       <div class="med-head">
         <h2 class="med-title serif">오늘의 묵상 노트</h2>
         <span class="day-pill" id="med-day-pill">DAY 001</span>
@@ -5097,8 +5113,49 @@ function renderMedSharedList() {
  * · 이미지가 있는 날에만 슬림 카드로 보이고, 없는 날은 onerror가 컨테이너를 display:none으로 숨깁니다.
  * · 누르면 기존 사진 크게 보기(openPhotoLightbox)로 확대합니다. */
 let medDayCardFor = 0;
+let medDayTextCache = {};   // day -> 묵상 글 원문 (없으면 "")
+let medDayTextReq = {};     // day -> 불러오는 중 여부
 function medDayCardUrl(day) {
   return "meditations/day-" + pad3(Number(day) || 1) + ".jpg";
+}
+function medDayTextUrl(day) {
+  return "meditations/day-" + pad3(Number(day) || 1) + ".txt";
+}
+function applyMedDayText(d, text) {
+  const box = document.getElementById("med-day-text");
+  if (!box) return;
+  const clean = String(text == null ? "" : text).replace(/^\uFEFF/, "").trim();
+  if (!clean) { box.textContent = ""; box.style.display = "none"; return; }
+  box.textContent = clean;
+  box.style.display = "block";
+}
+/* · 카드 이미지와 같은 날의 묵상 글(meditations/day-XXX.txt)을 불러와 카드 바로 아래에 보여 줍니다.
+ * · 404(발행 전 날)이거나 빈 글이면 조용히 숨기고, 날짜를 빠르게 넘겨도 늦게 온 응답이 다른 날 화면을 덮지 않습니다. */
+function loadMedDayText(d) {
+  const box = document.getElementById("med-day-text");
+  if (!box) return;
+  if (Object.prototype.hasOwnProperty.call(medDayTextCache, d)) {
+    if (Number(selectedDay) === d) applyMedDayText(d, medDayTextCache[d]);
+    return;
+  }
+  box.style.display = "none";
+  box.textContent = "";
+  if (medDayTextReq[d]) return;
+  medDayTextReq[d] = true;
+  fetch(medDayTextUrl(d) + "?t=" + Date.now(), { method: "GET", cache: "no-store" })
+    .then(function (res) { return res.ok ? res.text() : ""; })
+    .then(function (txt) {
+      medDayTextReq[d] = false;
+      medDayTextCache[d] = txt || "";
+      if (Number(selectedDay) !== d) return;
+      applyMedDayText(d, medDayTextCache[d]);
+    })
+    .catch(function () {
+      medDayTextReq[d] = false;
+      medDayTextCache[d] = "";
+      if (Number(selectedDay) !== d) return;
+      applyMedDayText(d, "");
+    });
 }
 function renderMedDayCard(force) {
   const wrap = document.getElementById("med-day-card");
@@ -5107,11 +5164,12 @@ function renderMedDayCard(force) {
   const d = Number(selectedDay) || 1;
   const url = medDayCardUrl(d);
   if (!force && medDayCardFor === d) return;
-  if (medDayCardFor === d && img.getAttribute && img.getAttribute("src") === url) return;
+  if (medDayCardFor === d && img.getAttribute && img.getAttribute("src") === url) { loadMedDayText(d); return; }
   medDayCardFor = d;
   wrap.style.display = "none";
   img.alt = "DAY " + pad3(d) + " 오늘의 묵상 카드";
   img.src = url;
+  loadMedDayText(d);
 }
 
 function renderMeditationUi(force) {
