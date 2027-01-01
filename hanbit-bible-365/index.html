@@ -714,6 +714,8 @@ html, body {
   background: var(--gold-soft);
   color: var(--gold);
 }
+.read-toggle-btn .glyph { display: none; }
+.read-toggle-btn.done-state .glyph { display: block; }
 
 /* ── 통독 탭: 오늘의 묵상 노트 (나만 보기 = 이 기기 · 교회 공동체와 나누기 = v7 sg_comments 재사용) ── */
 .med-card {
@@ -2915,7 +2917,7 @@ html, body {
 
       <button type="button" class="read-toggle-btn" id="read-toggle-btn" onclick="toggleDayComplete(selectedDay)">
         <svg class="glyph" style="width:18px;height:18px;"><use href="#glyph-check"></use></svg>
-        <span id="read-toggle-label">오늘의 말씀 읽기 완료</span>
+        <span id="read-toggle-label">읽기 완료</span>
       </button>
     </div>
 
@@ -3425,7 +3427,7 @@ function renderAll() {
     tLbl.textContent = "읽기 완료됨 (눌러서 취소)";
   } else {
     tBtn.classList.remove("done-state");
-    tLbl.textContent = "오늘의 말씀 읽기 완료";
+    tLbl.textContent = "읽기 완료";
   }
 
   // 오늘의 묵상 노트 (일차 변경 시 입력칸·함께 나누는 묵상 목록 갱신)
