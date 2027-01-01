@@ -45,14 +45,15 @@ a{color:inherit;text-decoration:none}
 .brand p{font-size:8px;margin:2px 0 0;color:#BED2EA;letter-spacing:1.5px;font-weight:700;white-space:nowrap}
 .hdr-right{display:flex;gap:2px;flex-shrink:0}
 .dot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#F24444;border:1px solid var(--navy)}
-.toptabs{display:flex;gap:3px;max-width:480px;margin:0 auto;padding:1px 7px 3px}
-.toptabs button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;color:#DCE7F4;font-size:11.5px;font-weight:700;padding:6px 1px 6px;border-radius:8px 8px 0 0;position:relative;white-space:nowrap;letter-spacing:-.4px}
-.toptabs button svg{width:14px;height:14px;flex-shrink:0}
+/* v22: 상단 탭 바 터치 높이 48px · 글씨 13px 굵게 · 아이콘 15.5px(320px까지 clamp로 축소) */
+.toptabs{display:flex;gap:3px;max-width:480px;margin:0 auto;padding:0 6px 5px}
+.toptabs button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.1vw,4px);min-height:48px;background:transparent;border:0;color:#DCE7F4;font-size:clamp(11.5px,3.4vw,13px);font-weight:800;padding:13px 1px 12px;border-radius:9px 9px 0 0;position:relative;white-space:nowrap;letter-spacing:-.5px;line-height:1.15}
+.toptabs button svg{width:clamp(13px,4vw,15.5px);height:clamp(13px,4vw,15.5px);flex-shrink:0}
 .toptabs button.active{background:#2B4A72;color:#fff}
 .toptabs button.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sky);border-radius:2px}
 
 /* ---------- 본문 / 카드 ---------- */
-.wrap{max-width:480px;margin:0 auto;padding:7px 9px 70px}
+.wrap{max-width:480px;margin:0 auto;padding:11px 9px 70px}
 .page{display:none}.page.active{display:block}
 .card{background:#fff;border-radius:12px;padding:9px 10px;box-shadow:var(--shadow);margin-bottom:6px;min-width:0}
 .ctitle{display:flex;align-items:center;gap:5px;margin-bottom:6px}
@@ -273,7 +274,6 @@ input[type=month]{min-height:35px}
 .flash{animation:flashbg 1.4s ease-out}
 
 @media(max-width:359px){
-  .toptabs button{font-size:10px}
   .brand h1{font-size:15px}
   .qbtn{font-size:8.5px}
   .sumbox .amt{font-size:12px}
@@ -491,7 +491,7 @@ input[type=month]{min-height:35px}
 .lb-btn:disabled{opacity:.35}
 .lb-btn.danger{border-color:#B0454C;background:#7C2A31;color:#FFE3E5}
 /* ---------- v4: 구글 시트 연결 ---------- */
-.cloudbar{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10.5px;font-weight:800;color:#1D4F86;background:#E4F0FD;border:1px solid #C6DDF8;border-radius:999px;padding:4px 10px;margin:0 auto 6px;width:max-content;max-width:100%;text-align:center;line-height:1.3}
+.cloudbar{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10.5px;font-weight:800;color:#1D4F86;background:#E4F0FD;border:1px solid #C6DDF8;border-radius:999px;padding:4px 10px;margin:0 auto 9px;width:max-content;max-width:100%;text-align:center;line-height:1.3}
 .cloudbar.err{color:#A5361C;background:#FDECE6;border-color:#F4C9B8}
 .cloudbar.busy{color:#5B6E85;background:#EEF3F8;border-color:#D8E2EE}
 .cloudcard .cloud-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -517,10 +517,13 @@ input[type=month]{min-height:35px}
 /* ---------- v21: 보고서 기간 선택 (월별 · 분기별 · 연간) ---------- */
 .repctl .repseg{margin-bottom:1px}
 .repctl .repseg button{cursor:pointer}
-.repqgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
-.repqgrid.hidden{display:none!important}
-.repq{border:1px solid #C9D5E3;background:#fff;color:#3B4C63;border-radius:9px;padding:8px 2px;font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:-.3px;line-height:1.2}
-.repq.active{background:var(--navy);border-color:var(--navy);color:#fff}
+/* ---------- v22: 분기별 — 분기 드롭다운 1칸 · 인쇄 버튼 두 칸 높이 정렬 ---------- */
+.repctl .printcell{display:flex;align-items:flex-end}
+.repqselwrap.hidden{display:none!important}
+.repqselwrap select{font-weight:800}
+.repctl #repCtlGrid.quarter #repPeriodWrap label{font-size:10.5px;margin:5px 0 2px}
+.repctl #repCtlGrid.quarter .printcell{align-items:stretch}
+.repctl #repCtlGrid.quarter #printBtn{height:100%;display:flex;align-items:center;justify-content:center;line-height:1.3;padding:10px 6px}
 /* v21: 연간 결산처럼 원장이 긴 보고서도 인쇄 시 페이지가 비지 않게 원장 행 단위로 나누고 머리글 반복 */
 @media print{
   .formal-report .fr-ledger{page-break-inside:auto;break-inside:auto}
@@ -1059,19 +1062,22 @@ input[type=month]{min-height:35px}
       <button type="button" id="repModeQuarter" data-repmode="quarter" role="tab" aria-selected="false">분기별</button>
       <button type="button" id="repModeAnnual" data-repmode="annual" role="tab" aria-selected="false">연간</button>
     </div>
-    <div class="formgrid">
+    <div class="formgrid" id="repCtlGrid">
       <div id="repMonthWrap"><label for="repMonth" style="margin-top:0">보고 월</label><input type="month" id="repMonth"></div>
       <div id="repPeriodWrap" class="hidden">
         <label for="repYear" style="margin-top:0">연도</label>
         <select id="repYear" aria-label="보고 연도"></select>
-        <div class="repqgrid hidden" id="repQuarterBtns" role="group" aria-label="분기 선택">
-          <button type="button" class="repq" id="repQ1" data-repq="1" aria-pressed="false">1분기(1~3월)</button>
-          <button type="button" class="repq" id="repQ2" data-repq="2" aria-pressed="false">2분기(4~6월)</button>
-          <button type="button" class="repq" id="repQ3" data-repq="3" aria-pressed="false">3분기(7~9월)</button>
-          <button type="button" class="repq" id="repQ4" data-repq="4" aria-pressed="false">4분기(10~12월)</button>
+        <div class="repqselwrap hidden" id="repQuarterWrap">
+          <label for="repQuarterSel">분기</label>
+          <select id="repQuarterSel" aria-label="분기 선택">
+            <option value="1">1분기(1~3월)</option>
+            <option value="2">2분기(4~6월)</option>
+            <option value="3">3분기(7~9월)</option>
+            <option value="4">4분기(10~12월)</option>
+          </select>
         </div>
       </div>
-      <div style="display:flex;align-items:flex-end"><button type="button" class="primary" id="printBtn" onclick="printReport()">🖨 인쇄 / PDF 저장</button></div>
+      <div class="printcell" id="repPrintCell"><button type="button" class="primary" id="printBtn" onclick="printReport()">🖨 인쇄 / PDF 저장</button></div>
     </div>
     <div class="repbtnrow">
       <button type="button" class="primary secondary" id="formalPreviewBtn" onclick="openFormalPreview()">📄 정식 보고서 미리보기</button>
@@ -3304,18 +3310,16 @@ function syncRepModeUi(){
       bs[i].setAttribute('aria-selected',on?'true':'false');
     }
   }
-  var mw=$('repMonthWrap'),pw=$('repPeriodWrap'),qg=$('repQuarterBtns');
+  var mw=$('repMonthWrap'),pw=$('repPeriodWrap'),qw=$('repQuarterWrap');
   if(mw)mw.classList.toggle('hidden',repMode!=='month');
   if(pw)pw.classList.toggle('hidden',repMode==='month');
-  if(qg){
-    qg.classList.toggle('hidden',repMode!=='quarter');
-    var qbs=qg.querySelectorAll('button[data-repq]');
-    for(var j=0;j<qbs.length;j++){
-      var onq=Number(qbs[j].getAttribute('data-repq'))===Number(repQuarter);
-      qbs[j].classList.toggle('active',onq);
-      qbs[j].setAttribute('aria-pressed',onq?'true':'false');
-    }
-  }
+  if(qw)qw.classList.toggle('hidden',repMode!=='quarter');
+  var qn=Number(repQuarter);
+  if(!(qn>=1&&qn<=4))qn=1;
+  var qs=$('repQuarterSel');
+  if(qs&&qs.value!==String(qn))qs.value=String(qn);
+  var cg=$('repCtlGrid');
+  if(cg)cg.classList.toggle('quarter',repMode==='quarter');
 }
 function dDot(d){var p=String(d||'').split('-');return Number(p[1])+'. '+Number(p[2])}
 function reportRangeText(m){
@@ -4167,7 +4171,7 @@ function bindStatic(){
   on('repMonth','input',function(){var ym=val('repMonth');renderReport()});
   ['repModeMonth','repModeQuarter','repModeAnnual'].forEach(function(id){on(id,'click',function(){var b=$(id);if(b)setRepMode(b.getAttribute('data-repmode'))})});
   on('repYear','change',function(){repSyncCsvRange();renderReport()});
-  [['repQ1',1],['repQ2',2],['repQ3',3],['repQ4',4]].forEach(function(p){on(p[0],'click',function(){repQuarter=p[1];syncRepModeUi();repSyncCsvRange();renderReport()})});
+  on('repQuarterSel','change',function(){var qn=Number(val('repQuarterSel'));repQuarter=(qn>=1&&qn<=4)?qn:1;syncRepModeUi();repSyncCsvRange();renderReport()});
   on('alertNeed','click',openNeedsCheck);
   on('alertNoReceipt','click',openNoReceipt);
   on('alertNextCloseRow','click',function(){show('cash')});
@@ -4261,6 +4265,7 @@ if(typeof window!=='undefined'){
     reportModel:reportModel,reportQuarterModel:reportQuarterModel,reportAnnualModel:reportAnnualModel,reportPeriodModel:reportPeriodModel,
     setRepMode:setRepMode,repSyncCsvRange:repSyncCsvRange,repPeriodTitle:repPeriodTitle,periodBounds:periodBounds,hfDashWeekRange:hfDashWeekRange,
     getRepMode:function(){return {mode:repMode,quarter:repQuarter,year:val('repYear')}},
+    setRepQuarter:function(q){var qn=Number(q);repQuarter=(qn>=1&&qn<=4)?qn:1;syncRepModeUi();repSyncCsvRange();renderReport()},
     openFormalPreview:openFormalPreview,closeFormalPreview:closeFormalPreview,toggleRepGroup:function(k){repCollapsed[k]=!repCollapsed[k];renderReport()},formalReportHtml:formalReportHtml,
     isDonationCat:isDonationCat,donorSummary:donorSummary,donationReceiptHtml:donationReceiptHtml,openDonationReceipt:openDonationReceipt,closeDonationReceipt:closeDonationReceipt,
     cloudTxPayload:cloudTxPayload,DONOR_NONE:DONOR_NONE,ORG_KEY:ORG_KEY,getDonorOrg:function(){return donorOrg},
