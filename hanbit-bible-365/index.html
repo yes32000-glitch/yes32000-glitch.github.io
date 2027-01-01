@@ -735,6 +735,21 @@ html, body {
   letter-spacing: -0.01em;
   color: var(--text);
 }
+/* 오늘의 묵상 카드 이미지 (meditations/day-XXX.jpg · 이미지가 없는 날은 조용히 숨김) */
+.med-day-card {
+  width: 100%;
+  margin: 0;
+}
+.med-day-card-img {
+  border-radius: 16px;
+  width: 100%;
+  max-width: 380px;
+  display: block;
+  margin: 0 auto 12px;
+  cursor: zoom-in;
+  background: var(--fill);
+  box-shadow: var(--shadow);
+}
 .med-scope-seg {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2903,6 +2918,10 @@ html, body {
 
     <!-- 오늘의 묵상 노트 — 나만 보기(이 기기 localStorage) / 교회 공동체와 나누기(v7 sg_comments·sg_comment 재사용) -->
     <div class="med-card" id="med-card">
+      <!-- 오늘의 묵상 카드 이미지 (meditations/day-XXX.jpg · 없는 날은 onerror로 조용히 숨김) -->
+      <div class="med-day-card" id="med-day-card" style="display:none">
+        <img class="med-day-card-img" id="med-day-img" alt="오늘의 묵상 카드" onclick="openPhotoLightbox(this.src)" onload="this.parentNode.style.display='block'" onerror="this.parentNode.style.display='none'">
+      </div>
       <div class="med-head">
         <h2 class="med-title serif">오늘의 묵상 노트</h2>
         <span class="day-pill" id="med-day-pill">DAY 001</span>
@@ -5057,10 +5076,32 @@ function renderMedSharedList() {
   renderMedSharePane(false);
 }
 
+/* ── 통독 탭: 오늘의 묵상 카드 이미지 (meditations/day-XXX.jpg · 없으면 조용히 숨김) ──
+ * · 이미지가 있는 날에만 슬림 카드로 보이고, 없는 날은 onerror가 컨테이너를 display:none으로 숨깁니다.
+ * · 누르면 기존 사진 크게 보기(openPhotoLightbox)로 확대합니다. */
+let medDayCardFor = 0;
+function medDayCardUrl(day) {
+  return "meditations/day-" + pad3(Number(day) || 1) + ".jpg";
+}
+function renderMedDayCard(force) {
+  const wrap = document.getElementById("med-day-card");
+  const img = document.getElementById("med-day-img");
+  if (!wrap || !img) return;
+  const d = Number(selectedDay) || 1;
+  const url = medDayCardUrl(d);
+  if (!force && medDayCardFor === d) return;
+  if (medDayCardFor === d && img.getAttribute && img.getAttribute("src") === url) return;
+  medDayCardFor = d;
+  wrap.style.display = "none";
+  img.alt = "DAY " + pad3(d) + " 오늘의 묵상 카드";
+  img.src = url;
+}
+
 function renderMeditationUi(force) {
   if (!document.getElementById("med-card")) return;
   const pill = document.getElementById("med-day-pill");
   if (pill) pill.textContent = "DAY " + pad3(selectedDay);
+  renderMedDayCard(force);
 
   const bp = document.getElementById("med-scope-private");
   const bs = document.getElementById("med-scope-share");
