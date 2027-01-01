@@ -2727,7 +2727,7 @@ html, body {
     <!-- 공동체 읽기 현황 — 슬림 1~2줄 요약 카드 (참여 N명 · 오늘 M명 완료 / 평균 P% + 얇은 진행률 바) -->
     <div class="community-card community-slim" id="community-card">
       <div class="community-slim-top">
-        <p class="community-slim-line">참여 <strong id="community-members">--명</strong> · 오늘 <strong id="community-today">--명</strong> 완료</p>
+        <p class="community-slim-line">총인원 <strong id="community-members">--명</strong> · 오늘 <strong id="community-today">--명</strong> 완료</p>
         <span class="community-slim-pct">평균 <strong id="community-pct">--%</strong></span>
       </div>
       <div class="community-slim-track" aria-hidden="true"><div class="community-slim-fill" id="community-fill" style="width:0%"></div></div>
@@ -7547,7 +7547,7 @@ function adminSheetHtml() {
   const s = communityStats;
   const dir = buildAdminMemberDirectory();
   const summary = s
-    ? `참여 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${communityAvgText(s)}</b>`
+    ? `총인원 <b>${Number(s.totalMembers) || 0}명</b> · 오늘 완료 <b>${Number(s.todayDoneCount) || 0}명</b> · 평균 <b>${communityAvgText(s)}</b>`
     : (API_URL ? (syncState === "error" ? "불러오지 못했어요" : "불러오는 중…") : "구글 시트 연결 대기");
   // 회원 명단 (v8): 서버 응답이 ok 이면 회원명단 + 기존 활동자 합산 목록, 아니면 기존 회원 목록으로 폴백
   const memberTitle = membersState === "ok"
