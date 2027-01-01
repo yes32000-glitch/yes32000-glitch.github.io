@@ -514,6 +514,19 @@ input[type=month]{min-height:35px}
 .repctl .repbtnrow{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .repctl .repbtnrow .primary{margin-top:6px;font-size:12.5px;padding:9px 4px}
 .repctl #printBtn{margin-top:0}
+/* ---------- v21: 보고서 기간 선택 (월별 · 분기별 · 연간) ---------- */
+.repctl .repseg{margin-bottom:1px}
+.repctl .repseg button{cursor:pointer}
+.repqgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+.repqgrid.hidden{display:none!important}
+.repq{border:1px solid #C9D5E3;background:#fff;color:#3B4C63;border-radius:9px;padding:8px 2px;font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:-.3px;line-height:1.2}
+.repq.active{background:var(--navy);border-color:var(--navy);color:#fff}
+/* v21: 연간 결산처럼 원장이 긴 보고서도 인쇄 시 페이지가 비지 않게 원장 행 단위로 나누고 머리글 반복 */
+@media print{
+  .formal-report .fr-ledger{page-break-inside:auto;break-inside:auto}
+  .formal-report .fr-ledger thead{display:table-header-group}
+  .formal-report .fr-ledger tr{page-break-inside:avoid;break-inside:avoid}
+}
 .rep-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .rep-sum .rsum{border-radius:8px;padding:6px 2px 5px;text-align:center;background:#F4F8FC;border:1px solid #E1EAF4;min-width:0}
 .rep-sum .rsum .lbl{display:block;font-size:9.5px;font-weight:900;color:#3B4C63;margin-bottom:2px;white-space:nowrap;letter-spacing:-.3px}
@@ -1041,8 +1054,23 @@ input[type=month]{min-height:35px}
   <div class="phead no-print"><h2>보고서</h2></div>
 
   <div class="card no-print repctl">
+    <div class="seg repseg" id="repModeSeg" role="tablist" aria-label="보고서 기간 선택">
+      <button type="button" id="repModeMonth" data-repmode="month" class="active" role="tab" aria-selected="true">월별</button>
+      <button type="button" id="repModeQuarter" data-repmode="quarter" role="tab" aria-selected="false">분기별</button>
+      <button type="button" id="repModeAnnual" data-repmode="annual" role="tab" aria-selected="false">연간</button>
+    </div>
     <div class="formgrid">
-      <div><label for="repMonth" style="margin-top:0">보고 월</label><input type="month" id="repMonth"></div>
+      <div id="repMonthWrap"><label for="repMonth" style="margin-top:0">보고 월</label><input type="month" id="repMonth"></div>
+      <div id="repPeriodWrap" class="hidden">
+        <label for="repYear" style="margin-top:0">연도</label>
+        <select id="repYear" aria-label="보고 연도"></select>
+        <div class="repqgrid hidden" id="repQuarterBtns" role="group" aria-label="분기 선택">
+          <button type="button" class="repq" id="repQ1" data-repq="1" aria-pressed="false">1분기(1~3월)</button>
+          <button type="button" class="repq" id="repQ2" data-repq="2" aria-pressed="false">2분기(4~6월)</button>
+          <button type="button" class="repq" id="repQ3" data-repq="3" aria-pressed="false">3분기(7~9월)</button>
+          <button type="button" class="repq" id="repQ4" data-repq="4" aria-pressed="false">4분기(10~12월)</button>
+        </div>
+      </div>
       <div style="display:flex;align-items:flex-end"><button type="button" class="primary" id="printBtn" onclick="printReport()">🖨 인쇄 / PDF 저장</button></div>
     </div>
     <div class="repbtnrow">
@@ -1053,12 +1081,12 @@ input[type=month]{min-height:35px}
   </div>
 
   <div class="card no-print">
-    <div class="ctitle"><h2>이번 달 총괄</h2><span class="muted" id="repPeriod" style="margin-left:auto"></span></div>
+    <div class="ctitle"><h2 id="repSumTitle">이번 달 총괄</h2><span class="muted" id="repPeriod" style="margin-left:auto"></span></div>
     <div class="rep-sum">
-      <div class="rsum carry"><span class="lbl">전월 이월금</span><b id="sumCarry">0원</b></div>
-      <div class="rsum inc"><span class="lbl">당월 수입</span><b id="sumIncome">0원</b></div>
-      <div class="rsum exp"><span class="lbl">당월 지출</span><b id="sumExpense">0원</b></div>
-      <div class="rsum end"><span class="lbl">기말 잔액</span><b id="sumEnd">0원</b></div>
+      <div class="rsum carry"><span class="lbl" id="sumCarryLbl">전월 이월금</span><b id="sumCarry">0원</b></div>
+      <div class="rsum inc"><span class="lbl" id="sumIncomeLbl">당월 수입</span><b id="sumIncome">0원</b></div>
+      <div class="rsum exp"><span class="lbl" id="sumExpenseLbl">당월 지출</span><b id="sumExpense">0원</b></div>
+      <div class="rsum end"><span class="lbl" id="sumEndLbl">기말 잔액</span><b id="sumEnd">0원</b></div>
     </div>
     <div class="muted" id="repNetLine" style="margin-top:5px"></div>
   </div>
@@ -2371,6 +2399,8 @@ function setMonthRangeInputs(ym,force){
 function prepareReports(){
   var rm=$('repMonth');
   if(rm&&!rm.value){rm.value=val('dashMonth')||currentYM();setMonthRangeInputs(rm.value,true)}
+  refreshRepYearOptions();
+  syncRepModeUi();
   renderReport();
 }
 function refreshMonthOptions(){
@@ -3100,23 +3130,54 @@ function balancesWhere(pred){
   db.transfers.forEach(function(t){var d=String(t.date||'').slice(0,10);if(!pred(d))return;var a=num(t.amount);if(ACCOUNTS.indexOf(t.from)>=0)b[t.from]-=a;if(ACCOUNTS.indexOf(t.to)>=0)b[t.to]+=a});
   return b;
 }
-function reportModel(ym){
-  var r=monthRange(ym);if(!r)return null;
-  var st=monthStats(ym);
-  var carry=balancesWhere(function(d){return d<r.start});
-  var end=balancesWhere(function(d){return d<=r.end});
+/* v21 — 대시보드 `이번 주 재정현황` 주간 범위: 주일~토요일, 신년에는 1월 1일부터
+   (그 주의 일요일이 전년도 12월이고 오늘이 1월 첫째 주이면 시작일을 그 해 1월 1일로 당김) */
+function hfDashWeekRange(dateStr){
+  var d=String(dateStr||today());
+  var wk=weekSunSat(d);
+  if(!wk)return null;
+  var y=d.slice(0,4);
+  if(wk.start.slice(0,4)!==y){
+    var days=[];
+    for(var i=0;i<wk.days.length;i++){if(wk.days[i].slice(0,4)===y)days.push(wk.days[i])}
+    return {start:y+'-01-01',end:wk.end,days:days};
+  }
+  return wk;
+}
+/* v21: 기간(시작일~종료일) 수입·지출 항목별 합계 */
+function rangeStats(start,end){
+  var inc={},out={},income=0,expense=0;
+  db.transactions.forEach(function(t){
+    var d=String(t.date||'').slice(0,10);
+    if(d<start||d>end)return;
+    var a=num(t.amount);
+    if(t.type==='income'){income+=a;inc[t.category]=(inc[t.category]||0)+a}
+    else{expense+=a;out[t.category]=(out[t.category]||0)+a}
+  });
+  function toList(o){
+    return Object.keys(o).map(function(k){return {category:k,amount:o[k]}})
+      .filter(function(x){return x.amount!==0})
+      .sort(function(a,b){return Math.abs(b.amount)-Math.abs(a.amount)||a.category.localeCompare(b.category)});
+  }
+  return {income:income,expense:expense,net:income-expense,incomeByCat:toList(inc),expenseByCat:toList(out)};
+}
+/* v21: 월별·분기별·연간 공통 보고서 모델 (기초잔액 + 수입 − 지출 = 기말 잔액) */
+function hfBuildReportModel(spec){
+  var st=(spec.kind==='month')?monthStats(spec.ym):rangeStats(spec.start,spec.end);
+  var carry=balancesWhere(function(d){return d<spec.start});
+  var end=balancesWhere(function(d){return d<=spec.end});
   var carryTotal=num(carry.kb)+num(carry.nh)+num(carry.cash);
   var endTotal=num(end.kb)+num(end.nh)+num(end.cash);
   var minD='',maxD='';
-  db.transactions.forEach(function(t){var d=String(t.date||'').slice(0,10);if(d.slice(0,7)!==ym)return;if(!minD||d<minD)minD=d;if(!maxD||d>maxD)maxD=d});
-  db.transfers.forEach(function(t){var d=String(t.date||'').slice(0,10);if(d.slice(0,7)!==ym)return;if(!minD||d<minD)minD=d;if(!maxD||d>maxD)maxD=d});
-  var lastDay=Number(r.end.slice(8,10));
-  var mid=!!maxD&&maxD<r.end;
-  var yStart=r.y+'-01-01';
+  db.transactions.forEach(function(t){var d=String(t.date||'').slice(0,10);if(d<spec.start||d>spec.end)return;if(!minD||d<minD)minD=d;if(!maxD||d>maxD)maxD=d});
+  db.transfers.forEach(function(t){var d=String(t.date||'').slice(0,10);if(d<spec.start||d>spec.end)return;if(!minD||d<minD)minD=d;if(!maxD||d>maxD)maxD=d});
+  var lastDay=Number(spec.end.slice(8,10));
+  var mid=!!maxD&&maxD<spec.end;
+  var yStart=spec.y+'-01-01';
   var cumInc=0,cumExp=0;
   db.transactions.forEach(function(t){
     var d=String(t.date||'').slice(0,10);
-    if(d<yStart||d>r.end)return;
+    if(d<yStart||d>spec.end)return;
     if(t.type==='income')cumInc+=num(t.amount);else cumExp+=num(t.amount);
   });
   function buildGroups(type){
@@ -3143,7 +3204,8 @@ function reportModel(ym){
     return out;
   }
   return {
-    ym:ym,y:r.y,m:r.m,start:r.start,end:r.end,label:monthLabel(ym),
+    kind:spec.kind,ym:spec.ym||'',y:spec.y,m:spec.m2,m1:spec.m1,m2:spec.m2,
+    start:spec.start,periodStart:spec.start,periodEnd:spec.end,label:spec.label,drillKey:spec.drillKey,
     minDate:minD,maxDate:maxD,mid:mid,lastDay:lastDay,
     carry:carry,carryTotal:carryTotal,end:end,endTotal:endTotal,
     income:st.income,expense:st.expense,net:st.net,
@@ -3151,6 +3213,109 @@ function reportModel(ym){
     cum:{income:cumInc,expense:cumExp,net:cumInc-cumExp},
     stats:st
   };
+}
+function reportModel(ym){
+  var r=monthRange(ym);if(!r)return null;
+  return hfBuildReportModel({kind:'month',ym:ym,y:r.y,m1:r.m,m2:r.m,start:r.start,end:r.end,label:monthLabel(ym),drillKey:ym});
+}
+/* v21 — 보고서 기간 선택 상태: 월별(month) · 분기별(quarter 1~4) · 연간(annual) */
+var repMode='month',repQuarter=4;
+function repQuarterRange(y,q){
+  y=String(y||'');q=Number(q);if(!(q>=1&&q<=4))q=1;
+  var m1=(q-1)*3+1,m2=q*3;
+  var ym1=y+'-'+pad2(m1),ym2=y+'-'+pad2(m2);
+  return {y:y,q:q,m1:m1,m2:m2,start:ym1+'-01',end:ym2+'-'+pad2(daysInMonth(ym2)),key:y+'-Q'+q,label:y+'년 '+q+'분기'};
+}
+function repYearRange(y){
+  y=String(y||'');
+  return {y:y,m1:1,m2:12,start:y+'-01-01',end:y+'-12-31',key:y,label:y+'년 연간'};
+}
+function reportQuarterModel(y,q){
+  var r=repQuarterRange(y,q);
+  return hfBuildReportModel({kind:'quarter',y:r.y,m1:r.m1,m2:r.m2,start:r.start,end:r.end,label:r.label,drillKey:r.key});
+}
+function reportAnnualModel(y){
+  var r=repYearRange(y);
+  return hfBuildReportModel({kind:'annual',y:r.y,m1:r.m1,m2:r.m2,start:r.start,end:r.end,label:r.label,drillKey:r.key});
+}
+function repCurrentYear(){
+  var yv=val('repYear');if(/^\d{4}$/.test(yv))return yv;
+  var ym=val('repMonth')||'';if(/^\d{4}/.test(ym))return ym.slice(0,4);
+  return today().slice(0,4);
+}
+function reportPeriodModel(){
+  if(repMode==='quarter')return reportQuarterModel(repCurrentYear(),repQuarter);
+  if(repMode==='annual')return reportAnnualModel(repCurrentYear());
+  return reportModel(val('repMonth')||currentYM());
+}
+function repRangeDot(m){return m.m1+'.1 ~ '+m.m2+'.'+m.lastDay}
+function repPeriodTitle(m){
+  if(m.kind==='quarter')return m.y+'년 '+Math.round(m.m2/3)+'분기 재정보고서 ('+repRangeDot(m)+')';
+  if(m.kind==='annual')return m.y+'년 연간 결산 보고서 ('+repRangeDot(m)+')';
+  return monthLabel(m.ym);
+}
+function refreshRepYearOptions(){
+  var sel=$('repYear');if(!sel)return;
+  var seen={};
+  db.transactions.forEach(function(t){var y=String(t.date||'').slice(0,4);if(/^\d{4}$/.test(y))seen[y]=true});
+  db.transfers.forEach(function(t){var y=String(t.date||'').slice(0,4);if(/^\d{4}$/.test(y))seen[y]=true});
+  var ym=val('repMonth')||'';if(/^\d{4}/.test(ym))seen[ym.slice(0,4)]=true;
+  seen[today().slice(0,4)]=true;
+  var cur=sel.value||((val('repMonth')||'').slice(0,4))||today().slice(0,4);
+  if(/^\d{4}$/.test(cur))seen[cur]=true;
+  var years=Object.keys(seen).sort().reverse();
+  var sig=years.join(',');
+  if(sel.getAttribute('data-yrsig')!==sig){
+    sel.innerHTML=years.map(function(y){return '<option value="'+y+'">'+y+'년</option>'}).join('');
+    sel.setAttribute('data-yrsig',sig);
+  }
+  if(years.indexOf(cur)<0)cur=years[0];
+  sel.value=cur;
+}
+function repSyncCsvRange(){
+  var m=reportPeriodModel();
+  if(!m)return;
+  var b=periodBounds(m.drillKey);
+  if(b){setVal('fromDate',b.start);setVal('toDate',b.end)}
+}
+function setRepMode(mode){
+  if(mode!=='quarter'&&mode!=='annual'&&mode!=='month')mode='month';
+  if(mode===repMode){syncRepModeUi();return}
+  if(repMode==='month'&&mode!=='month'){
+    var ym=val('repMonth')||'';var p=/^(\d{4})-(\d{2})$/.exec(ym);
+    var sel=$('repYear');
+    if(p){
+      if(sel)sel.value=p[1];
+      if(mode==='quarter')repQuarter=Math.floor((Number(p[2])-1)/3)+1;
+    }
+  }
+  repMode=mode;
+  syncRepModeUi();
+  repSyncCsvRange();
+  renderReport();
+}
+function syncRepModeUi(){
+  var seg=$('repModeSeg');
+  if(seg){
+    var bs=seg.querySelectorAll('button[data-repmode]');
+    for(var i=0;i<bs.length;i++){
+      var on=(bs[i].getAttribute('data-repmode')===repMode);
+      bs[i].classList.toggle('active',on);
+      bs[i].setAttribute('aria-selected',on?'true':'false');
+    }
+  }
+  var mw=$('repMonthWrap'),pw=$('repPeriodWrap'),qg=$('repQuarterBtns');
+  if(mw)mw.classList.toggle('hidden',repMode!=='month');
+  if(pw)pw.classList.toggle('hidden',repMode==='month');
+  if(qg){
+    qg.classList.toggle('hidden',repMode!=='quarter');
+    var qbs=qg.querySelectorAll('button[data-repq]');
+    for(var j=0;j<qbs.length;j++){
+      var onq=Number(qbs[j].getAttribute('data-repq'))===Number(repQuarter);
+      qbs[j].classList.toggle('active',onq);
+      qbs[j].setAttribute('aria-pressed',onq?'true':'false');
+    }
+  }
 }
 function dDot(d){var p=String(d||'').split('-');return Number(p[1])+'. '+Number(p[2])}
 function reportRangeText(m){
@@ -3182,17 +3347,18 @@ function reportGroupHtml(type,label,sub,rows){
 function screenTableHtml(type,m){
   var isInc=type==='income';
   var h='';
+  var pre=(m.kind==='month')?'전월':'전기';
   if(isInc){
-    var carryRows=reportRowHtml('국민 전월 이월금',m.carry.kb)+reportRowHtml('농협 전월 이월금',m.carry.nh);
-    if(num(m.carry.cash)!==0)carryRows+=reportRowHtml('현금 전월 이월금',m.carry.cash);
-    h+=reportGroupHtml('income','전월 이월금',m.carryTotal,carryRows);
+    var carryRows=reportRowHtml('국민 '+pre+' 이월금',m.carry.kb)+reportRowHtml('농협 '+pre+' 이월금',m.carry.nh);
+    if(num(m.carry.cash)!==0)carryRows+=reportRowHtml('현금 '+pre+' 이월금',m.carry.cash);
+    h+=reportGroupHtml('income',pre+' 이월금',m.carryTotal,carryRows);
   }
   m.groups[type].forEach(function(g){
-    var rows=g.items.map(function(it){return drillRowHtml(type,m.ym,it.name,it.amount)}).join('');
+    var rows=g.items.map(function(it){return drillRowHtml(type,m.drillKey,it.name,it.amount)}).join('');
     h+=reportGroupHtml(type,g.label,g.subtotal,rows);
   });
   if(!m.groups[type].length){
-    h+='<div class="empty" style="border:0;border-radius:0">이 달에 등록된 '+(isInc?'수입':'지출')+'이 없습니다.</div>';
+    h+='<div class="empty" style="border:0;border-radius:0">'+(m.kind==='month'?'이 달':'이 기간')+'에 등록된 '+(isInc?'수입':'지출')+'이 없습니다.</div>';
   }
   h+='<div class="rg-total'+(isInc?'':' ex')+'"><span>합계</span><b>'+esc(won(isInc?m.income:m.expense))+'</b></div>';
   return h;
@@ -3215,17 +3381,20 @@ function formalSideHtml(e,side){
   return blank;
 }
 function formalReportHtml(m){
+  var isMonth=m.kind==='month';
+  var pre=isMonth?'전월':'전기';
+  var kindWord=isMonth?'당월':(m.kind==='quarter'?'분기':'연간');
   var L=[],R=[];
-  L.push({k:'group',label:'전월 이월금'});
-  L.push({k:'item',name:'국민 전월 이월금',amt:m.carry.kb});
-  L.push({k:'item',name:'농협 전월 이월금',amt:m.carry.nh});
-  if(num(m.carry.cash)!==0)L.push({k:'item',name:'현금 전월 이월금',amt:m.carry.cash});
-  L.push({k:'sub',cls:'carry',label:'전월 이월금 소계',amt:m.carryTotal});
+  L.push({k:'group',label:pre+' 이월금'});
+  L.push({k:'item',name:'국민 '+pre+' 이월금',amt:m.carry.kb});
+  L.push({k:'item',name:'농협 '+pre+' 이월금',amt:m.carry.nh});
+  if(num(m.carry.cash)!==0)L.push({k:'item',name:'현금 '+pre+' 이월금',amt:m.carry.cash});
+  L.push({k:'sub',cls:'carry',label:pre+' 이월금 소계',amt:m.carryTotal});
   m.groups.income.forEach(function(g){
     L.push({k:'group',label:g.label});
     g.items.forEach(function(it,i){L.push({k:'item',name:it.name,amt:it.amount,sub:(i===g.items.length-1?g.subtotal:null)})});
   });
-  L.push({k:'sub',cls:'month',label:'월간수입 소계',amt:m.income});
+  L.push({k:'sub',cls:'month',label:(isMonth?'월간수입 소계':(m.kind==='quarter'?'분기수입 소계':'연간수입 소계')),amt:m.income});
   L.push({k:'total',label:'합 계',amt:m.carryTotal+m.income});
 
   m.groups.expense.forEach(function(g){
@@ -3244,16 +3413,28 @@ function formalReportHtml(m){
   var bankDate=m.maxDate?(m.y+'. '+Number(m.maxDate.slice(5,7))+'. '+Number(m.maxDate.slice(8,10))+' 기준'):'-';
   var cumRange=(m.minDate?m.y+'. 1. 1 ~ '+dDot(m.maxDate):(m.y+'. 1. 1 ~ '+m.m+'. '+m.lastDay));
   var sub='한빛교회 · '+m.label+' · 수입 '+won(m.income)+' / 지출 '+won(m.expense)+' / 차액 '+won(m.net);
+  var titleHtml;
+  if(isMonth){
+    titleHtml='<h1 class="fr-title">한빛교회 재정보고 <span class="fr-month">('+m.label+')</span></h1>';
+  }else{
+    var pt=repPeriodTitle(m);var tp=pt.indexOf(' (');
+    titleHtml='<h1 class="fr-title">한빛교회 '+esc(tp>0?pt.slice(0,tp):pt)+(tp>0?' <span class="fr-month fr-range">'+esc(pt.slice(tp+1))+'</span>':'')+'</h1>';
+  }
+  var sumHeads=isMonth
+    ?'<th>전월 이월금</th><th>당월 수입</th><th>당월 지출</th><th>기말 잔액</th>'
+    :('<th>'+pre+' 이월금</th><th>'+kindWord+' 수입</th><th>'+kindWord+' 지출</th><th>기말 잔액</th>');
+  var noteLead=isMonth?(m.m+'월'):(m.kind==='quarter'?(m.m1+'~'+m.m2+'월'):(m.y+'년 1~12월'));
+  var midTail=m.mid?' · '+(m.m+'. '+(Number(m.maxDate.slice(8,10))+1)+' ~ '+m.m+'. '+m.lastDay)+' 거래는 추후 반영':'';
   return ''+
-    '<h1 class="fr-title">한빛교회 재정보고 <span class="fr-month">('+m.label+')</span></h1>'+
+    titleHtml+
     '<div class="fr-sub"><span id="printSub">'+esc(sub)+'</span></div>'+
     '<div class="fr-sub"><span id="printBasis">'+esc(reportPeriodText(m))+'</span> · <span id="printAsOf">출력 기준일 '+esc(asOf)+'</span></div>'+
-    '<table class="fr-table fr-summary"><tr><th>전월 이월금</th><th>당월 수입</th><th>당월 지출</th><th>기말 잔액</th></tr>'+
+    '<table class="fr-table fr-summary"><tr>'+sumHeads+'</tr>'+
     '<tr><td>'+comma(m.carryTotal)+'</td><td>'+comma(m.income)+'</td><td>'+comma(m.expense)+'</td><td class="end">'+comma(m.endTotal)+'</td></tr></table>'+
     '<table class="fr-ledger"><colgroup><col style="width:24%"><col style="width:13%"><col style="width:13%"><col style="width:24%"><col style="width:13%"><col style="width:13%"></colgroup>'+
     '<thead><tr><th class="in">수입</th><th class="in">금액(원)</th><th class="in">항목소계</th><th class="ex">지출</th><th class="ex">금액(원)</th><th class="ex">항목소계</th></tr></thead>'+
     '<tbody>'+body+'</tbody></table>'+
-    '<div class="fr-note">* '+m.m+'월 신규수입 '+comma(m.income)+'원 − 지출 '+comma(m.expense)+'원 = '+netTxt+'원'+(range?' ('+range+' 기준)':'')+(m.mid?' · '+(m.m+'. '+(Number(m.maxDate.slice(8,10))+1)+' ~ '+m.m+'. '+m.lastDay)+' 거래는 추후 반영':'')+'</div>'+
+    '<div class="fr-note">* '+noteLead+' 신규수입 '+comma(m.income)+'원 − 지출 '+comma(m.expense)+'원 = '+netTxt+'원'+(range?' ('+range+' 기준)':'')+midTail+'</div>'+
     '<table class="fr-table fr-bank"><tr><th>통장잔액</th><th>국민은행</th><th>농협은행</th><th>현금 보관함</th><th>잔액합계</th></tr>'+
     '<tr><td class="fr-date">'+esc(bankDate)+'</td><td class="num">'+comma(m.end.kb)+'</td><td class="num">'+comma(m.end.nh)+'</td><td class="num">'+comma(m.end.cash)+'</td><td class="num red">'+comma(m.endTotal)+'</td></tr></table>'+
     '<table class="fr-table fr-cum"><tr><th>1~'+m.m+'월 누계 (이월금 제외)</th><th>수입 누계</th><th>지출 누계</th><th>수지 누계</th></tr>'+
@@ -3261,10 +3442,14 @@ function formalReportHtml(m){
     '<div class="fr-foot">한빛교회 재정관리 · 출력 기준일 '+esc(asOf)+'</div>';
 }
 function renderReport(){
-  var ym=val('repMonth')||currentYM();
-  var m=reportModel(ym);
+  refreshRepYearOptions();
+  syncRepModeUi();
+  var m=reportPeriodModel();
   if(!m)return;
+  var isMonth=m.kind==='month';
   var st=m.stats;
+  var kindWord=isMonth?'당월':(m.kind==='quarter'?'분기':'연간');
+  var carryLbl=isMonth?'전월 이월금':'전기 이월금';
   /* 숨김 그래프 영역 (기존 막대그래프 호환) */
   setText('repIncome',won(st.income));
   setText('repExpense',won(st.expense));
@@ -3275,10 +3460,16 @@ function renderReport(){
   renderCatBars('repIncomeBars',st.incomeByCat,'income',st.income);
   renderCatBars('repExpenseBars',st.expenseByCat,'expense',st.expense);
 
-  var ld=lastDateInMonth(ym);
-  setText('repSub',m.label+' · 수입 '+won(m.income)+' · 지출 '+won(m.expense)+' · 기말 잔액 '+won(m.endTotal)+(ld?' · 마지막 거래 '+ld:''));
+  var ld=m.maxDate;
+  var subLead=isMonth?m.label:repPeriodTitle(m);
+  setText('repSub',subLead+' · 수입 '+won(m.income)+' · 지출 '+won(m.expense)+' · 기말 잔액 '+won(m.endTotal)+(ld?' · 마지막 거래 '+ld:''));
   setText('repPeriod',m.minDate?reportRangeText(m)+(m.mid?' (중간 집계)':''):'기록 없음');
 
+  setText('repSumTitle',isMonth?'이번 달 총괄':(m.kind==='quarter'?'분기 총괄':'연간 총괄'));
+  setText('sumCarryLbl',carryLbl);
+  setText('sumIncomeLbl',kindWord+' 수입');
+  setText('sumExpenseLbl',kindWord+' 지출');
+  setText('sumEndLbl','기말 잔액');
   setText('sumCarry',won(m.carryTotal));
   setText('sumIncome',won(m.income));
   setText('sumExpense',won(m.expense));
@@ -3699,9 +3890,21 @@ function bindDonorActions(){
    ========================================================= */
 var repDrillOpen={};   /* "ym|type|category" → true */
 function drillKey(ym,type,cat){return String(ym)+'|'+String(type)+'|'+String(cat)}
-function drillTxList(ym,type,cat){
+function periodBounds(key){
+  var s=String(key||'');
+  var p=/^(\d{4})-(\d{2})$/.exec(s);
+  if(p){var r=monthRange(s);return r?{start:r.start,end:r.end}:null}
+  var q=/^(\d{4})-Q([1-4])$/.exec(s);
+  if(q){var a=repQuarterRange(q[1],Number(q[2]));return {start:a.start,end:a.end}}
+  var y=/^(\d{4})$/.exec(s);
+  if(y)return {start:y[1]+'-01-01',end:y[1]+'-12-31'};
+  return null;
+}
+function drillTxList(key,type,cat){
+  var b=periodBounds(key);
   var out=db.transactions.filter(function(t){
-    return String(t.date||'').slice(0,7)===String(ym)&&t.type===type&&String(t.category==null?'':t.category)===String(cat);
+    var d=String(t.date||'').slice(0,10);
+    return !!b&&d>=b.start&&d<=b.end&&t.type===type&&String(t.category==null?'':t.category)===String(cat);
   });
   out.sort(function(a,b){
     var da=String(a.date||''),db2=String(b.date||'');
@@ -3960,8 +4163,11 @@ function bindStatic(){
   on('bankSelKb','click',function(){bankSel='kb';renderBanks()});
   on('bankSelNh','click',function(){bankSel='nh';renderBanks()});
   on('bankMonth','input',renderBanks);
-  on('repMonth','change',function(){var ym=val('repMonth');if(ym)setMonthRangeInputs(ym,true);renderReport()});
+  on('repMonth','change',function(){var ym=val('repMonth');if(ym){setMonthRangeInputs(ym,true);var ys=$('repYear');if(ys&&/^\d{4}/.test(ym))ys.value=ym.slice(0,4)}renderReport()});
   on('repMonth','input',function(){var ym=val('repMonth');renderReport()});
+  ['repModeMonth','repModeQuarter','repModeAnnual'].forEach(function(id){on(id,'click',function(){var b=$(id);if(b)setRepMode(b.getAttribute('data-repmode'))})});
+  on('repYear','change',function(){repSyncCsvRange();renderReport()});
+  [['repQ1',1],['repQ2',2],['repQ3',3],['repQ4',4]].forEach(function(p){on(p[0],'click',function(){repQuarter=p[1];syncRepModeUi();repSyncCsvRange();renderReport()})});
   on('alertNeed','click',openNeedsCheck);
   on('alertNoReceipt','click',openNoReceipt);
   on('alertNextCloseRow','click',function(){show('cash')});
@@ -4052,7 +4258,10 @@ if(typeof window!=='undefined'){
     getState:function(){return {page:currentPage,txFlag:txFlag,txType:txType,bankSel:bankSel,entryMode:entryMode}},
     categoryOptionsHtml:categoryOptionsHtml,
     CLOUD_KEY:CLOUD_KEY,cloudEnabled:cloudEnabled,getCloudCfg:function(){return cloudCfg},cloudConnect:cloudConnect,cloudRefresh:cloudRefresh,cloudDisconnect:cloudDisconnect,cloudSend:cloudSend,cloudLoadPhotos:cloudLoadPhotos,applyCloudData:applyCloudData,cloudState:function(){return {status:cloudStatus,lastAt:cloudLastAt}},cloudPhotosTotal:cloudPhotosTotal,cloudPushAll:cloudPushAll,
-    reportModel:reportModel,openFormalPreview:openFormalPreview,closeFormalPreview:closeFormalPreview,toggleRepGroup:function(k){repCollapsed[k]=!repCollapsed[k];renderReport()},formalReportHtml:formalReportHtml,
+    reportModel:reportModel,reportQuarterModel:reportQuarterModel,reportAnnualModel:reportAnnualModel,reportPeriodModel:reportPeriodModel,
+    setRepMode:setRepMode,repSyncCsvRange:repSyncCsvRange,repPeriodTitle:repPeriodTitle,periodBounds:periodBounds,hfDashWeekRange:hfDashWeekRange,
+    getRepMode:function(){return {mode:repMode,quarter:repQuarter,year:val('repYear')}},
+    openFormalPreview:openFormalPreview,closeFormalPreview:closeFormalPreview,toggleRepGroup:function(k){repCollapsed[k]=!repCollapsed[k];renderReport()},formalReportHtml:formalReportHtml,
     isDonationCat:isDonationCat,donorSummary:donorSummary,donationReceiptHtml:donationReceiptHtml,openDonationReceipt:openDonationReceipt,closeDonationReceipt:closeDonationReceipt,
     cloudTxPayload:cloudTxPayload,DONOR_NONE:DONOR_NONE,ORG_KEY:ORG_KEY,getDonorOrg:function(){return donorOrg},
     DONOR_MEM_KEY:DONOR_MEM_KEY,getDonorMem:function(){return donorMem},applyDonorMem:applyDonorMem,rebuildDonorMem:rebuildDonorMem,
@@ -4436,7 +4645,7 @@ function hfTxSummaryPrefix(){
 
 /* ---------- 대시보드: 이번 주 헌금 (이번 주 주일~토 수입 중 헌금 항목만) ---------- */
 function hfWeekDonationStats(){
-  var wk=weekSunSat(today());
+  var wk=hfDashWeekRange(today());
   var res={start:'',end:'',count:0,amount:0};
   if(!wk)return res;
   res.start=wk.start;res.end=wk.end;
@@ -4461,7 +4670,7 @@ function hfRenderWeekDonation(){
 }
 /* 이번 주 헌금 카드 클릭 → 이번 주 기간으로 수입 내역을 열어 준다 */
 function hfOpenThisWeekTx(){
-  var wk=weekSunSat(today());
+  var wk=hfDashWeekRange(today());
   if(!wk)return false;
   refreshMonthOptions();
   txFlag='all';txType='income';
@@ -4773,7 +4982,7 @@ function hfSignedWon(n){
 }
 /* 이번 주(주일~토) 지출 합계 · 건수 — 모든 지출 거래(음수 환급·차감은 그대로 반영) */
 function hfWeekExpenseStats(){
-  var wk=weekSunSat(today());
+  var wk=hfDashWeekRange(today());
   var res={start:'',end:'',count:0,amount:0};
   if(!wk)return res;
   res.start=wk.start;res.end=wk.end;
@@ -4795,7 +5004,7 @@ function hfRenderWeekExpense(){
 }
 /* 이번 주 헌금/지출 열 클릭 → 이번 주 기간 · 해당 유형(수입/지출) 목록 */
 function hfOpenThisWeekKind(kind){
-  var wk=weekSunSat(today());
+  var wk=hfDashWeekRange(today());
   if(!wk)return false;
   refreshMonthOptions();
   txFlag='all';txType=(kind==='expense'?'expense':'income');
