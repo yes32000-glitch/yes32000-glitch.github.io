@@ -412,6 +412,72 @@ input[type=month]{min-height:35px}
 .netslim{margin-top:4px;padding:2px 6px}
 .netslim .netlbl{font-size:11.5px}
 .netslim .netval{font-size:12.5px}
+/* ---------- v16: 대출금 상환 적립금 · 운영 가용 잔액 ---------- */
+/* 첫 화면 밀도 유지 — 새 적립금 줄이 들어갈 자리를 1~3px 씩만 다듬는다 (v15 비율 유지) */
+.weekcard.weekdual{padding:6px 8px 7px}
+.weekcol{padding:5px 4px 6px}
+.sumbox{padding:6px 4px 6px}
+.netslim{margin-top:3px;padding:1px 6px}
+.balbig{padding:7px 12px}
+/* 대시보드: 현재 잔액 바 바로 아래 얇은 2칸 줄 (탭 → 상세 시트) */
+.reserveline{display:flex;align-items:stretch;width:100%;margin-top:4px;border-radius:10px;border:1.5px solid #C9DEF5;background:#F1F7FE;padding:0;text-align:left;overflow:hidden;cursor:pointer;font-family:inherit;color:inherit}
+.reserveline:active{opacity:.86}
+.reserveline:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.reserveline .rlcell{flex:1 1 0;min-width:0;padding:4px 9px 5px;display:flex;flex-direction:column;justify-content:center}
+.reserveline .rlcell + .rlcell{border-left:1px solid #D5E4F4}
+.reserveline .rllbl{display:block;font-size:10px;font-weight:800;color:#51647C;letter-spacing:-.3px;line-height:1.2;white-space:nowrap}
+.reserveline .rlamt{display:block;font-size:14px;font-weight:800;letter-spacing:-.5px;line-height:1.2;color:#0B2447;white-space:nowrap}
+.reserveline .rlamt.warn{color:#C64646}
+.reserveline .rlamt.zero{color:#7A8CA3}
+.reserveline .rlchev{width:11px;height:11px;color:#8A9CB2;flex-shrink:0;align-self:center;margin:0 6px 0 0}
+@media (max-width:374px){.reserveline .rlcell{padding:4px 6px 5px}.reserveline .rllbl{font-size:9.5px}.reserveline .rlamt{font-size:13px}}
+.reservewarn{display:block;margin-top:3px;font-size:10px;font-weight:800;color:#B3261E;line-height:1.35;letter-spacing:-.25px}
+.reservewarn.hidden{display:none}
+/* 상세 시트 */
+.rs-head{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.rs-head h2{flex:1;min-width:0;margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.4px}
+.rs-x{width:28px;height:28px;border-radius:50%;border:0;background:#EEF3F8;color:#33465E;font-size:16px;font-weight:900;line-height:1;padding:0;flex-shrink:0}
+.rs-lead{margin:0 0 8px;font-size:11px;font-weight:700;color:#5B6C82;line-height:1.45;letter-spacing:-.2px}
+.rs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rs-box{border-radius:10px;border:1px solid #E3EAF3;background:#F8FAFC;padding:7px 8px 8px;min-width:0}
+.rs-box.key{background:#EAF3FD;border-color:#B7D2F5}
+.rs-lbl{display:block;font-size:10.5px;font-weight:800;color:#51647C;letter-spacing:-.25px;line-height:1.25;white-space:nowrap}
+.rs-val{display:block;margin-top:1px;font-size:16px;font-weight:800;letter-spacing:-.5px;line-height:1.25;color:#0B2447;white-space:nowrap}
+.rs-box.key .rs-val{color:#0B3F8F}
+.rs-val.warn{color:#C64646}
+.rs-formula{margin:5px 1px 0;font-size:10px;font-weight:700;color:#7A8CA3;line-height:1.4;letter-spacing:-.2px}
+.rs-warn{margin-top:6px;border-radius:8px;background:#FDECEC;border:1px solid #F2B8BD;padding:6px 8px;font-size:11px;font-weight:800;color:#B3261E;line-height:1.4}
+.rs-warn.hidden{display:none}
+.rs-loan{margin-top:8px;border-top:1px dashed #D5DEE9;padding-top:8px}
+.rs-loanhead{display:flex;align-items:baseline;gap:6px;margin-bottom:4px;min-width:0}
+.rs-loanlbl{font-size:12px;font-weight:900;color:#17273E;white-space:nowrap;flex-shrink:0}
+.rs-loannote{font-size:10px;font-weight:700;color:#7A8CA3;line-height:1.3;min-width:0}
+.rs-inrow{display:flex;gap:6px}
+.rs-inrow input{flex:1 1 0;min-width:0;border:1px solid #C9D5E3;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:800;text-align:right;color:var(--ink)}
+.rs-inrow button{flex-shrink:0;border:0;border-radius:9px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;padding:0 14px}
+.rs-remain{display:flex;align-items:center;justify-content:space-between;margin-top:6px;border-radius:9px;background:#F3F6FA;padding:7px 10px;font-size:11.5px;font-weight:800;color:#51647C}
+.rs-remain b{font-size:15px;font-weight:800;letter-spacing:-.4px;color:#0B2447}
+.rs-remain b.warn{color:#C64646}
+.rs-remain.done b{color:#1B7F55}
+.rs-remain.unset b{font-size:12px;font-weight:800;color:#7A8CA3}
+.rs-msg{margin-top:4px;font-size:10.5px;font-weight:800;line-height:1.35}
+.rs-msg:empty{display:none}
+.rs-msg.ok{color:#1B7F55}
+.rs-msg.err{color:#B3261E}
+.rs-listhead{margin-top:9px;font-size:11.5px;font-weight:900;color:#17273E}
+.rs-listhead small{font-size:10px;font-weight:700;color:#7A8CA3}
+.rs-list{margin-top:3px}
+.rs-item{border-bottom:1px solid #EDF1F6;padding:7px 2px}
+.rs-irow{display:flex;align-items:center;gap:5px;min-width:0}
+.rs-tag{flex-shrink:0;font-size:10px;font-weight:900;border-radius:6px;padding:2px 5px;line-height:1.2}
+.rs-tag.rent{background:#EAF3FD;color:#0B4BB8}
+.rs-tag.repay{background:#E5F5EC;color:#128A52}
+.rs-icat{flex:1;min-width:0;font-size:12px;font-weight:800;color:#17273E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-iamt{flex-shrink:0;font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.rs-iamt.in{color:#0B5FD7}
+.rs-iamt.out{color:#128A52}
+.rs-isub{margin-top:2px;font-size:10px;font-weight:700;color:#6B7C92;line-height:1.35}
+.rs-empty{padding:10px 2px;font-size:11px;font-weight:700;color:#7A8CA3}
 .lightbox{width:100%;max-width:440px;margin:auto;background:#0F2440;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:92vh}
 .lb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-size:12.5px;font-weight:800}
 .lb-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -756,6 +822,12 @@ input[type=month]{min-height:35px}
     </div>
     <div class="netslim zero" id="netBox"><span class="netlbl">이달 차액</span><b class="netval" id="monthNet">0원</b></div>
     <div class="balbig" id="balBox"><span class="ballbl">현재 잔액 · 계좌 합계</span><b class="balamt" id="acctGrand">0원</b></div>
+    <button type="button" class="reserveline" id="reserveLine" aria-label="대출금 상환 적립금 상세 보기">
+      <span class="rlcell"><span class="rllbl">대출금 상환 적립금</span><b class="rlamt" id="reserveAmt">0원</b></span>
+      <span class="rlcell"><span class="rllbl">운영 가용 잔액</span><b class="rlamt" id="reserveAvail">0원</b></span>
+      <svg class="rlchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="reservewarn hidden" id="reserveWarn"></div>
   </div>
 
   <div class="duo">
@@ -1293,6 +1365,37 @@ input[type=month]{min-height:35px}
   </div>
 </div>
 
+<!-- ═══════════ v16: 대출금 상환 적립금 상세 ═══════════ -->
+<div id="reserveSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="reserveSheetTitle">
+  <div class="sheet-card rs-card">
+    <div class="rs-head">
+      <h2 id="reserveSheetTitle">대출금 상환 적립금</h2>
+      <button type="button" class="rs-x" id="reserveCloseBtn" aria-label="닫기">×</button>
+    </div>
+    <p class="rs-lead">2027년 1월 1일부터 들어온 대관료를 차용금 상환용으로 적립한 금액입니다. 2026년 거래는 넣지 않고 0원에서 새로 시작합니다.</p>
+    <div class="rs-grid">
+      <div class="rs-box"><span class="rs-lbl">대관료 적립 합계</span><b class="rs-val" id="rsRent">0원</b></div>
+      <div class="rs-box"><span class="rs-lbl">상환 완료 합계</span><b class="rs-val" id="rsRepaid">0원</b></div>
+      <div class="rs-box key"><span class="rs-lbl">현재 상환 가능 적립금</span><b class="rs-val" id="rsReserve">0원</b></div>
+      <div class="rs-box"><span class="rs-lbl">운영 가용 잔액</span><b class="rs-val" id="rsAvail">0원</b></div>
+    </div>
+    <p class="rs-formula">운영 가용 잔액 = 현재 통장 합계(국민+농협) − 적립금 잔액</p>
+    <div class="rs-warn hidden" id="rsWarn"></div>
+    <div class="rs-loan">
+      <div class="rs-loanhead"><span class="rs-loanlbl">총 차용금 원금</span><span class="rs-loannote" id="rsRemainNote">총 차용금 원금을 입력하면 남은 차용금을 자동으로 계산합니다.</span></div>
+      <div class="rs-inrow">
+        <input type="number" id="rsPrincipal" inputmode="numeric" min="0" step="10000" placeholder="원금 입력 (원)" aria-label="총 차용금 원금">
+        <button type="button" id="rsPrincipalSave">저장</button>
+      </div>
+      <div class="rs-remain unset" id="rsRemainRow">남은 차용금 <b id="rsRemain">미설정</b></div>
+      <div class="rs-msg" id="rsMsg"></div>
+    </div>
+    <div class="rs-listhead">대관료 입금 · 대출금 상환 내역 <small>(2027.1.1 ~)</small></div>
+    <div class="rs-list" id="rsList"></div>
+    <button type="button" class="ghostbtn" id="reserveCloseBtn2">닫기</button>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 /* =========================================================
@@ -1320,7 +1423,7 @@ var catDefs={
     {label:'사례비',items:['교역자 사례비','교역자 복지','주일 찬양팀 사례비','외부강사 및 사례비','이전예배비']},
     {label:'선교',items:['선교비','건빵 전도비','구제비']},
     {label:'건빵 영상 선교',items:['라방팀 사례비','라방 식사·간식','강사·출연료','찬양팀 간식비']},
-    {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료']},
+    {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료','대출금 상환']},
     {label:'기타 비용',items:['식사비','2부행사비','수련회비','비품','생일 케익','간사임명선물','심방비','경조사비','절기행사']}
   ]
 };
@@ -2097,6 +2200,7 @@ function renderDashboard(){
   setText('cashToBankMonth',won(cs.toBankMonth));
   hfRenderWeekDonation();
   hfRenderWeekExpense();
+  hfRenderReserve();
   var bud=Math.max(0,num(db.budget));
   var used=st.expense;
   var pct=bud>0?Math.round(used/bud*100):0;
@@ -2966,7 +3070,7 @@ var REPORT_GROUPS={
     {label:'사례비',items:['교역자 사례비','교역자 복지','주일 찬양팀 사례비','찬양팀 사례비','외부강사 및 사례비','이전예배비']},
     {label:'선교',items:['선교비','건빵 전도비','구제비']},
     {label:'건빵 영상 선교',items:['강사·출연료','라방팀 사례비','라방 식사·간식','찬양팀 간식비','라방비']},
-    {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료','신촌교회 시설비','신촌교회계약금','신촌교회 인테리어','교회이전 인테리어','장비·시설']},
+    {label:'운영·관리',items:['임대 및 관리비','화재청소비','시설관리비','집수정 공사비','양평한빛연세','인터넷, 통신 등','총회 및 지방회비','기타 및 수수료','대출금 상환','신촌교회 시설비','신촌교회계약금','신촌교회 인테리어','교회이전 인테리어','장비·시설']},
     {label:'기타 비용',items:['식사비','절기행사','2부행사비','수련회비','비품','생일 케익','간사임명선물','심방비','경조사비','비품 및 간식','케익 및 성탄선물']}
   ]
 };
@@ -3947,7 +4051,7 @@ if(typeof window!=='undefined'){
 /* =========================================================
    v9 — 저장 후 목록 이동 · 갤럭시(안드로이드) 뒤로 가기(popstate) 지원
    ========================================================= */
-var HF_OVERLAYS=['photoModal','donationReceiptModal','formalModal','menuSheet','settingsSheet','pinModal','rcptSheet'];
+var HF_OVERLAYS=['photoModal','donationReceiptModal','formalModal','menuSheet','settingsSheet','pinModal','rcptSheet','reserveSheet'];
 function hfIsOverlay(id){return HF_OVERLAYS.indexOf(id)>=0}
 function hfHistoryState(page,overlay){return {hfPage:page,hfOverlay:overlay||null}}
 function hfHistorySet(page,replace){
@@ -3994,6 +4098,7 @@ function hfCloseOverlayDom(id){
     else if(id==='settingsSheet')closeSheet('settingsSheet');
     else if(id==='pinModal')closePinModal();
     else if(id==='rcptSheet')closeSheet('rcptSheet');
+    else if(id==='reserveSheet')closeReserveSheet();
   }catch(e){}
   try{if(history.state&&history.state.hfOverlay)history.replaceState(hfHistoryState(currentPage,null),'',location.href)}catch(e){}
 }
@@ -4690,6 +4795,182 @@ if(typeof window!=='undefined'&&window.__hf){
   window.__hf.hfOpenThisWeekKind=hfOpenThisWeekKind;
   window.__hf.hfOpenThisWeekExpense=hfOpenThisWeekExpense;
   window.__hf.hfSignedWon=hfSignedWon;
+}
+
+/* =========================================================
+   v16 — 대출금 상환 적립금 · 운영 가용 잔액 (2027-01-01 부터, 2026년 거래 제외)
+   · 대관료 적립 : 수입 · date >= 2027-01-01 · 항목/메모에 '대관' 포함 (음수 환불 차감 포함)
+   · 상환 완료  : 지출 · date >= 2027-01-01 · 항목이 대출금 상환 / 대출상환 / 차용금 상환
+   · 적립금 잔액 = 대관료 적립 − 상환 완료 (0 미만이면 실제 값 표시 + 경고)
+   · 운영 가용 잔액 = 현재 통장 합계(국민+농협) − 적립금 잔액
+   · 총 차용금 원금은 코드에 두지 않고 상세 시트에서 입력 → localStorage 'hanbitFinanceLoan_v1'
+   ========================================================= */
+var RESERVE_START='2027-01-01';
+var LOAN_KEY='hanbitFinanceLoan_v1';
+function hfLoanRepayCat(cat){
+  var s=String(cat||'').replace(/\s+/g,'');
+  return s==='대출금상환'||s==='대출상환'||s==='차용금상환';
+}
+function hfIsReserveRentTx(t){
+  if(!t||t.type!=='income')return false;
+  if(String(t.date||'').slice(0,10)<RESERVE_START)return false;
+  return String(t.category||'').indexOf('대관')>=0||String(t.memo||'').indexOf('대관')>=0;
+}
+function hfIsLoanRepayTx(t){
+  if(!t||t.type!=='expense')return false;
+  if(String(t.date||'').slice(0,10)<RESERVE_START)return false;
+  return hfLoanRepayCat(t.category);
+}
+function getLoanPrincipal(){
+  try{
+    var x=JSON.parse(localStorage.getItem(LOAN_KEY)||'null');
+    var n=(x&&typeof x==='object')?Number(x.principal):0;
+    if(Number.isFinite(n)&&n>0)return Math.round(n);
+  }catch(e){}
+  return 0;
+}
+function setLoanPrincipal(n){
+  try{
+    if(n>0)localStorage.setItem(LOAN_KEY,JSON.stringify({principal:Math.round(n)}));
+    else localStorage.removeItem(LOAN_KEY);
+  }catch(e){}
+}
+function reserveStats(){
+  var r={start:RESERVE_START,rent:0,repaid:0,reserve:0,bankTotal:0,available:0,principal:0,hasPrincipal:false,remaining:null,rentList:[],repayList:[]};
+  db.transactions.forEach(function(t){
+    if(hfIsReserveRentTx(t)){r.rent+=num(t.amount);r.rentList.push(t)}
+    else if(hfIsLoanRepayTx(t)){r.repaid+=num(t.amount);r.repayList.push(t)}
+  });
+  var byDesc=function(a,b){return String(b.date||'').localeCompare(String(a.date||''))||((Number(b.id)||0)-(Number(a.id)||0))};
+  r.rentList.sort(byDesc);r.repayList.sort(byDesc);
+  r.reserve=r.rent-r.repaid;
+  var b=balance();
+  r.bankTotal=num(b.kb)+num(b.nh);
+  r.available=r.bankTotal-r.reserve;
+  var p=getLoanPrincipal();
+  r.principal=p;r.hasPrincipal=p>0;r.remaining=p>0?(p-r.repaid):null;
+  return r;
+}
+function hfReserveWarnTexts(r){
+  var out=[];
+  if(r.reserve<0)out.push('적립금 잔액이 '+won(r.reserve)+'으로 마이너스입니다. 대관료 적립보다 상환액이 큽니다.');
+  if(r.available<0)out.push('운영 가용 잔액이 '+won(r.available)+'입니다. 통장 잔액보다 적립금이 큽니다.');
+  return out;
+}
+function hfRenderReserve(){
+  var r=reserveStats();
+  setText('reserveAmt',won(r.reserve));
+  setText('reserveAvail',won(r.available));
+  var a=$('reserveAmt');if(a){a.classList.toggle('warn',r.reserve<0);a.classList.toggle('zero',r.reserve===0)}
+  var v=$('reserveAvail');if(v){v.classList.toggle('warn',r.available<0);v.classList.toggle('zero',r.available===0)}
+  var w=$('reserveWarn');if(w){var msgs=hfReserveWarnTexts(r);w.textContent=msgs.join(' ');w.classList.toggle('hidden',msgs.length===0)}
+  var sh=$('reserveSheet');
+  if(sh&&!sh.classList.contains('hidden'))hfRenderReserveSheet(r);
+}
+function hfReserveItemHtml(t,kind){
+  var a=num(t.amount);
+  var isRent=(kind==='rent');
+  var sign=isRent?(a<0?'−':'+'):(a<0?'+':'−');
+  var tag=isRent?'대관료 입금':'대출금 상환';
+  var cat=String(t.category||'');
+  var memo=String(t.memo||'').trim();
+  var title=memo||cat||tag;
+  var parts=[String(t.date||'').slice(0,10),names[t.account]||t.account||''];
+  if(cat&&cat!=='대관료'&&!hfLoanRepayCat(cat))parts.push(cat);
+  var sub=parts.filter(function(x){return !!x}).map(esc).join(' · ');
+  return '<div class="rs-item"><div class="rs-irow"><span class="rs-tag '+(isRent?'rent':'repay')+'">'+tag+'</span><b class="rs-icat">'+esc(title)+'</b>'+
+    '<span class="rs-iamt '+(isRent?'in':'out')+'">'+sign+won(Math.abs(a))+'</span></div>'+
+    '<div class="rs-isub">'+sub+'</div></div>';
+}
+function hfRenderReserveSheet(r){
+  r=r||reserveStats();
+  setText('rsRent',won(r.rent));
+  setText('rsRepaid',won(r.repaid));
+  setText('rsReserve',won(r.reserve));
+  setText('rsAvail',won(r.available));
+  var a=$('rsReserve');if(a)a.classList.toggle('warn',r.reserve<0);
+  a=$('rsAvail');if(a)a.classList.toggle('warn',r.available<0);
+  var w=$('rsWarn');if(w){var msgs=hfReserveWarnTexts(r);w.textContent=msgs.join(' ');w.classList.toggle('hidden',msgs.length===0)}
+  var rem=$('rsRemain'),row=$('rsRemainRow'),note=$('rsRemainNote');
+  if(row)row.classList.toggle('unset',!r.hasPrincipal);
+  if(rem){
+    if(r.hasPrincipal){
+      var left=r.principal-r.repaid;
+      rem.textContent=won(left);
+      rem.classList.toggle('warn',left<0);
+      rem.classList.toggle('done',left<=0&&left>=0);
+      if(note)note.textContent=left<0?'상환 완료가 총 차용금 원금보다 큽니다.':(r.repaid>0?'총 차용금 '+won(r.principal)+' − 상환 완료 '+won(r.repaid):'총 차용금 '+won(r.principal));
+    }else{
+      rem.textContent='미설정';
+      rem.classList.remove('warn','done');
+      if(note)note.textContent='총 차용금 원금을 입력하면 남은 차용금을 자동으로 계산합니다.';
+    }
+  }
+  var list=$('rsList');
+  if(list){
+    var rows=[];
+    r.rentList.forEach(function(t){rows.push({t:t,k:'rent'})});
+    r.repayList.forEach(function(t){rows.push({t:t,k:'repay'})});
+    rows.sort(function(x,y){return String(y.t.date||'').localeCompare(String(x.t.date||''))||((Number(y.t.id)||0)-(Number(x.t.id)||0))});
+    if(!rows.length)list.innerHTML='<div class="rs-empty">2027년 1월 1일 이후 대관료 입금 · 대출금 상환 내역이 없습니다.</div>';
+    else list.innerHTML=rows.map(function(x){return hfReserveItemHtml(x.t,x.k)}).join('');
+  }
+}
+function hfFillLoanInput(){var p=getLoanPrincipal();setVal('rsPrincipal',p>0?String(p):'')}
+function openReserveSheet(){
+  hfFillLoanInput();
+  var m=$('rsMsg');if(m){m.textContent='';m.className='rs-msg'}
+  hfRenderReserveSheet();
+  openSheet('reserveSheet');
+  return true;
+}
+function closeReserveSheet(){closeSheet('reserveSheet');return true}
+function saveLoanPrincipalFromInput(){
+  var raw=val('rsPrincipal').trim().replace(/[, ]/g,'');
+  var msg=$('rsMsg');
+  if(raw===''){
+    setLoanPrincipal(0);
+    hfFillLoanInput();hfRenderReserveSheet();hfRenderReserve();
+    if(msg){msg.textContent='총 차용금 원금을 지웠습니다.';msg.className='rs-msg ok'}
+    toast('총 차용금 원금을 지웠습니다.');
+    return true;
+  }
+  var n=Number(raw);
+  if(!Number.isFinite(n)||n<0){
+    if(msg){msg.textContent='금액은 숫자로 입력해 주세요.';msg.className='rs-msg err'}
+    toast('총 차용금 원금을 올바르게 입력해 주세요.');
+    return false;
+  }
+  n=Math.round(n);
+  setLoanPrincipal(n);
+  hfFillLoanInput();hfRenderReserveSheet();hfRenderReserve();
+  if(msg){msg.textContent=n>0?'총 차용금 원금 '+won(n)+'을 저장했습니다.':'총 차용금 원금을 지웠습니다.';msg.className='rs-msg ok'}
+  toast(n>0?'총 차용금 원금을 '+won(n)+'으로 저장했습니다.':'총 차용금 원금을 지웠습니다.');
+  return true;
+}
+(function(){
+  var line=$('reserveLine');if(line)line.addEventListener('click',openReserveSheet);
+  var el=$('reserveCloseBtn');if(el)el.addEventListener('click',closeReserveSheet);
+  el=$('reserveCloseBtn2');if(el)el.addEventListener('click',closeReserveSheet);
+  el=$('reserveSheet');if(el)el.addEventListener('click',function(e){if(e&&e.target===el)closeReserveSheet()});
+  el=$('rsPrincipalSave');if(el)el.addEventListener('click',saveLoanPrincipalFromInput);
+  el=$('rsPrincipal');if(el)el.addEventListener('keydown',function(e){if(e&&(e.key==='Enter'||e.keyCode===13)){if(e.preventDefault)e.preventDefault();saveLoanPrincipalFromInput()}});
+})();
+if(typeof window!=='undefined'&&window.__hf){
+  window.__hf.RESERVE_START=RESERVE_START;
+  window.__hf.LOAN_KEY=LOAN_KEY;
+  window.__hf.hfLoanRepayCat=hfLoanRepayCat;
+  window.__hf.hfIsReserveRentTx=hfIsReserveRentTx;
+  window.__hf.hfIsLoanRepayTx=hfIsLoanRepayTx;
+  window.__hf.reserveStats=reserveStats;
+  window.__hf.hfReserveWarnTexts=hfReserveWarnTexts;
+  window.__hf.hfRenderReserve=hfRenderReserve;
+  window.__hf.getLoanPrincipal=getLoanPrincipal;
+  window.__hf.setLoanPrincipal=setLoanPrincipal;
+  window.__hf.openReserveSheet=openReserveSheet;
+  window.__hf.closeReserveSheet=closeReserveSheet;
+  window.__hf.saveLoanPrincipalFromInput=saveLoanPrincipalFromInput;
+  window.__hf.hfRenderReserveSheet=hfRenderReserveSheet;
 }
 
 boot();
