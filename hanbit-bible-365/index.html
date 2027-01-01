@@ -2753,7 +2753,7 @@ html, body {
       </button>
       <button class="life-tile" onclick="openSheet('news')">
         <svg class="glyph"><use href="#glyph-megaphone"></use></svg>
-        <span>교회소식</span>
+        <span>공지알림</span>
       </button>
       <button class="life-tile" onclick="openSheet('servers')">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
@@ -5446,7 +5446,7 @@ function newsHeadHtml(n, surface) {
   const pinBadge = pinned ? `<span class="news-pin-badge">📌 고정 공지</span>` : "";
   const left = (surface === "home")
     ? pinBadge
-    : `<span class="news-badge">교회소식</span>` + pinBadge;
+    : `<span class="news-badge">공지알림</span>` + pinBadge;
   return `<div class="news-card-head"><span class="news-head-left">${left}</span><span class="news-time">${esc(time)}</span></div>`;
 }
 
@@ -5543,7 +5543,7 @@ function newsSheetHtml() {
     <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">한빛교회의 이번 주 소식과 공지입니다.</p>
     ${churchNewsAdminFormHtml()}
     <div class="sheet-head" style="margin:2px 0 6px;">
-      <h4 style="margin:0;font-size:15.5px;font-weight:700;">교회소식</h4>
+      <h4 style="margin:0;font-size:15.5px;font-weight:700;">공지알림</h4>
       <button class="mini-nav-btn" onclick="loadChurchNews()" style="height:32px;">새로고침</button>
     </div>
     <div id="church-news-list">${churchNewsListHtml()}</div>
@@ -5592,7 +5592,7 @@ function homeNewsRowHtml(n) {
 function homeNewsPreviewHtml(items) {
   const list = sortNewsList(items).slice(0, HOME_NEWS_MAX);
   if (!list.length) return "";
-  return `<div class="home-news-top"><span class="news-badge">알림</span>` +
+  return `<div class="home-news-top"><span class="news-badge">공지알림</span>` +
     `<button type="button" class="home-news-more" onclick="openSheet('news')">전체 보기 →</button></div>` +
     list.map(homeNewsRowHtml).join("");
 }
@@ -5964,7 +5964,7 @@ function openSheet(kind) {
     alerts: ["알림", `<div class="sheet-kv"><strong>2027 통독 시작 안내</strong>1월 1일부터 창세기 1–3장으로 365일 말씀 동행을 시작합니다.</div><div class="sheet-kv"><strong>송구영신 예배</strong>12월 31일(목) 밤 11시 40분 · 한빛교회 본당</div>`],
     meditation: ["오늘의 묵상 기록", `<p style="margin-top:0;font-size:14.5px;color:var(--quiet);">오늘 읽은 말씀 중 마음에 남은 구절과 깨달음을 짧게 남겨 보세요. (이 기기에 자동 저장됩니다)</p><textarea id="meditation-input" class="textarea-field" placeholder="오늘의 묵상을 적어 주세요..."></textarea><button class="primary-btn" onclick="addMeditation()">묵상 저장</button><div style="margin-top:16px;">${getMeditations().map(m => `<div class="prayer-item"><div style="font-size:12.5px;font-weight:700;color:var(--key);margin-bottom:3px;">${esc(m.passage)}</div>${esc(m.text)}<div class="prayer-meta">${esc(m.time)}</div></div>`).join("") || `<p style="font-size:14px;color:var(--quiet);text-align:center;">아직 기록된 묵상이 없어요.</p>`}</div>`],
     bible: ["성경 전체 (66권)", `<p style="margin-top:0;color:var(--quiet);font-size:14.5px;">구약 39권 · 신약 27권 (총 1,189장)</p><div class="book-grid">${BOOKS.map(([n,c]) => `<div class="book-chip">${n}<div style="font-size:12px;color:var(--quiet);font-weight:500;">${c}장</div></div>`).join("")}</div>`],
-    news: ["교회소식", newsSheetHtml()],
+    news: ["공지알림", newsSheetHtml()],
     servers: ["1월 예배위원 · 주일기도", `<p style="margin-top:0;font-size:14px;color:var(--quiet);">2027년 1월 주일예배 대표기도 순서입니다.</p><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 3일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">이태경</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 10일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">한겨레</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 17일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김영웅</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 24일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">송소안</span></div><div class="sheet-kv" style="display:flex;justify-content:space-between;align-items:center;"><strong>1월 31일 (주일)</strong><span style="font-size:15.5px;font-weight:700;color:var(--text);">김환성</span></div>`],
     smallgroup: ["소그룹 나눔", smallGroupSheetHtml()],
     sermon: ["주일설교", `<div class="sheet-kv"><strong>최근 주일예배 설교</strong>유튜브 채널 「한미연의 건빵한봉지」에서 다시 볼 수 있습니다.</div><a class="link-btn" href="https://www.youtube.com/@%ED%95%9C%EB%AF%B8%EC%97%B0%EC%9D%98%EA%B1%B4%EB%B9%B5%ED%95%9C%EB%B4%89%EC%A7%80/streams" target="_blank" rel="noopener">주일설교 영상 보러 가기</a>`],
