@@ -2890,7 +2890,7 @@ function cloudConnect(urlInputId,codeInputId){
     applyCloudData(d,true);
     cloudOk();
     setCloudMsg('연결 완료 · 거래 '+db.transactions.length+'건 · '+(cloudLastAt||''),false);
-    toast('☁ 구글 시트와 연결했습니다. (거래 '+db.transactions.length+'건)');
+    toast('✓ 불러오기 완료');
   }).catch(function(err){
     cloudCfg=prev;saveCloudCfg();
     cloudStatus=prev?'ok':'off';
@@ -2908,7 +2908,7 @@ function cloudRefresh(silent){
     applyCloudData(d,false);
     cloudOk();
     setCloudMsg('최신 장부를 불러왔습니다 · '+(cloudLastAt||''),false);
-    if(!silent)toast('☁ 구글 시트에서 최신 장부를 불러왔습니다.');
+    if(!silent)toast('✓ 불러오기 완료');
   }).catch(function(err){
     var msg=(err&&err.message)?err.message:String(err);
     cloudStatus='err';updateCloudUi();
