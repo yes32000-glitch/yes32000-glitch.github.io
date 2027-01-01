@@ -1036,6 +1036,8 @@ html, body {
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   z-index: 20;
 }
+/* 관리자로 로그인했을 때만 5번째 '관리자' 탭이 보입니다. */
+.bottom-nav.has-admin { grid-template-columns: repeat(5, 1fr); }
 .nav-btn {
   border: none;
   background: transparent;
@@ -1049,8 +1051,10 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  white-space: nowrap;
   cursor: pointer;
 }
+.nav-btn[hidden] { display: none !important; }
 .nav-btn.active { color: var(--key); }
 .nav-btn .glyph { width: 21px; height: 21px; }
 
@@ -2627,6 +2631,7 @@ html, body {
   <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="glyph-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
   <symbol id="glyph-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></symbol>
+  <symbol id="glyph-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.8 3 8.2 7 9 4-.8 7-4.2 7-9V6l-7-3Z"/><path d="m9.5 12 1.8 1.8 3.5-3.6"/></symbol>
   <symbol id="glyph-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 </svg>
@@ -2636,7 +2641,6 @@ html, body {
     <header class="header">
       <div>
         <h1 class="brand-title serif">한빛 말씀동행 365</h1>
-        <p class="brand-sub" id="brand-sub">한빛교회 · 2027</p>
       </div>
       <button class="icon-btn" aria-label="알림" onclick="openSheet('alerts')">
         <svg class="glyph"><use href="#glyph-bell"></use></svg>
@@ -3050,7 +3054,7 @@ html, body {
 </div>
 
 <!-- Bottom Navigation -->
-<nav class="bottom-nav" aria-label="하단 메뉴">
+<nav class="bottom-nav" id="bottom-nav" aria-label="하단 메뉴">
   <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
     <svg class="glyph"><use href="#glyph-home"></use></svg>
     <span>홈</span>
@@ -3066,6 +3070,10 @@ html, body {
   <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
     <svg class="glyph"><use href="#glyph-user"></use></svg>
     <span>내 정보</span>
+  </button>
+  <button class="nav-btn nav-btn-admin" id="nav-admin-btn" data-tab="admin" onclick="openAdminFromNav()" aria-label="관리자 메뉴 열기" hidden>
+    <svg class="glyph"><use href="#glyph-shield"></use></svg>
+    <span>관리자</span>
   </button>
 </nav>
 
@@ -5584,7 +5592,7 @@ function homeNewsRowHtml(n) {
 function homeNewsPreviewHtml(items) {
   const list = sortNewsList(items).slice(0, HOME_NEWS_MAX);
   if (!list.length) return "";
-  return `<div class="home-news-top"><span class="news-badge">교회소식</span>` +
+  return `<div class="home-news-top"><span class="news-badge">알림</span>` +
     `<button type="button" class="home-news-more" onclick="openSheet('news')">전체 보기 →</button></div>` +
     list.map(homeNewsRowHtml).join("");
 }
@@ -6204,6 +6212,7 @@ function renderMe() {
   const memberMode = authState === "member" || authState === "offline";
   if (legacyBtn) legacyBtn.hidden = memberMode;
   if (logoutBtn) logoutBtn.hidden = !loggedIn;
+  refreshAdminNav();
 }
 
 /* ============================================================
@@ -6220,6 +6229,19 @@ let gateBusy = false;
 function isAdminSession() {
   return !!(memberSession && memberSession.isAdmin === true);
 }
+/* 하단 '관리자' 바로가기 탭 — 관리자(회원 isAdmin)로 로그인했을 때만 보입니다.
+ * 일반 성도님 화면은 기존 4탭(홈·통독·달력·내 정보) 그대로이고, 관리자 메뉴는 시트로 엽니다. */
+function refreshAdminNav() {
+  const show = isAdminSession();
+  const btn = document.getElementById("nav-admin-btn");
+  if (btn) btn.hidden = !show;
+  const nav = document.getElementById("bottom-nav");
+  if (nav && nav.classList && typeof nav.classList.toggle === "function") nav.classList.toggle("has-admin", show);
+}
+function openAdminFromNav() {
+  if (!isAdminSession()) return;
+  openSheet("admin");
+}
 function setMemberSession(member) {
   if (!member || typeof member !== "object") return;
   const me = getMe();
@@ -6229,6 +6251,7 @@ function setMemberSession(member) {
     isAdmin: member.isAdmin === true,
     memberKey: String(member.memberKey || "")
   };
+  refreshAdminNav();
 }
 function clearIdentity() {
   try {
@@ -6237,6 +6260,7 @@ function clearIdentity() {
     localStorage.removeItem(HB_BIRTH_KEY);
   } catch (e) {}
   memberSession = null;
+  refreshAdminNav();
 }
 
 function memberPost(payload) {
@@ -6861,10 +6885,6 @@ async function refreshStats() {
     communityStats = data;
     if (hasIdentity() && Array.isArray(data.myDoneDays) && pendingToggles === 0) applyMyDoneDays(data.myDoneDays);
     syncState = "synced";
-    if (data.church) {
-      const bs = document.getElementById("brand-sub");
-      if (bs) bs.textContent = `${data.church} · ${data.year || "2027"}`;
-    }
     renderAll();
   } catch (err) {
     syncState = "error";
