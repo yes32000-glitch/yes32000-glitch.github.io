@@ -3136,25 +3136,131 @@ html, body {
 }
 .danger-outline-btn:disabled { opacity: 0.55; cursor: default; }
 
-/* ── 내 정보: 회원 정보 · 로그아웃 · 회원 탈퇴 (v14) ── */
+/* ── 내 정보: 회원 정보 · 로그아웃 · 생년월일 · 나의 활동 · 회원 탈퇴 (v14) ── */
+.profile-me-head { align-items: center; margin-bottom: 12px; }
+.profile-me-line { margin-bottom: 6px; }
+.profile-me-line[hidden] { display: none; }
 .member-birth { font-size: 12.5px; color: var(--quiet); margin: 4px 0 0; }
 .member-actions { margin-top: 8px; display: flex; justify-content: flex-end; }
 .logout-btn { margin-top: 12px; }
 .logout-btn[hidden] { display: none; }
-.withdraw-zone { margin-top: 22px; text-align: center; }
-.withdraw-btn {
-  border: none;
-  background: transparent;
-  color: var(--faint);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding: 12px 10px;
-  cursor: pointer;
+
+/* 내 정보 탭 카드 사이 간격 (14px) */
+#view-profile > .reading-card { margin-bottom: 14px; }
+#view-profile > .reading-card:last-child { margin-bottom: 0; }
+
+/* 생년월일 · 정회원 카드 */
+.birth-card[hidden] { display: none; }
+.birth-head { align-items: center; margin-bottom: 10px; }
+.badge-warn {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--gold); background: var(--gold-soft);
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid rgba(154, 111, 50, 0.22);
 }
-.withdraw-note { margin: 2px 0 0; font-size: 12px; color: var(--faint); line-height: 1.55; }
+.badge-warn[hidden] { display: none; }
+.birth-date {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  letter-spacing: 0.015em;
+}
+.birth-date[hidden] { display: none; }
+#birth-guide { margin-bottom: 12px; }
+#birth-guide[hidden] { display: none; }
+.birth-form { display: flex; align-items: stretch; gap: 8px; }
+.birth-form[hidden] { display: none; }
+.birth-input {
+  flex: 1 1 auto; min-width: 0; height: 46px;
+  border: 1px solid var(--edge); border-radius: 12px;
+  background: var(--card); color: var(--text);
+  padding: 0 14px;
+  font-family: inherit; font-size: 15px; font-weight: 500;
+  letter-spacing: 0.02em;
+  outline: none;
+}
+.birth-input::placeholder { color: var(--faint); opacity: 0.72; }
+.birth-input:focus { outline: 2px solid var(--focus-ring); outline-offset: 1px; border-color: transparent; }
+.birth-save {
+  flex: 0 0 auto; height: 46px; padding: 0 20px;
+  border: none; border-radius: 12px;
+  background: var(--key); color: var(--on-key);
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  letter-spacing: 0.01em; cursor: pointer;
+}
+.birth-save:disabled { opacity: 0.6; cursor: default; }
+.birth-cancel {
+  flex: 0 0 auto; height: 46px; padding: 0 16px;
+  border: 1px solid var(--edge); border-radius: 12px;
+  background: var(--card); color: var(--key);
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.birth-cancel[hidden] { display: none; }
+.birth-cancel:disabled { opacity: 0.6; cursor: default; }
+.birth-done-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 2px;
+}
+.birth-done-row[hidden] { display: none; }
+.birth-done-msg {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; min-width: 0;
+  font-size: 14px; font-weight: 600; color: var(--quiet);
+  letter-spacing: -0.01em; white-space: nowrap;
+}
+.check-badge {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--key); color: var(--on-key);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.check-badge .glyph { width: 13px; height: 13px; stroke-width: 2.9; }
+.birth-edit {
+  flex: 0 0 auto; height: 38px; padding: 0 16px;
+  border: 1px solid var(--edge); border-radius: 11px;
+  background: var(--card); color: var(--key);
+  font-family: inherit; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+
+/* 나의 활동 카드 */
+.activity-head { align-items: center; margin-bottom: 4px; }
+.activity-scope {
+  font-size: 12px; font-weight: 600; color: var(--faint);
+  letter-spacing: 0.01em;
+}
+.activity-list { margin-top: 2px; }
+.activity-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 50px;
+}
+.activity-row + .activity-row { border-top: 1px solid var(--line); }
+.activity-name {
+  font-size: 14.5px; font-weight: 700; color: var(--text);
+  letter-spacing: -0.01em;
+}
+.activity-val {
+  font-size: 13.5px; font-weight: 500; color: var(--quiet);
+  text-align: right; white-space: nowrap;
+}
+.activity-val b { font-weight: 700; color: var(--key); }
+.activity-val .sep { color: var(--faint); margin: 0 1px; }
+.activity-note { margin: 4px 0 0; font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+.activity-note[hidden] { display: none; }
+
+/* 2027년 성경 1독 여정 카드 */
+.journey-card .progress-meta { margin-bottom: 0; }
+
+/* 회원 탈퇴 카드 (단독 칸) */
+.withdraw-card .progress-head { margin-bottom: 8px; }
+.withdraw-card-note {
+  margin: 0 0 14px; font-size: 13.5px; font-weight: 500;
+  color: var(--quiet); line-height: 1.6;
+}
+.withdraw-card-btn {
+  width: 100%; min-height: 46px; border-radius: 13px;
+  font-size: 14.5px;
+}
 .withdrawn-block { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .withdrawn-block > summary {
   list-style: none;
@@ -3561,7 +3667,7 @@ html, body {
     <header class="header">
       <div>
         <h1 class="brand-title serif">내 정보 · 나의 진도</h1>
-        <p class="brand-sub">한빛교회 2027 통독 기록</p>
+        <p class="brand-sub">2027 통독 기록</p>
       </div>
     </header>
 
@@ -3580,18 +3686,64 @@ html, body {
       </div>
     </div>
 
-    <div class="reading-card" style="margin-bottom:14px;">
-      <div class="progress-head">
+    <!-- 내 정보 카드 — 이름 배지 + 로그아웃 -->
+    <div class="reading-card" id="profile-me-card">
+      <div class="progress-head profile-me-head">
         <span class="progress-label">내 정보</span>
         <span class="day-pill" id="profile-me-badge">미설정</span>
       </div>
-      <p class="progress-meta" id="profile-me-line" style="margin-bottom:6px;">이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.</p>
-      <p class="member-birth" id="profile-me-birth"></p>
+      <p class="progress-meta profile-me-line" id="profile-me-line" hidden>이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.</p>
       <button type="button" class="outline-btn logout-btn" id="logout-btn" hidden onclick="startLogout()">로그아웃</button>
       <button class="outline-btn" id="profile-identity-btn" hidden onclick="openSheet('identity')">이름 · 구분코드 설정</button>
     </div>
 
-    <div class="reading-card" style="margin-bottom:14px;">
+    <!-- 생년월일 · 정회원 카드 (v14) — 미등록 / 등록 완료 / 수정 -->
+    <div class="reading-card birth-card" id="birth-card" hidden>
+      <div class="progress-head birth-head">
+        <span class="progress-label">생년월일</span>
+        <span class="badge-warn" id="birth-badge-warn">미등록</span>
+        <span class="birth-date" id="birth-date-text" hidden></span>
+      </div>
+      <p class="progress-meta" id="birth-guide">정회원 등록을 위해 생년월일을 입력해 주세요.</p>
+      <div class="birth-form" id="birth-form">
+        <input class="birth-input" id="birth-input" type="text" inputmode="numeric" maxlength="10" placeholder="예: 19750408" aria-label="생년월일 8자리" autocomplete="off">
+        <button type="button" class="birth-save" id="birth-save-btn" onclick="saveMemberBirth()">저장</button>
+        <button type="button" class="birth-cancel" id="birth-cancel-btn" hidden onclick="cancelBirthEdit()">취소</button>
+      </div>
+      <div class="birth-done-row" id="birth-done-row" hidden>
+        <p class="birth-done-msg">
+          <span class="check-badge" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+          정회원 등록이 완료되었어요.
+        </p>
+        <button type="button" class="birth-edit" id="birth-edit-btn" onclick="startBirthEdit()">수정</button>
+      </div>
+    </div>
+
+    <!-- 나의 활동 카드 (v14) — 본인만 보임 -->
+    <div class="reading-card activity-card" id="activity-card">
+      <div class="progress-head activity-head">
+        <span class="progress-label">나의 활동</span>
+        <span class="activity-scope">본인만 보임</span>
+      </div>
+      <div class="activity-list">
+        <div class="activity-row">
+          <span class="activity-name">누적 읽기</span>
+          <span class="activity-val" id="act-chapters">총 <b>0장</b></span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-name">기도</span>
+          <span class="activity-val" id="act-prayer">-</span>
+        </div>
+        <div class="activity-row">
+          <span class="activity-name">나눔</span>
+          <span class="activity-val" id="act-sharing">-</span>
+        </div>
+      </div>
+      <p class="activity-note" id="act-note" hidden></p>
+    </div>
+
+    <!-- 2027년 성경 1독 여정 -->
+    <div class="reading-card journey-card">
       <div class="progress-head">
         <span class="progress-label">2027년 성경 1독 여정</span>
         <span class="progress-pct" id="profile-pct">0%</span>
@@ -3599,31 +3751,16 @@ html, body {
       <div class="progress-track">
         <div class="progress-fill" id="profile-progress-fill"></div>
       </div>
-      <p class="progress-meta" id="profile-sync-note" style="margin-bottom:0;">현재 기기에 통독 체크와 기도제목이 자동 저장됩니다.</p>
+      <p class="progress-meta" id="profile-sync-note">완료 체크가 실시간으로 저장되어 공동체 현황에 함께 반영됩니다.</p>
     </div>
 
-    <div class="reading-card" style="margin-top:14px;">
+    <!-- 회원 탈퇴 카드 (v14 — 단독 칸 · 기존 2단계 확인 모달 연결) -->
+    <div class="reading-card withdraw-card" id="withdraw-card">
       <div class="progress-head">
-        <span class="progress-label">앱 공유하기</span>
-        <span class="day-pill">한빛 말씀동행 365</span>
+        <span class="progress-label">회원 탈퇴</span>
       </div>
-      <p class="progress-meta" style="margin-bottom:12px;">카카오톡이나 문자로 성도님께 앱 주소를 보낼 수 있어요. 받은 분은 링크를 눌러 바로 시작할 수 있습니다.</p>
-      <div class="share-btn-row">
-        <button type="button" class="outline-btn share-btn share-primary" id="profile-share-btn" onclick="shareBibleApp()">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>
-          <span>앱 공유하기</span>
-        </button>
-        <button type="button" class="outline-btn share-btn" id="profile-copy-url-btn" onclick="copyBibleAppUrl()">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>
-          <span>주소 복사</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 회원제 (v14) — 회원 탈퇴 (2단계 확인 모달) -->
-    <div class="withdraw-zone" id="withdraw-zone">
-      <button type="button" class="withdraw-btn" id="member-withdraw-btn" onclick="startMemberWithdraw()">회원 탈퇴</button>
-      <p class="withdraw-note" id="withdraw-note">탈퇴하면 함께 나눈 기도·묵상·통독 기록이 공동체 집계와 목록에서 빠지고, 이 기기에서는 로그아웃됩니다.</p>
+      <p class="withdraw-card-note">탈퇴하면 함께 나눈 기도·묵상·통독 기록이 공동체 집계와 목록에서 빠지고, 이 기기에서는 로그아웃됩니다.</p>
+      <button type="button" class="danger-outline-btn withdraw-card-btn" id="member-withdraw-btn" onclick="startMemberWithdraw()">회원 탈퇴</button>
     </div>
   </section>
 </div>
@@ -4475,6 +4612,7 @@ function renderAll() {
   document.getElementById("stat-pct").textContent = pctText;
   document.getElementById("profile-pct").textContent = pctText;
   document.getElementById("profile-progress-fill").style.width = pctWidth;
+  renderMyActivity();   // v14 — 누적 읽기(총 N장)도 완료 체크에 맞춰 바로 갱신
 }
 
 function renderCalendar() {
@@ -4584,6 +4722,7 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: "instant" });
   if (tab === "calendar") renderCalendar();
   if (tab === "read") { followTodayIfAuto(); renderMeditationUi(false); }
+  if (tab === "profile") { renderBirthCard(); renderMyActivity(); loadMyActivity(true); }
   currentTab = tab;
   hb365HistorySync();
 }
@@ -8401,7 +8540,6 @@ function renderMe() {
   const me = getMe();
   const badge = document.getElementById("profile-me-badge");
   const line = document.getElementById("profile-me-line");
-  const birthLine = document.getElementById("profile-me-birth");
   const state = document.getElementById("profile-sync-state");
   const note = document.getElementById("profile-sync-note");
   const legacyBtn = document.getElementById("profile-identity-btn");
@@ -8409,22 +8547,9 @@ function renderMe() {
   const loggedIn = hasIdentity();
   if (badge) badge.textContent = loggedIn ? me.name : "미설정";
   if (line) {
-    if (loggedIn && me.birth) {
-      line.textContent = `이름 ${me.name} · 생년월일 ${me.birth} — 이 정보로 통독 기록이 저장됩니다.`;
-    } else if (loggedIn) {
-      line.textContent = `이름 ${me.name} — 이 정보로 통독 기록이 저장됩니다.`;
-    } else {
-      line.textContent = "이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.";
-    }
-  }
-  if (birthLine) {
-    if (loggedIn && authState === "member") {
-      birthLine.textContent = me.birth ? `생년월일 ${me.birth}` : "생년월일 미등록 — 관리자에게 알려 주세요";
-    } else if (loggedIn && authState === "legacy") {
-      birthLine.textContent = "기존 이름·구분코드로 로그인한 상태입니다.";
-    } else {
-      birthLine.textContent = "";
-    }
+    // 로그인한 회원에게는 '내 정보' 카드를 이름 배지 + [로그아웃]만으로 간결하게 보여 줍니다.
+    line.hidden = loggedIn;
+    if (!loggedIn) line.textContent = "이름과 구분코드(휴대폰 번호 뒷자리 4자리)를 한 번만 입력하면 내 통독 기록이 공동체 현황에 반영됩니다.";
   }
   if (state) {
     state.textContent = !API_URL
@@ -8443,7 +8568,241 @@ function renderMe() {
   const memberMode = authState === "member" || authState === "offline";
   if (legacyBtn) legacyBtn.hidden = memberMode;
   if (logoutBtn) logoutBtn.hidden = !loggedIn;
+  // v14 — 생년월일 · 정회원 카드 / 나의 활동 카드
+  const activityName = myActivity && myActivity.name ? myActivity.name : "";
+  if (!loggedIn || (activityName && activityName !== me.name)) {
+    myActivity = null;
+    myActivityState = "idle";
+    myActivitySeq++;
+  }
+  renderBirthCard();
+  renderMyActivity();
+  if (loggedIn && memberMode && API_URL && myActivityState === "idle") loadMyActivity(false);
   refreshAdminNav();
+}
+
+/* ============================================================
+ *  v14 내 정보 탭 — 생년월일 · 정회원 카드 / 나의 활동 카드
+ * ============================================================ */
+
+/* ── 생년월일 · 정회원 카드 ─────────────────────────────────────
+ *   · 미등록(birth 빈 값): [미등록] 앰버 배지 + 안내문 + 입력칸 + [저장]
+ *   · 등록 완료(birth 있음): YYYY-MM-DD + 초록 체크 + '정회원 등록이 완료되었어요.' + [수정]
+ *   · [수정] → 입력칸 + [저장] · [취소] 로 전환, 저장 성공 시 토스트와 로컬 캐시 birth 갱신
+ *   · 서버가 v13(알 수 없는 action)이면 "v14 배포 후 사용할 수 있어요." 안내 */
+let birthEditMode = false;
+let birthBusy = false;
+
+function birthDisplayDate(v) {
+  const s = String(v == null ? "" : v).trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+}
+function applyBirthPane(state) {
+  const badge = document.getElementById("birth-badge-warn");
+  const dateEl = document.getElementById("birth-date-text");
+  const guide = document.getElementById("birth-guide");
+  const form = document.getElementById("birth-form");
+  const cancelBtn = document.getElementById("birth-cancel-btn");
+  const doneRow = document.getElementById("birth-done-row");
+  if (badge) badge.hidden = state !== "unreg";
+  if (dateEl) dateEl.hidden = state === "unreg";
+  if (guide) guide.hidden = state !== "unreg";
+  if (form) form.hidden = state === "reg";
+  if (cancelBtn) cancelBtn.hidden = state !== "edit";
+  if (doneRow) doneRow.hidden = state !== "reg";
+}
+function renderBirthCard() {
+  const card = document.getElementById("birth-card");
+  if (!card) return;
+  const loggedIn = hasIdentity();
+  const memberMode = authState === "member" || authState === "offline";
+  const show = loggedIn && memberMode;
+  card.hidden = !show;
+  if (!show) return;
+  const birth = birthDisplayDate(getMe().birth);
+  const dateEl = document.getElementById("birth-date-text");
+  if (dateEl) dateEl.textContent = birth;
+  if (birthEditMode && birth) { applyBirthPane("edit"); return; }
+  if (birthEditMode && !birth) birthEditMode = false;
+  applyBirthPane(birth ? "reg" : "unreg");
+}
+function startBirthEdit() {
+  if (birthBusy) return;
+  const birth = birthDisplayDate(getMe().birth);
+  if (!birth) { birthEditMode = true; applyBirthPane("edit"); return; }
+  birthEditMode = true;
+  const input = document.getElementById("birth-input");
+  if (input) input.value = birth.replace(/-/g, "");
+  applyBirthPane("edit");
+  if (input) {
+    try {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    } catch (e) {}
+  }
+}
+function cancelBirthEdit() {
+  if (birthBusy) return;
+  birthEditMode = false;
+  const input = document.getElementById("birth-input");
+  if (input) input.value = "";
+  renderBirthCard();
+}
+function setBirthBusy(busy) {
+  birthBusy = !!busy;
+  const save = document.getElementById("birth-save-btn");
+  const cancel = document.getElementById("birth-cancel-btn");
+  const input = document.getElementById("birth-input");
+  if (save) { save.disabled = !!busy; save.textContent = busy ? "저장 중…" : "저장"; }
+  if (cancel) cancel.disabled = !!busy;
+  if (input) input.disabled = !!busy;
+}
+async function saveMemberBirth() {
+  if (birthBusy) return;
+  const input = document.getElementById("birth-input");
+  const normalized = normBirthInput(input ? input.value : "");
+  if (!normalized || !isValidBirthFront(normalized)) {
+    showToast("생년월일을 정확히 입력해 주세요. (예: 19750408)");
+    if (input) { try { input.focus(); } catch (e) {} }
+    return;
+  }
+  if (!hasIdentity()) { showGate("login"); return; }
+  const me = getMe();
+  // 서버 연결이 없는 로컬 모드: 이 기기에만 저장
+  if (!API_URL) {
+    try { localStorage.setItem(HB_BIRTH_KEY, normalized); } catch (e) {}
+    if (memberSession) memberSession.birth = normalized;
+    birthEditMode = false;
+    if (input) input.value = "";
+    renderBirthCard();
+    showToast("생년월일이 저장되었어요.");
+    return;
+  }
+  setBirthBusy(true);
+  let data = null;
+  try {
+    data = await memberPost({ action: "member_update_birth", name: me.name, pin: me.pin, birth: normalized });
+  } catch (err) {
+    setBirthBusy(false);
+    showToast("연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  setBirthBusy(false);
+  if (isUnknownActionData(data)) {
+    // v14 서버 배포 전(v13) — 깔끔하게 안내만 합니다.
+    showToast("v14 배포 후 사용할 수 있어요.");
+    return;
+  }
+  if (data && (data.blocked || data.withdrawn)) { handleMemberBlocked(data); return; }
+  if (data && data.ok) {
+    const saved = birthDisplayDate(data.birth) || normalized;
+    try { localStorage.setItem(HB_BIRTH_KEY, saved); } catch (e) {}
+    if (memberSession) {
+      const dm = (data.member && typeof data.member === "object") ? data.member : {};
+      memberSession = Object.assign({}, memberSession, {
+        name: adminNormName(dm.name) || memberSession.name,
+        status: String(dm.status || memberSession.status || "활성"),
+        isAdmin: dm.isAdmin === true ? true : memberSession.isAdmin,
+        memberKey: String(dm.memberKey || memberSession.memberKey || ""),
+        birth: saved
+      });
+    }
+    birthEditMode = false;
+    if (input) input.value = "";
+    renderMe();
+    showToast("생년월일이 저장되었어요.");
+    return;
+  }
+  showToast(String((data && data.error) || "생년월일을 저장하지 못했어요."));
+}
+
+/* ── 나의 활동 카드 (v14) ───────────────────────────────────────
+ *   · 누적 읽기(총 N장): 이 기기에서 완료한 day 들을 365일 읽기표(PLAN)의 장 수로 합산 — 서버 없이 즉시 계산
+ *   · 기도(기도제목 N건 · 함께 기도 N회) · 나눔(묵상 나눔 N건 · 소그룹 댓글 N건): 서버 v14 my_activity 실측값
+ *   · v13 서버(알 수 없는 action)면 누적 읽기만 보여 주고 기도·나눔은 '-'(안내 문구)로 안전하게 폴백 */
+let myActivity = null;        // { name, prayerCount, prayTogetherCount, meditationCount, sgCommentCount }
+let myActivityState = "idle"; // idle | loading | ok | unavailable | error
+let myActivitySeq = 0;
+
+function readChaptersTotal() {
+  let total = 0;
+  for (let d = 1; d <= 365; d++) {
+    if (!isDone(d)) continue;
+    const item = PLAN[d - 1];
+    total += (item && Number(item.chapterCount)) || 0;
+  }
+  return total;
+}
+function renderMyActivity() {
+  const chaptersEl = document.getElementById("act-chapters");
+  if (chaptersEl) chaptersEl.innerHTML = `총 <b>${readChaptersTotal()}장</b>`;
+  const prayEl = document.getElementById("act-prayer");
+  const shareEl = document.getElementById("act-sharing");
+  const noteEl = document.getElementById("act-note");
+  const have = !!(myActivity && (myActivityState === "ok" || myActivityState === "loading"));
+  if (prayEl) {
+    prayEl.innerHTML = have
+      ? `기도제목 <b>${Number(myActivity.prayerCount) || 0}건</b><span class="sep"> · </span>함께 기도 <b>${Number(myActivity.prayTogetherCount) || 0}회</b>`
+      : "-";
+  }
+  if (shareEl) {
+    shareEl.innerHTML = have
+      ? `묵상 나눔 <b>${Number(myActivity.meditationCount) || 0}건</b><span class="sep"> · </span>소그룹 댓글 <b>${Number(myActivity.sgCommentCount) || 0}건</b>`
+      : "-";
+  }
+  if (noteEl) {
+    if (myActivityState === "unavailable") {
+      noteEl.textContent = "기도·나눔 활동은 서버 업데이트(v14) 후 표시됩니다.";
+      noteEl.hidden = false;
+    } else if (myActivityState === "error") {
+      noteEl.textContent = "기도·나눔 활동을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.";
+      noteEl.hidden = false;
+    } else {
+      noteEl.textContent = "";
+      noteEl.hidden = true;
+    }
+  }
+}
+async function loadMyActivity(force) {
+  if (!API_URL || !hasIdentity()) return;
+  const me = getMe();
+  if (!me.name || !me.pin) return;
+  if (!force && myActivityState === "loading") return;
+  if (!force && myActivityState === "ok" && myActivity && myActivity.name === me.name) { renderMyActivity(); return; }
+  const seq = ++myActivitySeq;
+  const keep = !!(myActivity && myActivity.name === me.name && (myActivityState === "ok" || force));
+  if (!keep) myActivity = null;
+  myActivityState = "loading";
+  renderMyActivity();
+  let data = null;
+  try {
+    data = await memberGet({ action: "my_activity", name: me.name, pin: me.pin });
+  } catch (err) {
+    if (seq !== myActivitySeq) return;
+    myActivityState = "error";
+    myActivity = null;
+    renderMyActivity();
+    return;
+  }
+  if (seq !== myActivitySeq) return;
+  const cur = getMe();
+  if (!hasIdentity() || cur.name !== me.name || cur.pin !== me.pin) return;   // 로그아웃·계정 변경 중이면 버림
+  if (isUnknownActionData(data)) { myActivityState = "unavailable"; myActivity = null; renderMyActivity(); return; }
+  if (data && data.ok) {
+    myActivity = {
+      name: me.name,
+      prayerCount: Number(data.prayerCount) || 0,
+      prayTogetherCount: Number(data.prayTogetherCount) || 0,
+      meditationCount: Number(data.meditationCount) || 0,
+      sgCommentCount: Number(data.sgCommentCount) || 0
+    };
+    myActivityState = "ok";
+    renderMyActivity();
+    return;
+  }
+  myActivityState = "error";
+  myActivity = null;
+  renderMyActivity();
 }
 
 /* ============================================================
@@ -8482,6 +8841,9 @@ function setMemberSession(member) {
     isAdmin: member.isAdmin === true,
     memberKey: String(member.memberKey || "")
   };
+  // 생년월일이 함께 온 응답(member_login·member_signup·member_update_birth)이면 세션에도 담아 둡니다.
+  // (member_status 응답에는 birth 가 없으므로 이때는 기존 값을 건드리지 않습니다)
+  if (member.birth != null) memberSession.birth = String(member.birth || "");
   refreshAdminNav();
   try { updateCommunityCountChips(); } catch (e) {}
   try { refreshMedTextAdmin(); } catch (e) {}
@@ -8495,6 +8857,12 @@ function clearIdentity() {
     localStorage.removeItem(HB_BIRTH_KEY);
   } catch (e) {}
   memberSession = null;
+  // v14 — 생년월일 수정 상태·나의 활동 캐시 초기화 (다른 계정으로 로그인했을 때 이전 값이 보이지 않게)
+  birthEditMode = false;
+  birthBusy = false;
+  myActivity = null;
+  myActivityState = "idle";
+  myActivitySeq++;
   refreshAdminNav();
   try { updateCommunityCountChips(); } catch (e) {}
   try { refreshMedTextAdmin(); } catch (e) {}
