@@ -3627,7 +3627,7 @@ html, body {
 </div>
 
 <!-- 회원 입장 게이트 (v14) — 회원만 입장: 로그인 / 회원가입 -->
-<!-- 로그인·회원가입 성공 직후 1회 환영 모달 (새로고침마다 뜨지 않음 — 로그인 성공 이벤트에서만) -->
+<!-- 환영 모달 — 로그인·회원가입 성공 직후 1회 + 자동 로그인 상태로 그날 처음 열 때 하루 1회 (문구 고정) -->
 <div class="welcome-modal" id="welcome-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="welcome-title" onclick="if (event.target === this) closeWelcomeModal();">
   <div class="welcome-card">
     <img class="welcome-mark" src="icon-192.png?v=6" alt="한빛 말씀동행 365 아이콘">
@@ -8470,6 +8470,7 @@ function isUnknownActionData(data) {
 function showGate(tab, message) {
   const gate = document.getElementById("login-gate");
   if (!gate) return;
+  closeWelcomeModal();   // 로그아웃·게이트 화면에서는 환영 모달이 절대 떠 있지 않게
   authState = "signedout";
   gate.hidden = false;
   if (gate.setAttribute) gate.setAttribute("aria-hidden", "false");
@@ -8661,20 +8662,75 @@ function onMemberLoggedIn(member, inputName, pin, toastMsg) {
   updateCommunityUI();
   if (toastMsg) showToast(toastMsg);
   startAppSync();
-  showWelcomeModal(nm);   // 로그인·회원가입 성공 직후 1회 환영 모달
+  showWelcomeModal(nm, true);   // 로그인·회원가입 성공 직후 항상 1회 환영 모달 + 오늘 날짜 저장
 }
 
-/* ── 환영 모달 — 로그인/회원가입 성공 이벤트에서만 열립니다(새로고침 때는 열지 않음) ── */
-function showWelcomeModal(name) {
+/* ── 환영 모달 — 로그인/회원가입 성공 직후 1회 + 자동 로그인 상태로 그날 처음 열 때 하루 1회 ──
+ *  · 문구 고정: 제목 `{이름}님 반갑습니다!😊`, 본문 `오늘도 말씀 읽기 화이팅입니다!!`
+ *  · 본 날짜는 회원 이름별로 localStorage(hb365_welcome_seen_date = {"이름":"YYYY-MM-DD"})에 저장합니다.
+ *    (한 기기에서 다른 회원으로 로그인해도 각자 하루 1회 정확히 뜹니다)
+ *  · 날짜는 한국 시간(Asia/Seoul) 기준이며, 날짜가 바뀌면 다시 1회 뜹니다.
+ *  · 로그아웃 상태(로그인 게이트 화면)에서는 절대 뜨지 않습니다. */
+const WELCOME_SEEN_KEY = "hb365_welcome_seen_date";
+function welcomeSeenMap() {
+  try {
+    const raw = localStorage.getItem(WELCOME_SEEN_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+  } catch (e) {}
+  return {};
+}
+function welcomeSeenDate(name) {
+  const nm = String(name == null ? "" : name).trim();
+  if (!nm) return "";
+  const map = welcomeSeenMap();
+  return String(map[nm] || "");
+}
+function markWelcomeSeen(name) {
+  const nm = String(name == null ? "" : name).trim();
+  if (!nm) return;
+  try {
+    const map = welcomeSeenMap();
+    map[nm] = seoulTodayKey();
+    localStorage.setItem(WELCOME_SEEN_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+/* 지금 이 기기에서 로그인(입장)된 상태면 그 회원 이름을, 게이트·로그아웃 상태면 ""를 돌려줍니다. */
+function welcomeLoggedInName() {
+  if (hb365GateOpen()) return "";
+  if (authState !== "member" && authState !== "legacy" && authState !== "offline") return "";
+  if (!hasIdentity()) return "";
+  const me = getMe();
+  if (memberSession && memberSession.name) return String(memberSession.name).trim();
+  return String(me.name || "").trim();
+}
+function showWelcomeModal(name, markSeen) {
   const m = document.getElementById("welcome-modal");
   if (!m) return;
+  if (hb365GateOpen()) return;   // 로그아웃(게이트) 화면에서는 절대 뜨지 않음
   const nm = String(name == null ? "" : name).trim();
   const t = document.getElementById("welcome-title");
   if (t) t.textContent = nm + "님 반갑습니다!😊";
+  const body = document.getElementById("welcome-body");
+  if (body) body.textContent = "오늘도 말씀 읽기 화이팅입니다!!";
   m.hidden = false;
   if (m.setAttribute) m.setAttribute("aria-hidden", "false");
+  if (markSeen !== false) markWelcomeSeen(nm);   // 띄우는 즉시 오늘 날짜 저장 (같은 날 중복 방지)
   const btn = document.getElementById("welcome-start-btn");
   if (btn && btn.focus) { try { btn.focus(); } catch (e) {} }
+}
+/* 자동 로그인 상태로 앱을 처음 열거나 자정이 지나 돌아왔을 때 — 오늘 아직 안 띄웠으면 1회 띄웁니다. */
+function maybeShowDailyWelcome(name) {
+  const loggedName = welcomeLoggedInName();
+  if (!loggedName) return false;
+  const nm = String(name == null ? "" : name).trim() || loggedName;
+  if (welcomeSeenDate(nm) === seoulTodayKey()) return false;
+  showWelcomeModal(nm, true);
+  return true;
+}
+function welcomeModalOpen() {
+  const m = document.getElementById("welcome-modal");
+  return !!(m && !m.hidden);
 }
 function closeWelcomeModal() {
   const m = document.getElementById("welcome-modal");
@@ -8708,7 +8764,7 @@ async function legacyFallbackLogin(name, pin) {
     updateCommunityUI();
     showToast("로그인되었습니다.");
     startAppSync();
-    showWelcomeModal(name);   // v8 서버 호환 로그인도 성공 직후 1회 환영 모달
+    showWelcomeModal(name, true);   // v8 서버 호환 로그인도 성공 직후 항상 1회 환영 모달
     return;
   }
   showGateError("지금은 서버 준비 중이라 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.");
@@ -8719,6 +8775,7 @@ async function legacyStoredSession(me) {
   hideGate();
   renderMe();
   autoRegisterMemberOnce();
+  maybeShowDailyWelcome(me.name);   // 자동 로그인으로 그날 처음 열면 하루 1회 환영 모달
 }
 
 /* ── 앱 시작: 저장된 이름·비밀번호가 있으면 회원 상태를 확인합니다 ── */
@@ -8738,6 +8795,7 @@ async function bootMemberAuth() {
     authState = "offline";
     hideGate();
     renderMe();
+    maybeShowDailyWelcome(me.name);   // 자동 로그인으로 그날 처음 열면 하루 1회 환영 모달
     return;
   }
   if (isUnknownActionData(data)) {
@@ -8751,6 +8809,7 @@ async function bootMemberAuth() {
     renderMe();
     renderAll();
     updateCommunityUI();
+    maybeShowDailyWelcome((memberSession && memberSession.name) || me.name);   // 자동 로그인으로 그날 처음 열면 하루 1회 환영 모달
     return;
   }
   if (data && (data.blocked || data.withdrawn)) {
@@ -8765,6 +8824,7 @@ async function bootMemberAuth() {
     authState = "offline";
     hideGate();
     renderMe();
+    maybeShowDailyWelcome(me.name);   // 자동 로그인으로 그날 처음 열면 하루 1회 환영 모달
     return;
   }
   if (isUnknownActionData(login)) {
@@ -8779,6 +8839,7 @@ async function bootMemberAuth() {
     renderMe();
     renderAll();
     updateCommunityUI();
+    maybeShowDailyWelcome((memberSession && memberSession.name) || me.name);   // 자동 로그인으로 그날 처음 열면 하루 1회 환영 모달
     return;
   }
   clearIdentity();
@@ -10159,12 +10220,14 @@ document.addEventListener("visibilitychange", () => {
   if (API_URL) loadChurchNews();
   if (API_URL) loadMedTextList();
   verifyMemberStatusSilently();
+  maybeShowDailyWelcome();   // 자정이 지나 앱으로 돌아오면 새 날 1회 환영 모달
 });
 document.addEventListener("keydown", (e) => {
   if (e && e.key === "Escape") {
     if (confirmBusy) return;
     const bg = document.getElementById("confirm-backdrop");
     if (bg && bg.classList.contains("open")) { cancelConfirm(); return; }
+    if (welcomeModalOpen()) { closeWelcomeModal(); return; }
     closePhotoLightbox();
   }
 });
