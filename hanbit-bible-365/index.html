@@ -2674,6 +2674,7 @@ html, body {
   white-space: nowrap;
 }
 .news-row .prayer-preview-chev { flex-shrink: 0; }
+.sg-row-passage { font-weight: 700; color: var(--key); }
 .news-detail-nav { margin: 0 0 8px; }
 .news-back-btn {
   display: inline-flex;
@@ -3643,6 +3644,74 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw5e2C7ePhujdZBYQ-Ip8bL
 //  · sections type: "open" | "word"(blocks) | "apply" | "prayer"(text)
 // ─────────────────────────────────────────────────────────────
 const SMALL_GROUP_GUIDES = [
+  {
+    date: "2027-01-03",
+    dateLabel: "2027년 1월 3일",
+    title: "창조주 하나님",
+    passage: "창세기 1:1",
+    verses: [
+      "1 태초에 하나님이 천지를 창조하시니라"
+    ],
+    sections: [
+      {
+        type: "open",
+        heading: "1. 마음 열기",
+        lead: "한 주간 나의 마음을 돌아보며 함께 나누어 봅시다.",
+        questions: [
+          { q: "새해를 맞으며 새롭게 시작해 보고 싶은 것은 무엇인가요?", eg: "매일 성경 읽기, 가족과 자주 대화하기, 꾸준한 운동" }
+        ]
+      },
+      {
+        type: "word",
+        heading: "2. 말씀으로 나누기",
+        blocks: [
+          {
+            label: "①",
+            title: "하나님께서 말씀으로 모든 것을 창조하셨습니다",
+            ref: "(창 1:3)",
+            summary: "세상 모든 것의 시작은 하나님의 말씀에 있습니다. 하나님은 복을 받으려고 잘 보여야 하는 신들 중 하나가 아니라, 세상을 창조하고 다스리시는 분입니다.",
+            questions: [
+              { q: "자연이나 일상에서 하나님의 손길을 느낀 때는 언제인가요?", eg: "해 뜨는 하늘을 볼 때, 갓 태어난 아기를 볼 때" },
+              { q: "새해에 창조주 하나님께 맡기고 싶은 일은 무엇인가요?", eg: "자녀의 진로, 직장 문제, 가족의 건강" }
+            ]
+          },
+          {
+            label: "②",
+            title: "하나님은 자신의 형상대로 사람을 창조하셨습니다",
+            ref: "(창 1:27~28)",
+            summary: "사람은 하나님의 대리자로 지음 받아 세상을 돌보는 사명을 받았습니다. AI가 아무리 뛰어나도 하나님과 인격적으로 교제하는 사람을 대신할 수 없습니다.",
+            questions: [
+              { q: "능력이나 성과로 나와 남의 가치를 판단한 적은 언제인가요?", eg: "남과 비교하며 위축될 때, 일이 느린 사람을 답답해할 때" },
+              { q: "하나님이 지금 내게 돌보라고 맡기신 사람이나 일은 무엇인가요?", eg: "가족, 직장 동료, 교회의 새가족, 우리 주변 환경" }
+            ]
+          },
+          {
+            label: "③",
+            title: "하나님께서 창조하신 모든 것은 선하고 아름다웠습니다",
+            ref: "(창 1:31)",
+            summary: "죄로 세상에 고통이 들어왔지만, 하나님은 창조 세계를 포기하지 않으십니다. 예수 그리스도를 통해 깨어진 것을 회복하고 계십니다.",
+            questions: [
+              { q: "지난해 하나님께 받은 좋은 선물은 무엇이었나요?", eg: "어려울 때 곁에 있어 준 사람, 회복된 건강" },
+              { q: "상황 때문에 낙심될 때, 선하신 하나님을 바라보려면 무엇이 필요할까요?", eg: "감사 제목 적기, 말씀 묵상, 함께 기도할 사람" }
+            ]
+          }
+        ]
+      },
+      {
+        type: "apply",
+        heading: "3. 삶에 적용하기",
+        questions: [
+          { q: "이번 한 주간 내가 실천할 한 가지는 무엇인가요?", eg: "하루를 시작하며 창조주께 기도하기, 한 사람에게 “당신은 귀한 사람”이라고 말해 주기" }
+        ]
+      },
+      {
+        type: "prayer",
+        heading: "4. 마무리 기도",
+        text: "창조주 하나님, 새해 첫 주일을 주셔서 감사합니다. 우리의 계획보다 하나님을 먼저 바라보게 해 주세요. 하나님의 형상대로 지음 받은 사람답게 서로를 귀히 여기게 해 주세요. 맡겨 주신 세상을 잘 돌보고, 어려움 속에서도 선하신 인도하심을 믿게 해 주세요. 예수님의 이름으로 기도합니다. 아멘."
+      }
+    ],
+    signature: "한빛교회"
+  },
   {
     date: "2026-12-27",
     dateLabel: "2026년 12월 27일",
@@ -6684,34 +6753,119 @@ async function sendMedShared(day) {
   if (sent) loadHomeMeditation();
 }
 
-function smallGroupSheetHtml() {
-  const list = [...SMALL_GROUP_GUIDES].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+/* ── 소그룹 나눔 화면 전환 — 전체 목록(list) ↔ 나눔지 1건 상세(detail) ──
+ * 공지알림과 같은 구조: 시트를 열면 슬림한 제목 행 목록이 먼저 보이고,
+ * 행을 누르면 그 주차 나눔지 1건만 '← 전체 목록' 버튼과 함께 상세로 열립니다. */
+let sgView = "list";   // list(전체 목록) | detail(나눔지 1건 상세)
+let sgViewId = "";     // 상세로 보고 있는 나눔지 키 (smallGroupGuideKey)
+
+function smallGroupSortedList() {
+  return [...SMALL_GROUP_GUIDES]
+    .filter(g => g && typeof g === "object")
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+function smallGroupFindByKey(key) {
+  const k = String(key == null ? "" : key).trim();
+  if (!k) return null;
+  const list = SMALL_GROUP_GUIDES.filter(g => g && typeof g === "object");
+  for (let i = 0; i < list.length; i++) {
+    if (smallGroupGuideKey(list[i]) === k) return list[i];
+  }
+  return null;
+}
+
+/* 목록의 슬림한 제목 행 — 공지알림 .news-row와 같은 디자인(제목 + 날짜·본문 구절 + ›) */
+function smallGroupRowHtml(g) {
+  if (!g || typeof g !== "object") return "";
+  const key = smallGroupGuideKey(g);
+  const keyJs = jsAttrStr(key);
+  return `<button type="button" class="news-row" data-sg-key="${esc(key)}" onclick="openSmallGroupDetail('${keyJs}')">` +
+    `<span class="news-row-main">` +
+      `<span class="news-row-title">${esc(g.title)}</span>` +
+      `<span class="news-row-meta">` +
+        `<span class="news-row-date">${esc(g.dateLabel)}</span>` +
+        `<span class="sg-row-passage">${esc(g.passage)}</span>` +
+      `</span>` +
+    `</span>` +
+    `<span class="prayer-preview-chev" aria-hidden="true">›</span>` +
+  `</button>`;
+}
+
+function smallGroupListHtml() {
+  const list = smallGroupSortedList();
   if (!list.length) {
     return `<p class="sg-past-empty">아직 등록된 소그룹 나눔지가 없습니다.</p>`;
   }
-  const latest = list[0];
-  const past = list.slice(1);
+  return `<div class="news-list sg-list">` + list.map(smallGroupRowHtml).join("") + `</div>`;
+}
+
+function smallGroupDetailHtml(g, isLatest) {
   const hint = `<p class="sg-memo-privacy" role="note">🔒 질문 아래에 적는 답은 이 기기에만 저장되어 본인만 볼 수 있습니다.</p>`;
-  const latestHtml =
-    hint +
-    `<article class="sg-guide">` +
-      `<div class="sg-meta"><span class="sg-chip">이번 주 나눔지</span><span class="sg-date">${esc(latest.dateLabel)}</span></div>` +
-      `<h3 class="sg-title serif">${esc(latest.title)}</h3>` +
-      `<p class="sg-passage">${esc(latest.passage)}</p>` +
-      smallGroupGuideBodyHtml(latest) +
+  const chip = isLatest ? `<span class="sg-chip">이번 주 나눔지</span>` : "";
+  return hint +
+    `<article class="sg-guide" data-sg-key="${esc(smallGroupGuideKey(g))}">` +
+      `<div class="sg-meta">${chip}<span class="sg-date">${esc(g.dateLabel)}</span></div>` +
+      `<h3 class="sg-title serif">${esc(g.title)}</h3>` +
+      `<p class="sg-passage">${esc(g.passage)}</p>` +
+      smallGroupGuideBodyHtml(g) +
     `</article>`;
-  const pastHtml = past.length
-    ? `<h4 class="sg-past-head">지난 나눔지</h4>` + past.map(g =>
-        `<details class="sg-past-item">` +
-          `<summary>` +
-            `<span><span class="sg-past-name">${esc(g.title)}</span><span class="sg-past-sub">${esc(g.dateLabel)} · ${esc(g.passage)}</span></span>` +
-            `<svg class="glyph sg-past-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>` +
-          `</summary>` +
-          `<div class="sg-past-body">${smallGroupGuideBodyHtml(g)}</div>` +
-        `</details>`
-      ).join("")
-    : `<h4 class="sg-past-head">지난 나눔지</h4><p class="sg-past-empty">지난 나눔지는 이곳에 차곡차곡 쌓입니다.</p>`;
-  return `<div class="sg-wrap">${latestHtml}${pastHtml}</div>`;
+}
+
+function smallGroupSheetHtml() {
+  const list = smallGroupSortedList();
+  if (!list.length) {
+    return `<p class="sg-past-empty">아직 등록된 소그룹 나눔지가 없습니다.</p>`;
+  }
+  if (sgView === "detail") {
+    const g = smallGroupFindByKey(sgViewId);
+    if (!g) {
+      return `<div class="prayer-note">나눔지를 찾지 못했어요. <button type="button" class="prayer-link-btn" onclick="showSmallGroupList()">전체 목록 보기</button></div>`;
+    }
+    const latest = list[0];
+    return `<div class="news-detail-nav"><button type="button" class="news-back-btn" onclick="showSmallGroupList()">← 전체 목록</button></div>` +
+      `<div class="sg-wrap">${smallGroupDetailHtml(g, smallGroupGuideKey(g) === smallGroupGuideKey(latest))}</div>`;
+  }
+  return smallGroupListHtml();
+}
+
+function renderSmallGroupSheet() {
+  if (currentSheet !== "smallgroup") return;
+  if (sgView === "detail" && !smallGroupFindByKey(sgViewId)) {
+    sgView = "list";
+    sgViewId = "";
+  }
+  const body = document.getElementById("sheet-body");
+  if (body) body.innerHTML = smallGroupSheetHtml();
+}
+
+/* 소그룹 나눔 전체 목록 열기 — 홈 타일 '소그룹 나눔'에서도 목록부터 시작합니다. */
+function openSmallGroupList() {
+  sgView = "list";
+  sgViewId = "";
+  if (currentSheet === "smallgroup") renderSmallGroupSheet();
+  else openSheet("smallgroup");
+  newsScrollSheetTop();
+}
+
+/* 나눔지 1건 상세 열기 — 목록의 각 행 */
+function openSmallGroupDetail(key) {
+  const k = String(key == null ? "" : key).trim();
+  if (!k) { openSmallGroupList(); return; }
+  sgView = "detail";
+  sgViewId = k;
+  if (currentSheet === "smallgroup") renderSmallGroupSheet();
+  else openSheet("smallgroup", { keepSgView: true });
+  newsScrollSheetTop();
+}
+
+/* 상세 화면의 '← 전체 목록' */
+function showSmallGroupList() {
+  if (currentSheet !== "smallgroup") return;
+  sgView = "list";
+  sgViewId = "";
+  renderSmallGroupSheet();
+  newsScrollSheetTop();
 }
 
 /* ── 교회소식: 주보 광고 + 관리자 즉흥 공지 (v6 서버) ──
@@ -7642,10 +7796,15 @@ async function confirmChurchNewsDelete(id) {
   renderChurchNews();
 }
 
-function openSheet(kind) {
+function openSheet(kind, opts) {
   if (currentSheet === "prayer" && kind !== "prayer") {
     markPrayersSeen();
     refreshPrayerBadges();
+  }
+  // 소그룹 나눔은 시트를 새로 열 때 항상 전체 목록부터 시작합니다(상세 진입은 openSmallGroupDetail).
+  if (kind === "smallgroup" && !(opts && opts.keepSgView)) {
+    sgView = "list";
+    sgViewId = "";
   }
   const title = document.getElementById("sheet-title");
   const body = document.getElementById("sheet-body");
@@ -7709,6 +7868,10 @@ function closeSheet() {
     newsView = "list";
     newsViewId = "";
     newsAdminFormOpen = false;
+  }
+  if (currentSheet === "smallgroup") {
+    sgView = "list";
+    sgViewId = "";
   }
   currentSheet = null;
   document.getElementById("sheet-backdrop").classList.remove("open");
@@ -9639,8 +9802,9 @@ function hb365OnPopState(e) {
     } else if (hb365ConfirmOpen()) {
       if (!confirmBusy) cancelConfirm();
     } else if (hb365SheetOpen()) {
-      // 공지알림 상세 화면에서는 뒤로가기가 전체 목록으로 한 칸 돌아갑니다.
+      // 공지알림·소그룹 나눔 상세 화면에서는 뒤로가기가 전체 목록으로 한 칸 돌아갑니다.
       if (currentSheet === "news" && newsView === "detail") showNewsList();
+      else if (currentSheet === "smallgroup" && sgView === "detail") showSmallGroupList();
       else closeSheet();
     } else if (currentTab !== "home") {
       switchTab("home");
