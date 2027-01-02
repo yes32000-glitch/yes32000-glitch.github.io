@@ -2516,6 +2516,11 @@ html, body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+/* 공지 본문의 짧은 소제목 줄(1. …, ■ 1. …, ■ …)을 자동으로 진하게 */
+.news-subhead {
+  font-weight: 800;
+  color: var(--text);
+}
 .news-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .news-edit-btn,
 .news-del-btn,
@@ -6877,7 +6882,7 @@ function churchBulletinCardsHtml() {
     return `<article class="news-card news-bulletin-card">` +
       `<div class="news-card-head"><span class="news-badge">주보 광고</span>${d ? `<span class="news-time">${esc(fmtUpdated(d))}</span>` : ""}</div>` +
       (t ? `<h4 class="news-title">${esc(t)}</h4>` : "") +
-      (x ? `<div class="news-text">${esc(x)}</div>` : "") +
+      (x ? `<div class="news-text">${formatNewsTextHtml(x)}</div>` : "") +
       `</article>`;
   }).join("");
 }
@@ -6892,11 +6897,27 @@ function newsHeadHtml(n, surface) {
   return `<div class="news-card-head"><span class="news-head-left">${left}</span><span class="news-time">${esc(time)}</span></div>`;
 }
 
+/* 공지 본문에서 `1. 소제목`, `■ 1. 소제목`, `■ 소제목`처럼 시작하는 짧은 소제목 줄을 자동으로 진하게 표시.
+ * 각 줄을 먼저 esc() 하고 나서만 태그를 붙이므로 입력된 HTML·스크립트는 글자 그대로만 보인다. */
+function formatNewsTextHtml(text) {
+  const raw = String(text == null ? "" : text);
+  if (!raw) return "";
+  return raw.split("\n").map(function (line) {
+    const escaped = esc(line);
+    const t = line.trim();
+    if (!t) return escaped;
+    if (/^(?:■\s*)?\d+\.\s+\S.{0,40}$/.test(t) || /^■\s+\S.{0,40}$/.test(t)) {
+      return `<strong class="news-subhead">${escaped}</strong>`;
+    }
+    return escaped;
+  }).join("\n");
+}
+
 function newsContentHtml(n) {
   const title = displayNewsTitle(n);
   const text = n && n.text != null ? n.text : "";
   return (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
-    `<div class="news-text">${esc(text)}</div>` +
+    `<div class="news-text">${formatNewsTextHtml(text)}</div>` +
     prayerPhotoStackHtml(n && n.photos, "교회소식 사진");
 }
 
