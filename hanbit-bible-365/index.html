@@ -2438,6 +2438,14 @@ html, body {
   padding: 10px 12px;
   margin-bottom: 8px;
 }
+/* (v13) 소감 댓글 좋아요 — 댓글 카드 오른쪽 아래 ♡ N / ♥ N (묵상 좋아요 .med-like-btn 모양 재사용) */
+.sg-cm-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.sg-like-btn:disabled { opacity: 0.6; cursor: default; }
+.sg-like-btn .sg-like-heart { font-size: 14px; }
 .sg-cm-meta {
   display: flex;
   align-items: baseline;
@@ -5758,6 +5766,7 @@ let sgCommentDrafts = {};  // guideId -> 입력 중인 글
 let sgCommentEdit = null;  // (v12) 인라인 수정 중인 소감 댓글 { gid, row }
 let sgCommentEditDraft = "";  // 수정 입력칸에 적은 글
 let sgCommentEditBusy = false;  // 소감 댓글 수정 요청 중
+let sgLikeBusy = {};  // (v13) gid + "|" + row -> true · 좋아요 전송 중 중복 클릭 차단
 
 function setSmallGroupCommentDraft(guideId, value) {
   sgCommentDrafts[String(guideId == null ? "" : guideId)] = String(value == null ? "" : value);
@@ -5804,7 +5813,9 @@ function smallGroupCommentsHtml(guideId) {
             `</div>` +
           `</div>`
         : `<div class="sg-cm-text">${esc(c.text)}</div>`;
-      return `<div class="sg-cm" data-sg-row="${row}"><div class="sg-cm-meta"><span class="sg-cm-name">${esc(c.name)}</span><span class="sg-cm-right"><span class="sg-cm-time">${esc(fmtUpdated(c.time))}</span>${editBtn}${delBtn}</span></div>${bodyHtml}</div>`;
+      // (v13) 좋아요 — 안 누른 글은 ♡, 누른 글은 ♥ (수정 중에는 좋아요 버튼을 숨깁니다)
+      const likeHtml = editing ? "" : smallGroupLikeButtonHtml(gid, row, c);
+      return `<div class="sg-cm" data-sg-row="${row}"><div class="sg-cm-meta"><span class="sg-cm-name">${esc(c.name)}</span><span class="sg-cm-right"><span class="sg-cm-time">${esc(fmtUpdated(c.time))}</span>${editBtn}${delBtn}</span></div>${bodyHtml}${likeHtml}</div>`;
     }).join("");
   }
   let form = "";
@@ -5825,6 +5836,59 @@ function renderSmallGroupComments(guideId) {
   const el = document.getElementById("sg-comments-" + gid);
   if (!el) return;
   el.innerHTML = smallGroupCommentsHtml(gid);
+}
+
+/* ── (v13) 소그룹 소감 댓글 좋아요 — ♡ 0 ↔ ♥ 1 토글 (서버 sg_comment_like) ── */
+function smallGroupLikeButtonHtml(guideId, row, c) {
+  const gid = String(guideId == null ? "" : guideId);
+  const r = Number(row) || 0;
+  const count = Math.max(0, Number(c && c.likesCount) || 0);
+  const liked = !!(c && c.likedByMe === true);
+  const busy = !!sgLikeBusy[gid + "|" + r];
+  const label = liked ? "좋아요 취소" : "좋아요";
+  return `<div class="sg-cm-foot"><button type="button" class="med-like-btn sg-like-btn${liked ? " liked" : ""}" data-sg-like-row="${r}" ` +
+    `aria-pressed="${liked ? "true" : "false"}" aria-label="${label}" title="${label}" ` +
+    `onclick="toggleSmallGroupCommentLike('${jsAttrStr(gid)}', ${r})"${busy ? " disabled" : ""}>` +
+    `<span class="med-like-heart sg-like-heart" aria-hidden="true">${liked ? "♥" : "♡"}</span>` +
+    `<span class="med-like-count sg-like-count">${count}</span></button></div>`;
+}
+
+async function toggleSmallGroupCommentLike(guideId, row) {
+  const gid = String(guideId == null ? "" : guideId);
+  const r = Number(row) || 0;
+  if (!gid || r < 2) return;
+  const busyKey = gid + "|" + r;
+  if (sgLikeBusy[busyKey]) return;
+  if (!API_URL) { showToast("온라인으로 연결되면 좋아요를 누를 수 있어요."); return; }
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 좋아요를 누를 수 있어요."); return; }
+  sgLikeBusy[busyKey] = true;
+  renderSmallGroupComments(gid);
+  try {
+    const data = await prayerPost({ action: "sg_comment_like", guideId: gid, row: r });
+    if (data && Array.isArray(data.comments)) {
+      sgComments[gid] = data.comments;
+    } else if (Array.isArray(sgComments[gid])) {
+      // 서버가 목록을 안 주는 경우를 대비한 자체 반영
+      sgComments[gid] = sgComments[gid].map(function (c) {
+        if (!c || Number(c.row) !== r) return c;
+        const was = c.likedByMe === true;
+        return Object.assign({}, c, { likedByMe: !was, likesCount: Math.max(0, (Number(c.likesCount) || 0) + (was ? -1 : 1)) });
+      });
+    }
+    sgCommentsState[gid] = "ok";
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/알 수 없는 action/i.test(msg)) {
+      showToast("좋아요 기능은 서버 업데이트(v13) 후 사용됩니다.");
+    } else if (/찾지 못했어요/.test(msg)) {
+      showToast(msg);
+    } else {
+      showToast("좋아요를 누르지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    delete sgLikeBusy[busyKey];
+  }
+  renderSmallGroupComments(gid);
 }
 
 async function loadSmallGroupComments(guideId) {
