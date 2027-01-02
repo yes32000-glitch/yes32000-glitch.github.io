@@ -2521,11 +2521,11 @@ html, body {
   font-weight: 800;
   color: var(--text);
 }
-/* 긴 공지 본문 접힘(4줄 말줄임) — 더보기/접기 버튼으로 전문을 펼칩니다 */
+/* 사진이 있는 긴 공지 본문 접힘(3줄 말줄임) — 더보기/접기 버튼으로 전문을 펼칩니다 */
 .news-text.news-clamped {
   display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   padding-bottom: 2px;
@@ -7024,18 +7024,25 @@ function formatNewsTextHtml(text) {
   }).join("\n");
 }
 
-/* ── 긴 공지 본문 4줄 접기/더보기 ──
- * 본문이 5줄 이상이거나 120자 이상인 공지에만 더보기/접기 버튼을 붙입니다.
- * 처음에는 4줄만 보이고(더보기 ⌄) 누르면 전문이 펼쳐지며(접기 ⌃) 다시 접힙니다.
+/* ── 사진이 있는 긴 공지 본문 3줄 접기/더보기 ──
+ * 사진이 첨부된 공지이면서 본문이 4줄 이상이거나 90자 이상일 때만 더보기/접기 버튼을 붙입니다.
+ * 처음에는 3줄만 보이고(더보기 ⌄) 누르면 전문이 펼쳐지며(접기 ⌃) 다시 접힙니다.
+ * 사진이 없는 공지나 짧은 공지는 접지 않고 전문을 그대로 보여 줍니다.
  * 펼친 상태는 newsExpanded Set에 기억해 다시 그려도 유지되고, 첨부 사진은 접힘 영역 밖(버튼 아래)에 항상 그대로 보입니다. */
 const newsExpanded = new Set();
-const NEWS_CLAMP_MIN_LINES = 5;
-const NEWS_CLAMP_MIN_CHARS = 120;
+const NEWS_CLAMP_MIN_LINES = 4;
+const NEWS_CLAMP_MIN_CHARS = 90;
 function newsIsLongText(text) {
   const raw = String(text == null ? "" : text);
   if (!raw.trim()) return false;
   if (raw.length >= NEWS_CLAMP_MIN_CHARS) return true;
   return raw.split(/\r?\n/).length >= NEWS_CLAMP_MIN_LINES;
+}
+/* 1건 상세에서 접을지 판단 — 사진이 있고 본문이 긴 공지만 3줄 접기 대상입니다. */
+function newsShouldClamp(n) {
+  const hasPhotos = !!(n && Array.isArray(n.photos) && n.photos.length > 0);
+  const text = n && n.text != null ? n.text : "";
+  return hasPhotos && newsIsLongText(text);
 }
 function toggleNewsExpand(id) {
   const sid = String(id == null ? "" : id).trim();
@@ -7058,13 +7065,14 @@ function toggleNewsExpand(id) {
   }
 }
 
-/* alwaysOpen=true(1건 상세 화면)이면 긴 글도 접지 않고 전문·사진을 바로 보여 줍니다. */
-function newsContentHtml(n, alwaysOpen) {
+/* 1건 상세 공지 본문 — 사진이 있는 긴 공지는 처음에 3줄만 접어 더보기/접기 버튼을 붙이고,
+ * 사진이 없거나 짧은 공지는 전문을 그대로 보여 줍니다. 사진은 늘 접힘 영역 바깥(버튼 아래)입니다. */
+function newsContentHtml(n) {
   const title = displayNewsTitle(n);
   const text = n && n.text != null ? n.text : "";
   const id = String(n && n.id != null ? n.id : "");
   const idJs = jsAttrStr(id);
-  const longText = !alwaysOpen && newsIsLongText(text);
+  const longText = newsShouldClamp(n);
   const expanded = longText && newsExpanded.has(id);
   const textCls = "news-text" + (longText ? (expanded ? " news-clampable" : " news-clamped") : "");
   return (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
@@ -7133,8 +7141,9 @@ function churchNewsListHtml() {
   return `<div class="news-list">` + sortNewsList(churchNews).map(newsListRowHtml).join("") + `</div>`;
 }
 
-/* ── 공지알림 1건 상세 — 그 공지 하나만 제목·날짜·📌 고정 배지·본문(전문)·사진·관리자 버튼·댓글을 보여 줍니다.
- * 1건만 보이므로 본문은 접지 않고(alwaysOpen) 번호 소제목 굵게(formatNewsTextHtml) 그대로, 사진도 모두 펼쳐 보입니다. ── */
+/* ── 공지알림 1건 상세 — 그 공지 하나만 제목·날짜·📌 고정 배지·본문·사진·관리자 버튼·댓글을 보여 줍니다.
+ * 사진이 있는 긴 공지는 본문을 3줄로 접어(더보기 ⌄/접기 ⌃) 사진이 첫 화면에 바로 보이게 하고,
+ * 사진이 없거나 짧은 공지는 접지 않고 번호 소제목 굵게(formatNewsTextHtml) 전문 그대로 보여 줍니다. ── */
 function newsCardHtml(n) {
   if (!n || typeof n !== "object") return "";
   const id = String(n.id == null ? "" : n.id);
@@ -7156,7 +7165,7 @@ function newsCardHtml(n) {
       `<button type="button" class="prayer-edit-save" onclick="saveChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>${churchNewsBusy ? "저장 중…" : "저장"}</button>` +
       `</div></div>` + photos;
   } else {
-    content = newsContentHtml(n, true);
+    content = newsContentHtml(n);
     if (churchNewsAdmin) {
       if (churchNewsDeleteId === id) {
         actions = `<div class="news-del-confirm"><span>정말 삭제할까요?</span>` +
