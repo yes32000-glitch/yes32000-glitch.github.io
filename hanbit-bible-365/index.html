@@ -2466,6 +2466,37 @@ html, body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+/* (v12) 소감 댓글 인라인 수정 — 통독 탭 묵상 댓글 수정 버튼과 같은 모양 */
+.sg-edit-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sg-edit-btn:active { transform: scale(0.96); }
+.sg-edit-box { margin-top: 4px; }
+.sg-edit-input { min-height: 64px; margin-bottom: 6px; }
+.sg-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.sg-edit-save, .sg-edit-cancel {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sg-edit-save { border: none; background: var(--key); color: var(--on-key); }
+.sg-edit-cancel { border: 1px solid var(--edge); background: var(--card); color: var(--quiet); }
+.sg-edit-save:disabled, .sg-edit-cancel:disabled { opacity: 0.6; cursor: default; }
 .sg-cform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .sg-cinput {
   width: 100%;
@@ -5735,6 +5766,9 @@ let sgCommentsReqSeq = {};
 let sgCommentBusy = {};    // guideId -> 등록 중
 let sgCommentDelBusy = false;  // (v11) 소감 댓글 삭제 요청 중
 let sgCommentDrafts = {};  // guideId -> 입력 중인 글
+let sgCommentEdit = null;  // (v12) 인라인 수정 중인 소감 댓글 { gid, row }
+let sgCommentEditDraft = "";  // 수정 입력칸에 적은 글
+let sgCommentEditBusy = false;  // 소감 댓글 수정 요청 중
 
 function setSmallGroupCommentDraft(guideId, value) {
   sgCommentDrafts[String(guideId == null ? "" : guideId)] = String(value == null ? "" : value);
@@ -5767,9 +5801,21 @@ function smallGroupCommentsHtml(guideId) {
       const row = Number(c.row) || 0;
       // (v11) 삭제: 본인 글은 누구나, 관리자는 남의 글도 삭제할 수 있습니다.
       const mine = c.isMine === true && row >= 2;
-      const canDelete = row >= 2 && (mine || c.canDelete === true || c.isAdmin === true || adminView);
+      // (v12) 수정: 본인 글만 — 눌러서 그 자리에서 입력칸(취소 | 저장)으로 바뀝니다.
+      const editing = !!(mine && sgCommentEdit && sgCommentEdit.gid === gid && sgCommentEdit.row === row);
+      const editBtn = (mine && !editing) ? `<button type="button" class="sg-edit-btn" onclick="startSmallGroupCommentEdit('${gidJs}', ${row})">수정</button>` : "";
+      const canDelete = row >= 2 && !editing && (mine || c.canDelete === true || c.isAdmin === true || adminView);
       const delBtn = canDelete ? `<button type="button" class="cm-del-btn" onclick="deleteSmallGroupComment('${gidJs}', ${row})">삭제</button>` : "";
-      return `<div class="sg-cm" data-sg-row="${row}"><div class="sg-cm-meta"><span class="sg-cm-name">${esc(c.name)}</span><span class="sg-cm-right"><span class="sg-cm-time">${esc(fmtUpdated(c.time))}</span>${delBtn}</span></div><div class="sg-cm-text">${esc(c.text)}</div></div>`;
+      const bodyHtml = editing
+        ? `<div class="sg-edit-box">` +
+            `<textarea id="sg-comment-edit-input" class="sg-cinput sg-edit-input" rows="2" maxlength="300" placeholder="소감을 고쳐 써 주세요 (최대 300자)" aria-label="소감 댓글 수정" oninput="setSmallGroupCommentEditDraft(this.value)">${esc(sgCommentEditDraft)}</textarea>` +
+            `<div class="sg-edit-actions">` +
+              `<button type="button" class="sg-edit-cancel" onclick="cancelSmallGroupCommentEdit()"${sgCommentEditBusy ? " disabled" : ""}>취소</button>` +
+              `<button type="button" class="sg-edit-save" id="sg-comment-edit-save" onclick="saveSmallGroupCommentEdit('${gidJs}', ${row})"${sgCommentEditBusy ? " disabled" : ""}>${sgCommentEditBusy ? "저장 중…" : "저장"}</button>` +
+            `</div>` +
+          `</div>`
+        : `<div class="sg-cm-text">${esc(c.text)}</div>`;
+      return `<div class="sg-cm" data-sg-row="${row}"><div class="sg-cm-meta"><span class="sg-cm-name">${esc(c.name)}</span><span class="sg-cm-right"><span class="sg-cm-time">${esc(fmtUpdated(c.time))}</span>${editBtn}${delBtn}</span></div>${bodyHtml}</div>`;
     }).join("");
   }
   let form = "";
@@ -5875,6 +5921,7 @@ async function deleteSmallGroupComment(guideId, row) {
     if (data && Array.isArray(data.comments)) sgComments[gid] = data.comments;
     else if (Array.isArray(sgComments[gid])) sgComments[gid] = sgComments[gid].filter(function (c) { return !(c && Number(c.row) === r); });
     sgCommentsState[gid] = "ok";
+    if (sgCommentEdit && sgCommentEdit.gid === gid && sgCommentEdit.row === r) { sgCommentEdit = null; sgCommentEditDraft = ""; }
     showToast("소감을 삭제했어요.");
   } catch (err) {
     const msg = String((err && err.message) || "");
@@ -5889,6 +5936,90 @@ async function deleteSmallGroupComment(guideId, row) {
     sgCommentDelBusy = false;
   }
   renderSmallGroupComments(gid);
+}
+
+/* ── (v12) 소그룹 소감 댓글 수정 — 본인 글의 '수정' → 인라인 입력칸(취소 | 저장) → sg_comment_edit ── */
+function smallGroupCommentByRow(guideId, row) {
+  const list = Array.isArray(sgComments[guideId]) ? sgComments[guideId] : [];
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    if (c && Number(c.row) === row) return c;
+  }
+  return null;
+}
+
+function startSmallGroupCommentEdit(guideId, row) {
+  const gid = String(guideId == null ? "" : guideId);
+  const r = Number(row) || 0;
+  if (!gid || r < 2 || sgCommentEditBusy) return;
+  if (!API_URL) { showToast("온라인으로 연결되면 소감을 수정할 수 있어요."); return; }
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 소감을 수정할 수 있어요."); return; }
+  const c = smallGroupCommentByRow(gid, r);
+  if (!c || c.isMine !== true) return;
+  sgCommentEdit = { gid: gid, row: r };
+  sgCommentEditDraft = String(c.text == null ? "" : c.text);
+  sgCommentEditBusy = false;
+  renderSmallGroupComments(gid);
+  setTimeout(function () {
+    const el = document.getElementById("sg-comment-edit-input");
+    if (el && el.focus) { try { el.focus(); } catch (e) {} }
+  }, 30);
+}
+
+function setSmallGroupCommentEditDraft(value) {
+  sgCommentEditDraft = String(value == null ? "" : value);
+}
+
+function cancelSmallGroupCommentEdit() {
+  const gid = sgCommentEdit ? sgCommentEdit.gid : "";
+  sgCommentEdit = null;
+  sgCommentEditDraft = "";
+  sgCommentEditBusy = false;
+  if (gid) renderSmallGroupComments(gid);
+}
+
+async function saveSmallGroupCommentEdit(guideId, row) {
+  const gid = String(guideId == null ? "" : guideId);
+  const r = Number(row) || 0;
+  if (sgCommentEditBusy || !gid || r < 2) return;
+  if (!API_URL) { showToast("온라인으로 연결되면 소감을 수정할 수 있어요."); return; }
+  if (!hasIdentity()) { showToast("이름·구분코드를 설정하면 소감을 수정할 수 있어요."); return; }
+  let text = String(sgCommentEditDraft || "").trim();
+  if (!text) { showToast("수정할 소감 내용을 입력해 주세요."); return; }
+  if (text.length > 300) text = text.slice(0, 300);
+  sgCommentEditBusy = true;
+  renderSmallGroupComments(gid);
+  let edited = false;
+  try {
+    // 서버(v10 이상)는 행번호·이름·구분코드가 모두 맞을 때만 내용과 시각을 고칩니다.
+    const data = await prayerPost({ action: "sg_comment_edit", guideId: gid, row: r, text: text });
+    if (data && Array.isArray(data.comments)) {
+      sgComments[gid] = data.comments;
+    } else if (Array.isArray(sgComments[gid])) {
+      sgComments[gid] = sgComments[gid].map(function (c) {
+        return (c && Number(c.row) === r) ? Object.assign({}, c, { text: text }) : c;
+      });
+    }
+    sgCommentsState[gid] = "ok";
+    sgCommentEdit = null;
+    sgCommentEditDraft = "";
+    sgCommentEditBusy = false;
+    showToast("소감을 수정했어요.");
+    edited = true;
+  } catch (err) {
+    const msg = String((err && err.message) || "");
+    if (/알 수 없는 action/i.test(msg)) {
+      showToast("수정 기능은 서버 업데이트 후 사용됩니다.");
+    } else if (/본인이 작성한|찾지 못했어요/.test(msg)) {
+      showToast(msg);
+    } else {
+      showToast("소감을 수정하지 못했어요. 잠시 후 다시 눌러 주세요.");
+    }
+  } finally {
+    sgCommentEditBusy = false;
+  }
+  renderSmallGroupComments(gid);
+  if (edited) loadSmallGroupComments(gid);
 }
 
 /* ── 통독 탭: 오늘의 묵상 노트 ──────────────────────────────────
