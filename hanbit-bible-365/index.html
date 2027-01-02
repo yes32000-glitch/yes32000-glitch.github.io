@@ -2368,6 +2368,38 @@ html, body {
   font-weight: 600;
   color: var(--faint);
 }
+/* 소그룹 문항 메모 — 저장 후 보기 카드(수정 | 삭제) · 수정 중 취소 | 저장 */
+.sg-memo-cell { margin-top: 8px; }
+.sg-memo-cell .sg-memo { margin-top: 0; }
+.sg-memo-actions { display: inline-flex; align-items: center; gap: 6px; }
+.sg-memo-view {
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill);
+}
+.sg-memo-view-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sg-memo-view-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--quiet);
+}
+.sg-memo-view-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.sg-memo-view-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 /* ── 소그룹 나눔: 맨 아래 전체 공개 소감 댓글 (성도님 모두가 볼 수 있음) ── */
 .sg-cbox {
   margin-top: 18px;
@@ -5545,33 +5577,122 @@ function getSmallGroupMemo(key) {
   try { return localStorage.getItem(SG_MEMO_PREFIX + key) || ""; } catch (e) { return ""; }
 }
 
+/** 질문별 개인 메모 — 이 기기 localStorage에만 쓰고 서버로 보내지 않습니다.
+ *  저장 → 수정 | 삭제 → 취소 | 저장 흐름 (통독 탭 '나만 보기' 묵상 메모와 같습니다). */
+let sgMemoEditing = {};   // memoKey -> true(수정 중) · 없거나 false면 저장된 메모 보기 카드
+let sgMemoDrafts = {};    // memoKey -> 입력칸에 적고 아직 저장하지 않은 글 (메모리에만)
+
+function writeSmallGroupMemo(key, value) {
+  const k = String(key == null ? "" : key);
+  if (!k) return false;
+  const v = String(value == null ? "" : value);
+  try {
+    if (v.trim()) localStorage.setItem(SG_MEMO_PREFIX + k, v);
+    else localStorage.removeItem(SG_MEMO_PREFIX + k);
+    return true;
+  } catch (e) { return false; }
+}
+
 /** 질문별 개인 메모 저장 — 이 기기 localStorage에만 쓰고 서버로 보내지 않습니다. */
 function saveSmallGroupMemo(key, value) {
+  return writeSmallGroupMemo(key, value);
+}
+
+function smallGroupMemoDraftOf(key) {
+  const k = String(key == null ? "" : key);
+  if (Object.prototype.hasOwnProperty.call(sgMemoDrafts, k)) return sgMemoDrafts[k];
+  return getSmallGroupMemo(k);
+}
+
+function onSmallGroupMemoInput(key, value) {
+  sgMemoDrafts[String(key == null ? "" : key)] = String(value == null ? "" : value);
+}
+
+function smallGroupMemoCellHtml(memoKey, qText) {
+  const keyJs = jsAttrStr(memoKey);
+  const saved = getSmallGroupMemo(memoKey);
+  const hasSaved = !!saved.trim();
+  const editing = sgMemoEditing[memoKey] === true || !hasSaved;
+  if (!editing) {
+    return `<div class="sg-memo-view">` +
+      `<div class="sg-memo-view-head"><span class="sg-memo-view-label">내 생각 메모 · 이 기기에만 저장됨</span>` +
+      `<span class="sg-memo-view-actions">` +
+      `<button type="button" class="med-priv-edit-btn sg-memo-edit-btn" onclick="startSmallGroupMemoEdit('${keyJs}')">수정</button>` +
+      `<button type="button" class="med-priv-edit-btn danger sg-memo-del-btn" onclick="deleteSmallGroupMemo('${keyJs}')">삭제</button>` +
+      `</span></div>` +
+      `<p class="sg-memo-view-text">${esc(saved)}</p>` +
+      `</div>`;
+  }
+  const draft = smallGroupMemoDraftOf(memoKey);
+  const cancelBtn = hasSaved
+    ? `<button type="button" class="med-priv-cancel-btn sg-memo-cancel-btn" onclick="cancelSmallGroupMemoEdit('${keyJs}')">취소</button>`
+    : "";
+  return `<div class="sg-memo-edit">` +
+    `<textarea id="sg-memo-${esc(memoKey)}" class="sg-memo" rows="2" data-memo-key="${esc(memoKey)}" placeholder="여기에 내 생각을 짧게 적어 보세요 (내 기기에만 저장)" aria-label="${esc(qText)} — 내 생각 메모" oninput="onSmallGroupMemoInput('${keyJs}', this.value)">${esc(draft)}</textarea>` +
+    `<div class="sg-memo-foot"><span class="sg-memo-saved"></span>` +
+    `<span class="sg-memo-actions">${cancelBtn}` +
+    `<button type="button" class="med-send-btn sg-memo-save-btn" onclick="saveSmallGroupMemoClick('${keyJs}')">저장</button></span></div>` +
+    `</div>`;
+}
+
+function renderSmallGroupMemoCell(memoKey) {
+  const k = String(memoKey == null ? "" : memoKey);
+  const el = document.getElementById("sg-memo-cell-" + k);
+  if (!el) return;
+  el.innerHTML = smallGroupMemoCellHtml(k, el.getAttribute("data-q") || "내 생각 메모");
+}
+
+function saveSmallGroupMemoClick(key) {
   const k = String(key == null ? "" : key);
   if (!k) return;
-  const v = String(value == null ? "" : value);
-  let ok = true;
-  try {
-    if (v) localStorage.setItem(SG_MEMO_PREFIX + k, v);
-    else localStorage.removeItem(SG_MEMO_PREFIX + k);
-  } catch (e) {
-    ok = false;
-  }
-  const status = document.getElementById("sg-memo-saved-" + k);
-  if (status) status.textContent = ok ? (v ? "자동 저장됨" : "") : "저장하지 못했어요";
+  const v = String(smallGroupMemoDraftOf(k) || "");
+  if (!v.trim()) { showToast("저장할 메모 내용을 한 줄 적어 주세요."); return; }
+  if (!writeSmallGroupMemo(k, v)) { showToast("저장하지 못했어요. 잠시 후 다시 시도해 주세요."); return; }
+  delete sgMemoDrafts[k];
+  sgMemoEditing[k] = false;
+  renderSmallGroupMemoCell(k);
+  showToast("저장했어요.");
+}
+
+function startSmallGroupMemoEdit(key) {
+  const k = String(key == null ? "" : key);
+  if (!k) return;
+  sgMemoEditing[k] = true;
+  if (!Object.prototype.hasOwnProperty.call(sgMemoDrafts, k)) sgMemoDrafts[k] = getSmallGroupMemo(k);
+  renderSmallGroupMemoCell(k);
+  setTimeout(function () {
+    const el = document.getElementById("sg-memo-" + k);
+    if (el && el.focus) { try { el.focus(); } catch (e) {} }
+  }, 30);
+}
+
+function cancelSmallGroupMemoEdit(key) {
+  const k = String(key == null ? "" : key);
+  if (!k) return;
+  delete sgMemoDrafts[k];
+  sgMemoEditing[k] = false;
+  renderSmallGroupMemoCell(k);
+}
+
+/* 보기 카드의 '삭제' — 확인 후 localStorage에서 지우고 빈 작성 모드로 돌아갑니다. */
+function deleteSmallGroupMemo(key) {
+  const k = String(key == null ? "" : key);
+  if (!k) return;
+  if (!window.confirm("이 메모를 삭제할까요?")) return;
+  delete sgMemoDrafts[k];
+  sgMemoEditing[k] = false;
+  if (!writeSmallGroupMemo(k, "")) { showToast("삭제하지 못했어요. 잠시 후 다시 시도해 주세요."); return; }
+  renderSmallGroupMemoCell(k);
+  showToast("삭제했어요.");
 }
 
 function smallGroupQuestionsHtml(list, plain, memoGuideKey, secIdx, blockSeg) {
   const gKey = String(memoGuideKey == null ? "" : memoGuideKey);
   return (list || []).map((it, qi) => {
     const memoKey = gKey ? smallGroupMemoKey(gKey, secIdx, blockSeg, qi) : "";
-    const memoVal = memoKey ? getSmallGroupMemo(memoKey) : "";
-    const keyJs = jsAttrStr(memoKey);
     let memoHtml = "";
     if (memoKey) {
-      memoHtml =
-        `<textarea id="sg-memo-${esc(memoKey)}" class="sg-memo" rows="2" data-memo-key="${esc(memoKey)}" placeholder="여기에 내 생각을 짧게 적어 보세요 (내 기기에만 자동 저장)" aria-label="${esc(it.q)} — 내 생각 메모" oninput="saveSmallGroupMemo('${keyJs}', this.value)">${esc(memoVal)}</textarea>` +
-        `<div class="sg-memo-foot"><span class="sg-memo-saved" id="sg-memo-saved-${esc(memoKey)}">${memoVal ? "자동 저장됨" : ""}</span></div>`;
+      memoHtml = `<div class="sg-memo-cell" id="sg-memo-cell-${esc(memoKey)}" data-q="${esc(it.q)}">${smallGroupMemoCellHtml(memoKey, it.q)}</div>`;
     }
     return `<div class="sg-q${plain ? " sg-q-plain" : ""}"><p class="sg-q-text">${esc(it.q)}</p>` +
       (it.eg ? `<p class="sg-eg">예: ${esc(it.eg)}</p>` : "") +
