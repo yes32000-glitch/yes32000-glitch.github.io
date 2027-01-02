@@ -236,6 +236,22 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 관리자 세션에서만 클릭 가능한 '총인원 N명' · '오늘 M명 완료' 칩 (일반 성도는 그냥 글자) */
+.community-count { border-radius: 6px; }
+.community-count.community-count-link {
+  color: var(--key);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(31, 74, 60, 0.5);
+}
+.community-count.community-count-link:active { background: var(--key-soft); }
+.community-count.community-count-link:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  .community-count.community-count-link { text-decoration-color: rgba(211, 168, 100, 0.55); }
+}
 @media (prefers-color-scheme: dark) {
   .community-slim-fill { background: var(--key); }
 }
@@ -723,6 +739,15 @@ html, body {
   box-shadow: var(--shadow);
   margin-bottom: 14px;
 }
+/* ── 통독 탭: 오늘의 묵상 노트 — 성경 읽기 카드 아래 '오늘의 묵상 노트' 섹션 머리 ── */
+.med-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 22px 4px 10px;
+}
+.med-section-head .day-pill { flex-shrink: 0; white-space: nowrap; }
 .med-head {
   display: flex;
   align-items: center;
@@ -736,6 +761,25 @@ html, body {
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
+  line-height: 1.3;
+}
+.med-section-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--quiet);
+}
+/* 카드 A(오늘의 말씀 카드)는 마지막 요소의 아래 여백을 카드 안쪽 여백으로 돌려 균형을 맞춥니다 */
+.med-card.med-word-card { padding-bottom: 4px; }
+/* 카드 B(묵상 나누기) 소제목 — 위 섹션 제목 '오늘의 묵상 노트'와 겹치지 않는 이름 */
+.med-note-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  line-height: 1.3;
 }
 /* 오늘의 묵상 카드 이미지 (meditations/day-XXX.jpg · 이미지가 없는 날은 조용히 숨김) */
 .med-day-card {
@@ -1270,6 +1314,9 @@ html, body {
 .nav-btn[hidden] { display: none !important; }
 .nav-btn.active { color: var(--key); }
 .nav-btn .glyph { width: 21px; height: 21px; }
+/* 첫 탭은 글자 없이 집 아이콘만 — 세로 가운데 정렬 */
+.nav-btn.nav-btn-icon { justify-content: center; }
+.nav-btn.nav-btn-icon .glyph { width: 22px; height: 22px; }
 
 /* Modal Sheet */
 .sheet-backdrop {
@@ -2142,6 +2189,23 @@ html, body {
 .member-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .member-chip { font-size: 11.5px; font-weight: 600; color: var(--key); background: var(--key-soft); border-radius: 999px; padding: 3px 9px; line-height: 1.4; }
 .member-chip-quiet { background: transparent; border: 1px solid var(--line); color: var(--faint); font-weight: 500; }
+/* 관리자 전용 명단 시트 — 홈 '공동체 읽기 현황'의 총인원 · 오늘 완료 칩에서만 열림 */
+.roster-lead { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--quiet); }
+.roster-lead b { color: var(--key); font-weight: 750; }
+.roster-list { border-top: 1px solid var(--line); }
+.roster-row { display: flex; align-items: center; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.roster-row:last-child { border-bottom: none; }
+.roster-name { font-size: 15px; font-weight: 700; color: var(--text); word-break: keep-all; }
+.roster-today {
+  font-size: 11.5px; font-weight: 650; color: var(--gold); background: var(--gold-soft);
+  border-radius: 999px; padding: 2px 8px; line-height: 1.4; white-space: nowrap;
+}
+.roster-meta { margin-left: auto; font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
+.roster-empty {
+  margin: 4px 0; padding: 18px 12px; border-radius: 14px;
+  background: var(--fill); font-size: 13.5px; line-height: 1.55; color: var(--quiet); text-align: center;
+}
+.roster-foot { margin: 10px 2px 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .member-sub { font-size: 12px; color: var(--faint); margin-top: 2px; }
 .member-bar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin-top: 8px; }
 .member-bar-fill { height: 100%; background: var(--key); border-radius: 999px; }
@@ -2985,7 +3049,7 @@ html, body {
     <!-- 공동체 읽기 현황 — 슬림 1~2줄 요약 카드 (참여 N명 · 오늘 M명 완료 / 평균 P% + 얇은 진행률 바) -->
     <div class="community-card community-slim" id="community-card">
       <div class="community-slim-top">
-        <p class="community-slim-line">총인원 <strong id="community-members">--명</strong> · 오늘 <strong id="community-today">--명</strong> 완료</p>
+        <p class="community-slim-line"><span class="community-count" id="community-members-chip" onclick="onCommunityCountClick('roster')" onkeydown="onCommunityCountKeydown(event, 'roster')">총인원 <strong id="community-members">--명</strong></span> · <span class="community-count" id="community-today-chip" onclick="onCommunityCountClick('todayreaders')" onkeydown="onCommunityCountKeydown(event, 'todayreaders')">오늘 <strong id="community-today">--명</strong> 완료</span></p>
         <span class="community-slim-pct">평균 <strong id="community-pct">--%</strong></span>
       </div>
       <div class="community-slim-track" aria-hidden="true"><div class="community-slim-fill" id="community-fill" style="width:0%"></div></div>
@@ -3174,11 +3238,20 @@ html, body {
       </button>
     </div>
 
-    <!-- 오늘의 묵상 노트 — 나만 보기(이 기기 localStorage) / 교회 공동체와 나누기(v7 sg_comments·sg_comment 재사용) -->
-    <div class="med-card" id="med-card">
+    <!-- 오늘의 묵상 노트 — 성경 읽기 카드 아래 섹션 머리 (성경만 읽고 나가는 성도도 아래 묵상 노트를 바로 보도록) -->
+    <div class="med-section-head" id="med-section-head">
+      <div>
+        <h2 class="med-title serif">오늘의 묵상 노트</h2>
+        <p class="med-section-sub">말씀 카드와 묵상 나눔</p>
+      </div>
+      <span class="day-pill" id="med-day-pill">DAY 001</span>
+    </div>
+
+    <!-- 카드 A: 오늘의 말씀 카드 — 말씀 카드 이미지 + 묵상 글 + (관리자 전용) 수정·삭제 -->
+    <div class="med-card med-word-card" id="med-word-card" style="display:none">
       <!-- 오늘의 묵상 카드 이미지 (meditations/day-XXX.jpg · 없는 날은 onerror로 조용히 숨김) -->
       <div class="med-day-card" id="med-day-card" style="display:none">
-        <img class="med-day-card-img" id="med-day-img" alt="오늘의 묵상 카드" onclick="openPhotoLightbox(this.src)" onload="this.parentNode.style.display='block'" onerror="this.parentNode.style.display='none'">
+        <img class="med-day-card-img" id="med-day-img" alt="오늘의 묵상 카드" onclick="openPhotoLightbox(this.src)" onload="this.parentNode.style.display='block'; syncMedWordCardVisibility()" onerror="this.parentNode.style.display='none'; syncMedWordCardVisibility()">
       </div>
       <!-- 묵상 카드 바로 아래 묵상 글 (meditations/day-XXX.txt · 없으면 조용히 숨김) -->
       <div class="med-day-text" id="med-day-text" style="display:none"></div>
@@ -3192,10 +3265,11 @@ html, body {
           <button type="button" class="med-edit-save" id="med-text-save-btn" onclick="saveMedDayText(selectedDay)">저장</button>
         </div>
       </div>
-      <div class="med-head">
-        <h2 class="med-title serif">오늘의 묵상 노트</h2>
-        <span class="day-pill" id="med-day-pill">DAY 001</span>
-      </div>
+    </div>
+
+    <!-- 카드 B: 묵상 나누기 — 함께 나누기 | 나만 보기 · 입력칸 · 나눔 목록 (기존 기능 그대로) -->
+    <div class="med-card med-note-card" id="med-card">
+      <h3 class="med-note-title serif">묵상 나누기</h3>
       <!-- 공개(교회 공동체와 나누기)가 첫 번째 · 기본 선택값 -->
       <div class="med-scope-seg" role="radiogroup" aria-label="묵상 공개 범위">
         <button type="button" class="med-scope-btn active" id="med-scope-share" role="radio" aria-checked="true" onclick="setMedScope('share')">함께 나누기</button>
@@ -3338,17 +3412,16 @@ html, body {
 
 <!-- Bottom Navigation -->
 <nav class="bottom-nav" id="bottom-nav" aria-label="하단 메뉴">
-  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-    <svg class="glyph"><use href="#glyph-home"></use></svg>
-    <span>홈</span>
+  <button class="nav-btn nav-btn-icon active" data-tab="home" onclick="switchTab('home')" aria-label="홈">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-home"></use></svg>
   </button>
   <button class="nav-btn" data-tab="read" onclick="switchTab('read')">
     <svg class="glyph"><use href="#glyph-book"></use></svg>
     <span>통독</span>
   </button>
   <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
-    <svg class="glyph"><use href="#glyph-calendar"></use></svg>
-    <span>달력</span>
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+    <span>통독 달력</span>
   </button>
   <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
     <svg class="glyph"><use href="#glyph-user"></use></svg>
@@ -6149,6 +6222,23 @@ async function loadMedTextList() {
   }
 }
 
+/* 카드 A(오늘의 말씀 카드) 표시 — 말씀 카드 이미지·묵상 글·관리자 수정칸 중 하나라도 보이면 보이고, 모두 없으면 숨깁니다.
+ * (이미지나 묵상 글이 없는 날에 빈 카드가 남지 않도록) */
+function syncMedWordCardVisibility() {
+  const card = document.getElementById("med-word-card");
+  if (!card) return;
+  const on = el => !!(el && el.style && el.style.display && el.style.display !== "none");
+  const imgWrap = document.getElementById("med-day-card");
+  const txt = document.getElementById("med-day-text");
+  const admin = document.getElementById("med-text-admin");
+  const ed = document.getElementById("med-text-editor");
+  const imgShown = on(imgWrap);
+  const txtShown = on(txt) && String(txt.textContent || "").trim() !== "";
+  const adminShown = on(admin) && String(admin.innerHTML || "").trim() !== "";
+  const edShown = on(ed);
+  card.style.display = (imgShown || txtShown || adminShown || edShown) ? "" : "none";
+}
+
 /* (v10) 관리자 전용 묵상 글 버튼 — 일반 성도 화면에는 절대 그리지 않습니다. */
 function renderMedTextAdmin(d, hasText) {
   const bar = document.getElementById("med-text-admin");
@@ -6159,6 +6249,7 @@ function renderMedTextAdmin(d, hasText) {
     bar.style.display = "none";
     bar.innerHTML = "";
     if (ed) ed.style.display = "none";
+    syncMedWordCardVisibility();
     return;
   }
   const open = medTextEditDay === day;
@@ -6181,6 +6272,7 @@ function renderMedTextAdmin(d, hasText) {
       if (cnt) cnt.textContent = medTextEditDraft.length + " / " + MED_TEXT_MAX;
     }
   }
+  syncMedWordCardVisibility();
 }
 
 /* 관리자 로그인/로그아웃·news admin 플래그가 바뀔 때 버튼만 다시 그립니다. */
@@ -6304,10 +6396,11 @@ function applyMedDayText(d, text) {
   const box = document.getElementById("med-day-text");
   if (!box) return;
   const clean = String(text == null ? "" : text).replace(/^\uFEFF/, "").trim();
-  if (!clean) { box.textContent = ""; box.style.display = "none"; renderMedTextAdmin(d, false); return; }
+  if (!clean) { box.textContent = ""; box.style.display = "none"; renderMedTextAdmin(d, false); syncMedWordCardVisibility(); return; }
   box.textContent = clean;
   box.style.display = "block";
   renderMedTextAdmin(d, true);
+  syncMedWordCardVisibility();
 }
 /* · 묵상 글 표시 우선순위(v10): med_text_list 의 관리자 묵상글(__DELETED__면 숨김) → 정적 meditations/day-XXX.txt
  * · 카드 이미지와 같은 날의 정적 묵상 글을 불러와 카드 바로 아래에 보여 줍니다.
@@ -6360,6 +6453,7 @@ function renderMedDayCard(force) {
   if (medDayCardFor === d && img.getAttribute && img.getAttribute("src") === url) { loadMedDayText(d); return; }
   medDayCardFor = d;
   wrap.style.display = "none";
+  syncMedWordCardVisibility();
   img.alt = "DAY " + pad3(d) + " 오늘의 묵상 카드";
   img.src = url;
   loadMedDayText(d);
@@ -7326,16 +7420,20 @@ function openSheet(kind) {
   if (kind === "community") map.community = ["한빛교회 공동체 통독", communitySheetHtml()];
   if (kind === "admin") map.admin = ["관리자 대시보드", adminSheetHtml()];
   if (kind === "identity") map.identity = ["내 정보 설정", identitySheetHtml()];
+  // 관리자 전용 명단 시트 (v21) — 홈 '공동체 읽기 현황'의 총인원 · 오늘 완료 칩에서만 열림
+  if (kind === "roster") map.roster = ["회원명단", rosterSheetHtml("roster")];
+  if (kind === "todayreaders") map.todayreaders = ["오늘 읽은 명단", rosterSheetHtml("todayreaders")];
 
   currentSheet = kind;
   const [t, html] = map[kind] || ["안내", ""];
   title.textContent = t;
   body.innerHTML = html;
   document.getElementById("sheet-backdrop").classList.add("open");
-  if ((kind === "community" || kind === "admin") && API_URL) refreshStats();
+  if ((kind === "community" || kind === "admin" || kind === "roster" || kind === "todayreaders") && API_URL) refreshStats();
   if (kind === "prayer" || (kind === "admin" && API_URL)) loadCommunityPrayers();
   if (kind === "admin" && API_URL) loadPastorPrayers();
   if (kind === "admin" && API_URL) loadMembersList();
+  if ((kind === "roster" || kind === "todayreaders") && API_URL) loadMembersList();
   if (kind === "admin" && API_URL) loadMemberCount();
   if (kind === "admin" && API_URL) loadHomeMeditation();
   if (kind === "smallgroup" && API_URL) {
@@ -7601,6 +7699,7 @@ function setMemberSession(member) {
     memberKey: String(member.memberKey || "")
   };
   refreshAdminNav();
+  try { updateCommunityCountChips(); } catch (e) {}
   try { refreshMedTextAdmin(); } catch (e) {}
   // (v10) 로그인한 성도의 이름·구분코드로 공개 묵상 목록을 다시 받아 내 댓글 isMine 을 갱신합니다.
   try { if (API_URL && authState !== "checking") loadMedShared(selectedDay); } catch (e) {}
@@ -7613,6 +7712,7 @@ function clearIdentity() {
   } catch (e) {}
   memberSession = null;
   refreshAdminNav();
+  try { updateCommunityCountChips(); } catch (e) {}
   try { refreshMedTextAdmin(); } catch (e) {}
 }
 
@@ -8524,7 +8624,46 @@ function communityTotalText(s) {
 function updateCommunityTotalCard() {
   const el = document.getElementById("community-members");
   if (el) el.textContent = communityTotalText(communityStats);
-  if (currentSheet === "admin") rerenderOpenSheet();
+  if (currentSheet === "admin" || currentSheet === "roster" || currentSheet === "todayreaders") rerenderOpenSheet();
+}
+
+/* ── 홈 '공동체 읽기 현황' — 관리자 세션에서만 '총인원 N명' · '오늘 M명 완료' 칩을 눌러 명단을 엽니다 (v21)
+ *   · 일반 성도 세션에는 그냥 글자(밑줄·role 없음)이고 눌러도 아무 일도 없습니다.
+ *   · 서버의 members 응답 자체가 관리자(isPastorAdmin_) 전용이라 비관리자는 명단을 받지 못합니다. */
+function updateCommunityCountChips() {
+  const admin = isAdminSession();
+  const chips = [
+    ["community-members-chip", "회원명단 보기"],
+    ["community-today-chip", "오늘 읽은 명단 보기"]
+  ];
+  for (let i = 0; i < chips.length; i++) {
+    const el = document.getElementById(chips[i][0]);
+    if (!el) continue;
+    if (el.classList) el.classList.toggle("community-count-link", admin);
+    if (admin) {
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("title", chips[i][1]);
+      el.setAttribute("aria-label", chips[i][1]);
+    } else {
+      el.removeAttribute("role");
+      el.removeAttribute("tabindex");
+      el.removeAttribute("title");
+      el.removeAttribute("aria-label");
+    }
+  }
+}
+function onCommunityCountClick(kind) {
+  if (!isAdminSession()) return;   // 일반 성도: 아무 반응 없음 (프라이버시 보호)
+  if (kind !== "roster" && kind !== "todayreaders") return;
+  openSheet(kind);
+}
+function onCommunityCountKeydown(e, kind) {
+  if (!isAdminSession() || !e) return;
+  if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+    e.preventDefault();
+    onCommunityCountClick(kind);
+  }
 }
 
 /* 전체 참여 회원 요약: 총 N명 · 통독 M명 · 기도/묵상 나눔 K명 */
@@ -8587,6 +8726,9 @@ let membersWithdrawnCount = 0;
 let membersUpdatedAt = "";
 let membersState = "idle"; // idle | loading | ok | pending | denied | unset | error | local
 let membersRequestSeq = 0;
+/* v12: 관리자 전용 members 응답의 todayDoneNames(오늘 완료한 활성 회원 이름) — 응답에 필드가 없으면(구서버) false */
+let membersTodayDoneNames = [];
+let membersTodayDoneSupported = false;
 
 function serverMemberChipsHtml(m) {
   const chips = [];
@@ -8679,19 +8821,104 @@ function serverMemberListHtml(list) {
   return html;
 }
 
+/* 관리자 시트·명단 시트가 열려 있으면 다시 그립니다 */
+function rerenderOpenMemberSheet() {
+  if (currentSheet === "admin" || currentSheet === "roster" || currentSheet === "todayreaders") rerenderOpenSheet();
+}
+
+/* ── 관리자 전용 명단 시트 (v21) — 홈 '공동체 읽기 현황'의 '총인원 N명' · '오늘 M명 완료' 칩에서 열림
+ *   · roster: 활성 회원 전체 명단 — 이름과 읽은 일수·진행률만 (생년월일·구분코드·전화번호는 표시하지 않음)
+ *   · todayreaders: 오늘 완료한 회원 이름 — v12 members 응답의 todayDoneNames (아직 v12 배포 전이면 안내만)
+ *   · 일반 성도 세션에서는 열리지 않고, 서버도 members 를 관리자에게만 돌려줍니다. */
+function rosterActiveList() {
+  const arr = Array.isArray(membersList) ? membersList : [];
+  return arr.filter(m => m && String(m.status || "활성") === "활성");
+}
+function rosterRowHtml(m) {
+  if (!m) return "";
+  const days = Math.max(0, Number(m.readingDays) || 0);
+  const pct = formatPct(days);
+  const meta = days > 0 ? `${days}일 읽음 · ${pct}` : "아직 읽기 전";
+  const today = m.todayDone === true ? `<span class="roster-today">오늘</span>` : "";
+  return `<div class="roster-row" data-roster-name="${esc(m.name)}">` +
+    `<span class="roster-name">${esc(m.name)}</span>${today}` +
+    `<span class="roster-meta">${esc(meta)}</span>` +
+  `</div>`;
+}
+function rosterTodayRowHtml(name) {
+  return `<div class="roster-row" data-roster-name="${esc(name)}">` +
+    `<span class="roster-name">${esc(name)}</span>` +
+    `<span class="roster-meta">오늘 완료</span>` +
+  `</div>`;
+}
+function rosterSheetHtml(kind) {
+  if (!isAdminSession()) {
+    return `<p class="roster-lead">관리자만 확인할 수 있어요.</p>`;
+  }
+  const v12Pending = "v12 배포 후 확인할 수 있어요.";
+  const loadFail = `<p class="roster-empty">명단을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>`;
+  if (kind === "roster") {
+    const list = rosterActiveList().slice().sort((a, b) => {
+      const d = (Number(b.readingDays) || 0) - (Number(a.readingDays) || 0);
+      if (d) return d;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+    const total = membersState === "ok" ? (membersTotal || list.length) : communityTotalMemberCount(communityStats);
+    const lead = `함께 걸어가는 성도님 명단입니다. <b>총 ${total == null ? "--" : total}명</b>`;
+    let inner = "";
+    if (membersState === "ok") {
+      inner = list.length
+        ? `<div class="roster-list" id="roster-list">${list.map(rosterRowHtml).join("")}</div>`
+        : `<p class="roster-empty">아직 등록된 회원이 없습니다.</p>`;
+    } else if (membersState === "pending") {
+      inner = `<p class="roster-empty">${v12Pending}</p>`;
+    } else if (membersState === "denied") {
+      inner = `<p class="roster-empty">관리자만 확인할 수 있어요.</p>`;
+    } else if (membersState === "error" || membersState === "local" || membersState === "unset") {
+      inner = loadFail;
+    } else {
+      inner = `<p class="roster-empty">명단을 불러오는 중…</p>`;
+    }
+    return `<p class="roster-lead">${lead}</p>` + inner +
+      `<p class="roster-foot">관리자에게만 보입니다. 이름과 읽은 일수·진행률만 표시합니다.</p>`;
+  }
+  // 오늘 읽은 명단
+  const s = communityStats;
+  const lead = `오늘 성경 읽기를 완료한 성도님 <b>${s ? (Number(s.todayDoneCount) || 0) : "--"}명</b>입니다.`;
+  let inner = "";
+  if (membersState === "denied") {
+    inner = `<p class="roster-empty">관리자만 확인할 수 있어요.</p>`;
+  } else if (membersState === "pending" || (membersState === "ok" && !membersTodayDoneSupported)) {
+    inner = `<p class="roster-empty">${v12Pending}</p>` +
+      `<p class="roster-foot">지금 서버는 오늘 완료한 인원 숫자만 알려 줍니다.</p>`;
+  } else if (membersState === "ok") {
+    inner = membersTodayDoneNames.length
+      ? `<div class="roster-list" id="roster-list">${membersTodayDoneNames.map(rosterTodayRowHtml).join("")}</div>`
+      : `<p class="roster-empty">오늘 완료한 성도님이 아직 없습니다.</p>`;
+  } else if (membersState === "error" || membersState === "local" || membersState === "unset") {
+    inner = loadFail;
+  } else {
+    inner = `<p class="roster-empty">명단을 불러오는 중…</p>`;
+  }
+  return `<p class="roster-lead">${lead}</p>` + inner +
+    `<p class="roster-foot">관리자에게만 보입니다.</p>`;
+}
+
 async function loadMembersList() {
-  if (!API_URL) { membersState = "local"; if (currentSheet === "admin") rerenderOpenSheet(); return; }
+  if (!API_URL) { membersState = "local"; rerenderOpenMemberSheet(); return; }
   const me = getMe();
   if (!me.name || !me.pin) {
     membersList = [];
+    membersTodayDoneNames = [];
+    membersTodayDoneSupported = false;
     membersState = "unset";
-    if (currentSheet === "admin") rerenderOpenSheet();
+    rerenderOpenMemberSheet();
     return;
   }
   const seq = ++membersRequestSeq;
   if (!membersList.length && membersState !== "pending") {
     membersState = "loading";
-    if (currentSheet === "admin") rerenderOpenSheet();
+    rerenderOpenMemberSheet();
   }
   try {
     const params = { action: "members", name: me.name, pin: me.pin };
@@ -8702,6 +8929,8 @@ async function loadMembersList() {
     if (seq !== membersRequestSeq) return;
     if (!data || data.ok === false) {
       const msg = String((data && data.error) || "");
+      membersTodayDoneNames = [];
+      membersTodayDoneSupported = false;
       if (/알 수 없는 action/i.test(msg)) {
         membersState = "pending";
         membersList = [];
@@ -8713,6 +8942,11 @@ async function loadMembersList() {
       }
     } else {
       membersList = Array.isArray(data.members) ? data.members : [];
+      // v12: todayDoneNames(오늘 완료한 활성 회원 이름 배열) — 구서버 응답에는 이 필드가 없습니다.
+      membersTodayDoneSupported = Array.isArray(data.todayDoneNames);
+      membersTodayDoneNames = membersTodayDoneSupported
+        ? data.todayDoneNames.map(n => String(n == null ? "" : n).trim()).filter(Boolean)
+        : [];
       const total = Number(data.totalMembers);
       membersTotal = isFinite(total) && total >= 0 ? Math.round(total) : membersList.length;
       const reg = Number(data.registeredCount);
@@ -8728,7 +8962,7 @@ async function loadMembersList() {
     if (seq !== membersRequestSeq) return;
     if (membersState !== "pending" && membersState !== "denied") membersState = "error";
   }
-  if (currentSheet === "admin") rerenderOpenSheet();
+  rerenderOpenMemberSheet();
 }
 
 function adminPrayerSummaryHtml() {
@@ -8956,15 +9190,18 @@ function updateCommunityUI() {
   const fill = document.getElementById("community-fill");
   if (fill) fill.style.width = communityAvgWidth(s);
   setText("community-note", communityNote());
+  updateCommunityCountChips();
   renderPrayerPreview();
   updateHomeMemberTotal();
   rerenderOpenSheet();
 }
 function rerenderOpenSheet() {
-  if (currentSheet !== "community" && currentSheet !== "admin") return;
+  if (currentSheet !== "community" && currentSheet !== "admin" && currentSheet !== "roster" && currentSheet !== "todayreaders") return;
   const body = document.getElementById("sheet-body");
   if (!body) return;
-  body.innerHTML = currentSheet === "community" ? communitySheetHtml() : adminSheetHtml();
+  if (currentSheet === "community") body.innerHTML = communitySheetHtml();
+  else if (currentSheet === "admin") body.innerHTML = adminSheetHtml();
+  else body.innerHTML = rosterSheetHtml(currentSheet);
 }
 
 async function syncToggle(day, done) {
