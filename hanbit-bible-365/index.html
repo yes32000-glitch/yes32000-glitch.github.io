@@ -2521,6 +2521,33 @@ html, body {
   font-weight: 800;
   color: var(--text);
 }
+/* 긴 공지 본문 접힘(4줄 말줄임) — 더보기/접기 버튼으로 전문을 펼칩니다 */
+.news-text.news-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-bottom: 2px;
+}
+.news-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin: 7px 0 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--key);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.news-more-btn:active { background: var(--key-soft); }
 .news-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .news-edit-btn,
 .news-del-btn,
@@ -6913,11 +6940,51 @@ function formatNewsTextHtml(text) {
   }).join("\n");
 }
 
+/* ── 긴 공지 본문 4줄 접기/더보기 ──
+ * 본문이 5줄 이상이거나 120자 이상인 공지에만 더보기/접기 버튼을 붙입니다.
+ * 처음에는 4줄만 보이고(더보기 ⌄) 누르면 전문이 펼쳐지며(접기 ⌃) 다시 접힙니다.
+ * 펼친 상태는 newsExpanded Set에 기억해 다시 그려도 유지되고, 첨부 사진은 접힘 영역 밖(버튼 아래)에 항상 그대로 보입니다. */
+const newsExpanded = new Set();
+const NEWS_CLAMP_MIN_LINES = 5;
+const NEWS_CLAMP_MIN_CHARS = 120;
+function newsIsLongText(text) {
+  const raw = String(text == null ? "" : text);
+  if (!raw.trim()) return false;
+  if (raw.length >= NEWS_CLAMP_MIN_CHARS) return true;
+  return raw.split(/\r?\n/).length >= NEWS_CLAMP_MIN_LINES;
+}
+function toggleNewsExpand(id) {
+  const sid = String(id == null ? "" : id).trim();
+  if (!sid) return;
+  const opened = !newsExpanded.has(sid);
+  if (opened) newsExpanded.add(sid); else newsExpanded.delete(sid);
+  const list = document.getElementById("church-news-list");
+  if (!list) return;
+  const cards = list.querySelectorAll(".news-card");
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].getAttribute("data-news-id") !== sid) continue;
+    const textEl = cards[i].querySelector(".news-text");
+    if (textEl) textEl.classList.toggle("news-clamped", !opened);
+    const btn = cards[i].querySelector(".news-more-btn");
+    if (btn) {
+      btn.textContent = opened ? "접기 ⌃" : "더보기 ⌄";
+      btn.setAttribute("aria-expanded", opened ? "true" : "false");
+    }
+    break;
+  }
+}
+
 function newsContentHtml(n) {
   const title = displayNewsTitle(n);
   const text = n && n.text != null ? n.text : "";
+  const id = String(n && n.id != null ? n.id : "");
+  const idJs = jsAttrStr(id);
+  const longText = newsIsLongText(text);
+  const expanded = longText && newsExpanded.has(id);
+  const textCls = "news-text" + (longText ? (expanded ? " news-clampable" : " news-clamped") : "");
   return (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
-    `<div class="news-text">${formatNewsTextHtml(text)}</div>` +
+    `<div class="${textCls}">${formatNewsTextHtml(text)}</div>` +
+    (longText ? `<button type="button" class="news-more-btn" aria-expanded="${expanded ? "true" : "false"}" onclick="toggleNewsExpand('${idJs}')">${expanded ? "접기 ⌃" : "더보기 ⌄"}</button>` : "") +
     prayerPhotoStackHtml(n && n.photos, "교회소식 사진");
 }
 
