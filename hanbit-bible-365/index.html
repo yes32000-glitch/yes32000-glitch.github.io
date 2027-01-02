@@ -1727,7 +1727,7 @@ html, body {
 }
 /* ── 홈 화면: 교회소식 — 성경책 히어로 그림 바로 아래 · 오늘의 말씀 위 ──
  * 고정 공지가 있으면 맨 위, 최대 2건을 제목만 초슬림 2줄 리스트로 보여 줍니다.
- * 본문·사진·댓글·이전 공지 접힘은 홈 카드에 두지 않고, 누르면 교회소식 시트의 해당 공지로 이동합니다. */
+ * 본문·사진·댓글·이전 공지 접힘은 홈 카드에 두지 않고, 누르면 공지알림 시트에서 그 공지 1건 상세 화면이 열립니다. */
 .home-news-section[hidden] { display: none !important; }
 .home-news-section {
   background: #F5F3EE;
@@ -2571,13 +2571,6 @@ html, body {
   line-height: 1.5;
   color: var(--quiet);
 }
-/* 홈에서 이동해 온 공지를 잠깐 강조 */
-.news-card.news-focus-hl {
-  animation-name: prayerFocusGlow;
-  animation-duration: 1.9s;
-  animation-timing-function: ease-out;
-  animation-fill-mode: both;
-}
 .news-del-confirm {
   display: flex;
   align-items: center;
@@ -2611,6 +2604,94 @@ html, body {
 }
 .news-del-yes:disabled, .news-del-cancel:disabled, .news-edit-btn:disabled, .news-del-btn:disabled, .news-pin-btn:disabled { opacity: 0.6; cursor: default; }
 .news-bulletin-head { margin: 16px 0 6px; font-size: 15px; font-weight: 700; }
+/* ── 공지알림: 전체 목록(슬림 제목 리스트) · 1건 상세 화면 ── */
+.news-compose { margin: 0 0 10px; }
+.news-compose-toggle {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px dashed var(--edge);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--key);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.news-compose-toggle[aria-expanded="true"] { border-style: solid; background: var(--key-soft); margin-bottom: 10px; }
+.news-compose-toggle:active { opacity: 0.7; }
+.news-list { display: flex; flex-direction: column; gap: 8px; }
+.news-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 12px 11px 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
+}
+.news-row:active { opacity: 0.65; }
+.news-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.news-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.news-row-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+  word-break: break-word;
+}
+.news-row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--quiet);
+}
+.news-row-pin {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--key);
+  background: var(--key-soft);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.news-row .prayer-preview-chev { flex-shrink: 0; }
+.news-detail-nav { margin: 0 0 8px; }
+.news-back-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--key);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.news-back-btn:active { background: var(--key-soft); }
+.news-card-detail { padding: 15px 15px 13px; }
+.news-card-detail .news-title { margin: 2px 0 8px; font-size: 17px; line-height: 1.45; }
 /* ── 교회소식 공지 댓글 (홈·교회소식 시트 공용) ── */
 .news-comments-wrap {
   margin-top: 10px;
@@ -6650,6 +6731,9 @@ let churchNewsEditTitle = "";
 let churchNewsEditText = "";
 let newsDraftTitle = "";
 let newsDraftText = "";
+let newsView = "list";          // 공지알림 화면 — list(전체 목록) | detail(공지 1건 상세)
+let newsViewId = "";            // 상세로 보고 있는 공지 ID
+let newsAdminFormOpen = false;  // 목록 화면의 '+ 공지 올리기' 접이식 작성 폼
 
 function setNewsDraftTitle(v) { newsDraftTitle = String(v == null ? "" : v); }
 function setNewsDraftText(v) { newsDraftText = String(v == null ? "" : v); }
@@ -6974,12 +7058,13 @@ function toggleNewsExpand(id) {
   }
 }
 
-function newsContentHtml(n) {
+/* alwaysOpen=true(1건 상세 화면)이면 긴 글도 접지 않고 전문·사진을 바로 보여 줍니다. */
+function newsContentHtml(n, alwaysOpen) {
   const title = displayNewsTitle(n);
   const text = n && n.text != null ? n.text : "";
   const id = String(n && n.id != null ? n.id : "");
   const idJs = jsAttrStr(id);
-  const longText = newsIsLongText(text);
+  const longText = !alwaysOpen && newsIsLongText(text);
   const expanded = longText && newsExpanded.has(id);
   const textCls = "news-text" + (longText ? (expanded ? " news-clampable" : " news-clamped") : "");
   return (title ? `<h4 class="news-title">${esc(title)}</h4>` : "") +
@@ -6988,7 +7073,17 @@ function newsContentHtml(n) {
     prayerPhotoStackHtml(n && n.photos, "교회소식 사진");
 }
 
-function churchNewsListHtml() {
+function newsFindById(id) {
+  const sid = String(id == null ? "" : id).trim();
+  if (!sid || !Array.isArray(churchNews)) return null;
+  for (let i = 0; i < churchNews.length; i++) {
+    const n = churchNews[i];
+    if (n && typeof n === "object" && String(n.id == null ? "" : n.id) === sid) return n;
+  }
+  return null;
+}
+
+function churchNewsStateNoteHtml() {
   if (!API_URL) {
     return `<div class="prayer-note">온라인으로 연결되면 교회소식이 여기에 표시됩니다.</div>`;
   }
@@ -7001,53 +7096,96 @@ function churchNewsListHtml() {
   if (churchNewsState === "error") {
     return `<div class="prayer-note">교회소식을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</div>`;
   }
+  return "";
+}
+
+/* ── 공지알림 전체 목록 — 슬림한 제목 리스트 ──
+ * 한 줄(길면 두 줄) 제목 + 날짜 + 📌 고정 배지 + 사진 개수(📷) + 댓글 수(💬).
+ * 각 행을 누르면 openNewsDetail(id)로 그 공지 1건 상세 화면이 열립니다. */
+function newsListRowHtml(n) {
+  if (!n || typeof n !== "object") return "";
+  const id = String(n.id == null ? "" : n.id);
+  const idJs = jsAttrStr(id);
+  const pinned = isNewsPinned(n);
+  const time = fmtUpdated(n && n.createdAt != null ? n.createdAt : "");
+  const photoCount = Array.isArray(n.photos) ? n.photos.length : 0;
+  const commentCount = newsCommentCount(id);
+  return `<button type="button" class="news-row" data-news-id="${esc(id)}" onclick="openNewsDetail('${idJs}')">` +
+    `<span class="news-row-main">` +
+      `<span class="news-row-title">${esc(newsPreviewTitle(n))}</span>` +
+      `<span class="news-row-meta">` +
+        (pinned ? `<span class="news-row-pin">📌 고정</span>` : "") +
+        (time ? `<span class="news-row-date">${esc(time)}</span>` : "") +
+        (photoCount ? `<span class="news-row-photo">📷 ${photoCount}</span>` : "") +
+        `<span class="news-row-comment">💬 ${commentCount}</span>` +
+      `</span>` +
+    `</span>` +
+    `<span class="prayer-preview-chev" aria-hidden="true">›</span>` +
+  `</button>`;
+}
+
+function churchNewsListHtml() {
+  const note = churchNewsStateNoteHtml();
+  if (note) return note;
   if (!churchNews.length) {
     return `<div class="prayer-note">등록된 교회소식이 없습니다.</div>`;
   }
-  return sortNewsList(churchNews).map(n => {
-    if (!n || typeof n !== "object") return "";
-    const id = String(n.id == null ? "" : n.id);
-    const idJs = jsAttrStr(id);
-    const idAttr = esc(id);
-    const pinned = isNewsPinned(n);
-    const editing = churchNewsAdmin && churchNewsEditId === id;
-    const photos = prayerPhotoStackHtml(n.photos, "교회소식 사진");
-    const hasPhotos = Array.isArray(n.photos) && n.photos.length > 0;
-    const focusLeft = (newsFocusId === id) ? newsFocusUntil - Date.now() : 0;
-    const focusHl = focusLeft > 0;
-    let content = "";
-    let actions = "";
-    if (editing) {
-      content = `<div class="news-edit-form">` +
-        `<input id="news-edit-title-${idAttr}" class="input-field news-edit-title" type="text" maxlength="80" placeholder="제목 (선택) — 예) 이번 주 수요예배 안내" value="${esc(churchNewsEditTitle)}" oninput="setChurchNewsEditTitle(this.value)">` +
-        `<textarea id="news-edit-text-${idAttr}" class="textarea-field news-edit-text" maxlength="2000" placeholder="교회소식 내용을 적어 주세요" oninput="setChurchNewsEditText(this.value)">${esc(churchNewsEditText)}</textarea>` +
-        (hasPhotos ? `<p class="news-edit-photo-note">사진은 그대로 유지돼요. 사진을 바꾸려면 삭제 후 다시 올려 주세요.</p>` : "") +
-        `<div class="prayer-edit-actions">` +
-        `<button type="button" class="prayer-edit-cancel" onclick="cancelChurchNewsEdit()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
-        `<button type="button" class="prayer-edit-save" onclick="saveChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>${churchNewsBusy ? "저장 중…" : "저장"}</button>` +
-        `</div></div>` + photos;
-    } else {
-      content = newsContentHtml(n);
-      if (churchNewsAdmin) {
-        if (churchNewsDeleteId === id) {
-          actions = `<div class="news-del-confirm"><span>정말 삭제할까요?</span>` +
-            `<button type="button" class="news-del-cancel" onclick="cancelChurchNewsDelete()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
-            `<button type="button" class="news-del-yes" onclick="confirmChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
-        } else {
-          actions = `<div class="news-actions">` +
-            `<button type="button" class="news-pin-btn" onclick="toggleChurchNewsPin('${idJs}')"${churchNewsBusy ? " disabled" : ""}>${pinned ? "고정 해제" : "📌 고정"}</button>` +
-            `<button type="button" class="news-edit-btn" onclick="startChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>수정</button>` +
-            `<button type="button" class="news-del-btn" onclick="startChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
-        }
+  return `<div class="news-list">` + sortNewsList(churchNews).map(newsListRowHtml).join("") + `</div>`;
+}
+
+/* ── 공지알림 1건 상세 — 그 공지 하나만 제목·날짜·📌 고정 배지·본문(전문)·사진·관리자 버튼·댓글을 보여 줍니다.
+ * 1건만 보이므로 본문은 접지 않고(alwaysOpen) 번호 소제목 굵게(formatNewsTextHtml) 그대로, 사진도 모두 펼쳐 보입니다. ── */
+function newsCardHtml(n) {
+  if (!n || typeof n !== "object") return "";
+  const id = String(n.id == null ? "" : n.id);
+  const idJs = jsAttrStr(id);
+  const idAttr = esc(id);
+  const pinned = isNewsPinned(n);
+  const editing = churchNewsAdmin && churchNewsEditId === id;
+  const photos = prayerPhotoStackHtml(n.photos, "교회소식 사진");
+  const hasPhotos = Array.isArray(n.photos) && n.photos.length > 0;
+  let content = "";
+  let actions = "";
+  if (editing) {
+    content = `<div class="news-edit-form">` +
+      `<input id="news-edit-title-${idAttr}" class="input-field news-edit-title" type="text" maxlength="80" placeholder="제목 (선택) — 예) 이번 주 수요예배 안내" value="${esc(churchNewsEditTitle)}" oninput="setChurchNewsEditTitle(this.value)">` +
+      `<textarea id="news-edit-text-${idAttr}" class="textarea-field news-edit-text" maxlength="2000" placeholder="교회소식 내용을 적어 주세요" oninput="setChurchNewsEditText(this.value)">${esc(churchNewsEditText)}</textarea>` +
+      (hasPhotos ? `<p class="news-edit-photo-note">사진은 그대로 유지돼요. 사진을 바꾸려면 삭제 후 다시 올려 주세요.</p>` : "") +
+      `<div class="prayer-edit-actions">` +
+      `<button type="button" class="prayer-edit-cancel" onclick="cancelChurchNewsEdit()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
+      `<button type="button" class="prayer-edit-save" onclick="saveChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>${churchNewsBusy ? "저장 중…" : "저장"}</button>` +
+      `</div></div>` + photos;
+  } else {
+    content = newsContentHtml(n, true);
+    if (churchNewsAdmin) {
+      if (churchNewsDeleteId === id) {
+        actions = `<div class="news-del-confirm"><span>정말 삭제할까요?</span>` +
+          `<button type="button" class="news-del-cancel" onclick="cancelChurchNewsDelete()"${churchNewsBusy ? " disabled" : ""}>취소</button>` +
+          `<button type="button" class="news-del-yes" onclick="confirmChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
+      } else {
+        actions = `<div class="news-actions">` +
+          `<button type="button" class="news-pin-btn" onclick="toggleChurchNewsPin('${idJs}')"${churchNewsBusy ? " disabled" : ""}>${pinned ? "고정 해제" : "📌 고정"}</button>` +
+          `<button type="button" class="news-edit-btn" onclick="startChurchNewsEdit('${idJs}')"${churchNewsBusy ? " disabled" : ""}>수정</button>` +
+          `<button type="button" class="news-del-btn" onclick="startChurchNewsDelete('${idJs}')"${churchNewsBusy ? " disabled" : ""}>삭제</button></div>`;
       }
     }
-    return `<article class="news-card${focusHl ? " news-focus-hl" : ""}" data-news-id="${idAttr}"${focusHl ? ` style="animation-duration:${Math.max(200, Math.round(focusLeft))}ms"` : ""}>` +
-      newsHeadHtml(n, "sheet") +
-      content +
-      actions +
-      newsCommentsHtml(id, "sheet") +
-      `</article>`;
-  }).join("");
+  }
+  return `<article class="news-card news-card-detail" data-news-id="${idAttr}">` +
+    newsHeadHtml(n, "sheet") +
+    content +
+    actions +
+    newsCommentsHtml(id, "sheet") +
+    `</article>`;
+}
+
+function churchNewsDetailHtml() {
+  const note = churchNewsStateNoteHtml();
+  if (note) return note;
+  const n = newsFindById(newsViewId);
+  if (!n) {
+    return `<div class="prayer-note">공지를 찾지 못했어요. <button type="button" class="prayer-link-btn" onclick="showNewsList()">전체 목록 보기</button></div>`;
+  }
+  return newsCardHtml(n);
 }
 
 function churchNewsAdminFormHtml() {
@@ -7067,15 +7205,35 @@ function churchNewsAdminFormHtml() {
     `</div>`;
 }
 
+/* 목록 화면 위 '+ 공지 올리기' 접이식 버튼 — 누르면 아래에 작성 폼이 펼쳐집니다(관리자만). */
+function newsAdminComposeHtml() {
+  if (!API_URL || !churchNewsAdmin) return "";
+  const open = !!newsAdminFormOpen;
+  return `<div class="news-compose">` +
+    `<button type="button" class="news-compose-toggle" aria-expanded="${open ? "true" : "false"}" onclick="toggleNewsAdminCompose()">${open ? "− 공지 올리기 접기" : "+ 공지 올리기"}</button>` +
+    (open ? churchNewsAdminFormHtml() : "") +
+    `</div>`;
+}
+function toggleNewsAdminCompose() {
+  newsAdminFormOpen = !newsAdminFormOpen;
+  if (currentSheet !== "news") return;
+  renderChurchNews();
+}
+
 function newsSheetHtml() {
+  if (newsView === "detail") {
+    // 공지 1건 상세 — 상단 '← 전체 목록' + 그 공지 카드 하나만. 작성 폼·주보 광고·목록은 넣지 않습니다.
+    return `<div class="news-detail-nav"><button type="button" class="news-back-btn" onclick="showNewsList()">← 전체 목록</button></div>` +
+      `<div id="church-news-list">${churchNewsDetailHtml()}</div>`;
+  }
   const bulletin = churchBulletinCardsHtml();
   return `
     <p style="margin-top:0;font-size:14px;color:var(--quiet);line-height:1.6;">한빛교회의 이번 주 소식과 공지입니다.</p>
-    ${churchNewsAdminFormHtml()}
     <div class="sheet-head" style="margin:2px 0 6px;">
       <h4 style="margin:0;font-size:15.5px;font-weight:700;">공지알림</h4>
       <button class="mini-nav-btn" onclick="loadChurchNews()" style="height:32px;">새로고침</button>
     </div>
+    ${newsAdminComposeHtml()}
     <div id="church-news-list">${churchNewsListHtml()}</div>
     ${bulletin ? `<h4 class="news-bulletin-head">주보 광고</h4><div id="church-bulletin-list">${bulletin}</div>` : ""}
     <a class="link-btn" href="https://yes32000-glitch.github.io/hanbit-church/" target="_blank" rel="noopener">한빛교회 홈페이지에서 더 보기</a>`;
@@ -7084,9 +7242,13 @@ function newsSheetHtml() {
 function renderChurchNews() {
   renderNewsPreview();
   if (currentSheet !== "news") return;
+  // 보고 있던 공지가 삭제·변경으로 사라졌으면 전체 목록으로 돌아갑니다.
+  if (newsView === "detail" && churchNewsState === "ok" && !newsFindById(newsViewId)) {
+    newsView = "list";
+    newsViewId = "";
+  }
   const body = document.getElementById("sheet-body");
   if (body) body.innerHTML = newsSheetHtml();
-  if (newsFocusId && Date.now() < newsFocusUntil) scrollToNewsCard(newsFocusId, true);
 }
 
 /* ── 홈 화면 '교회소식' — 성경책 히어로 그림 바로 아래 · 오늘의 말씀 위 ──
@@ -7140,57 +7302,53 @@ function renderNewsPreview() {
   card.innerHTML = homeNewsPreviewHtml(items);
 }
 
-/* ── 홈의 교회소식에서 특정 공지를 열면 교회소식 시트에서 해당 공지로 이동(스크롤 + 잠깐 강조) ── */
-let newsFocusId = null;
-let newsFocusUntil = 0;
-let newsFocusTimer = null;
-const NEWS_FOCUS_MS = 1900;
-
-function clearNewsFocus() {
-  newsFocusId = null;
-  newsFocusUntil = 0;
-  if (newsFocusTimer) { clearTimeout(newsFocusTimer); newsFocusTimer = null; }
-  const cards = document.querySelectorAll(".news-card.news-focus-hl");
-  for (let i = 0; i < cards.length; i++) cards[i].classList.remove("news-focus-hl");
+/* ── 공지알림 화면 전환 — 전체 목록(list) ↔ 공지 1건 상세(detail) ──
+ * · 홈 공지 제목 줄·목록 행을 누르면 그 공지 1건 상세(newsView="detail")가 열립니다.
+ * · '← 전체 목록'이나 목록 밖의 진입 경로(타일·'전체 보기')는 제목 리스트(newsView="list")를 엽니다. */
+function newsScrollSheetTop() {
+  const body = document.getElementById("sheet-body");
+  const sheet = (body && body.closest) ? body.closest(".sheet") : null;
+  if (sheet) { try { sheet.scrollTop = 0; } catch (e) {} }
 }
 
-function scrollToNewsCard(id, smooth) {
-  if (currentSheet !== "news") return false;
-  const list = document.getElementById("church-news-list");
-  if (!list) return false;
-  const sid = String(id == null ? "" : id);
-  if (!sid) return false;
-  if (typeof list.querySelectorAll !== "function") return false;
-  let target = null;
-  const cards = list.querySelectorAll(".news-card");
-  for (let i = 0; i < cards.length; i++) {
-    if (cards[i].getAttribute("data-news-id") === sid) { target = cards[i]; break; }
-  }
-  if (!target) return false;
-  if (target.scrollIntoView) {
-    try { target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" }); }
-    catch (e) { try { target.scrollIntoView(); } catch (e2) {} }
-  }
-  return true;
+function resetNewsTransientState() {
+  churchNewsDeleteId = "";
+  churchNewsEditId = "";
+  churchNewsEditTitle = "";
+  churchNewsEditText = "";
 }
 
+/* 전체 목록 열기 — 홈 타일 '공지알림'·홈 '전체 보기 →'의 openSheet('news')도 전체 목록으로 열립니다.
+ *   (시트를 닫을 때 closeSheet가 newsView를 "list"로 되돌려 두므로, 새로 열 때는 언제나 전체 목록부터 시작합니다.) */
+function openNewsList() {
+  newsView = "list";
+  newsViewId = "";
+  resetNewsTransientState();
+  if (currentSheet === "news") renderChurchNews();
+  else openSheet("news");
+  newsScrollSheetTop();
+}
+
+/* 공지 1건 상세 열기 — 홈 공지 제목 줄·전체 목록의 각 행 */
 function openNewsDetail(id) {
   const sid = String(id == null ? "" : id).trim();
-  if (!sid) { clearNewsFocus(); openSheet("news"); return; }
-  clearNewsFocus();
-  newsFocusId = sid;
-  newsFocusUntil = Date.now() + NEWS_FOCUS_MS;
-  newsFocusTimer = setTimeout(clearNewsFocus, NEWS_FOCUS_MS);
-  if (currentSheet === "news") {
-    renderChurchNews();
-  } else {
-    openSheet("news");
-  }
-  if (!scrollToNewsCard(sid, true)) {
-    setTimeout(() => {
-      if (newsFocusId === sid) scrollToNewsCard(sid, true);
-    }, 60);
-  }
+  if (!sid) { openNewsList(); return; }
+  newsView = "detail";
+  newsViewId = sid;
+  resetNewsTransientState();
+  if (currentSheet === "news") renderChurchNews();
+  else openSheet("news");
+  newsScrollSheetTop();
+}
+
+/* 상세 화면의 '← 전체 목록' — 제목 리스트로 돌아갑니다. */
+function showNewsList() {
+  if (currentSheet !== "news") return;
+  newsView = "list";
+  newsViewId = "";
+  resetNewsTransientState();
+  renderChurchNews();
+  newsScrollSheetTop();
 }
 
 async function loadChurchNews() {
@@ -7282,6 +7440,7 @@ async function addChurchNews() {
     churchNewsEditId = "";
     churchNewsEditTitle = "";
     churchNewsEditText = "";
+    newsAdminFormOpen = false;
   } catch (err) {
     const msg = String((err && err.message) || "");
     if (/관리자만/.test(msg)) {
@@ -7538,6 +7697,9 @@ function closeSheet() {
     churchNewsEditId = "";
     churchNewsEditTitle = "";
     churchNewsEditText = "";
+    newsView = "list";
+    newsViewId = "";
+    newsAdminFormOpen = false;
   }
   currentSheet = null;
   document.getElementById("sheet-backdrop").classList.remove("open");
@@ -9468,7 +9630,9 @@ function hb365OnPopState(e) {
     } else if (hb365ConfirmOpen()) {
       if (!confirmBusy) cancelConfirm();
     } else if (hb365SheetOpen()) {
-      closeSheet();
+      // 공지알림 상세 화면에서는 뒤로가기가 전체 목록으로 한 칸 돌아갑니다.
+      if (currentSheet === "news" && newsView === "detail") showNewsList();
+      else closeSheet();
     } else if (currentTab !== "home") {
       switchTab("home");
     }
