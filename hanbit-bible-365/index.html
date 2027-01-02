@@ -2421,17 +2421,6 @@ html, body {
   font-weight: 700;
   color: var(--text);
 }
-.sg-cbox-public {
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--gold);
-}
-.sg-cbox-note {
-  margin: 0 0 10px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--quiet);
-}
 .sg-cnote {
   margin: 0 0 8px;
   padding: 12px;
@@ -5646,7 +5635,7 @@ function smallGroupMemoCellHtml(memoKey, qText) {
   const editing = sgMemoEditing[memoKey] === true || !hasSaved;
   if (!editing) {
     return `<div class="sg-memo-view">` +
-      `<div class="sg-memo-view-head"><span class="sg-memo-view-label">내 생각 메모 · 이 기기에만 저장됨</span>` +
+      `<div class="sg-memo-view-head"><span class="sg-memo-view-label">비공개 메모</span>` +
       `<span class="sg-memo-view-actions">` +
       `<button type="button" class="med-priv-edit-btn sg-memo-edit-btn" onclick="startSmallGroupMemoEdit('${keyJs}')">수정</button>` +
       `<button type="button" class="med-priv-edit-btn danger sg-memo-del-btn" onclick="deleteSmallGroupMemo('${keyJs}')">삭제</button>` +
@@ -5659,7 +5648,7 @@ function smallGroupMemoCellHtml(memoKey, qText) {
     ? `<button type="button" class="med-priv-cancel-btn sg-memo-cancel-btn" onclick="cancelSmallGroupMemoEdit('${keyJs}')">취소</button>`
     : "";
   return `<div class="sg-memo-edit">` +
-    `<textarea id="sg-memo-${esc(memoKey)}" class="sg-memo" rows="2" data-memo-key="${esc(memoKey)}" placeholder="여기에 내 생각을 짧게 적어 보세요 (내 기기에만 저장)" aria-label="${esc(qText)} — 내 생각 메모" oninput="onSmallGroupMemoInput('${keyJs}', this.value)">${esc(draft)}</textarea>` +
+    `<textarea id="sg-memo-${esc(memoKey)}" class="sg-memo" rows="2" data-memo-key="${esc(memoKey)}" placeholder="비공개 메모" aria-label="${esc(qText)} — 비공개 메모" oninput="onSmallGroupMemoInput('${keyJs}', this.value)">${esc(draft)}</textarea>` +
     `<div class="sg-memo-foot"><span class="sg-memo-saved"></span>` +
     `<span class="sg-memo-actions">${cancelBtn}` +
     `<button type="button" class="med-send-btn sg-memo-save-btn" onclick="saveSmallGroupMemoClick('${keyJs}')">저장</button></span></div>` +
@@ -5670,7 +5659,7 @@ function renderSmallGroupMemoCell(memoKey) {
   const k = String(memoKey == null ? "" : memoKey);
   const el = document.getElementById("sg-memo-cell-" + k);
   if (!el) return;
-  el.innerHTML = smallGroupMemoCellHtml(k, el.getAttribute("data-q") || "내 생각 메모");
+  el.innerHTML = smallGroupMemoCellHtml(k, el.getAttribute("data-q") || "비공개 메모");
 }
 
 function saveSmallGroupMemoClick(key) {
@@ -5781,7 +5770,7 @@ function smallGroupCommentsHtml(guideId) {
   const state = sgCommentsState[gid] || "idle";
   const list = Array.isArray(sgComments[gid]) ? sgComments[gid] : [];
   const busy = !!sgCommentBusy[gid];
-  let head = `<div class="sg-cbox-head"><h4 class="sg-cbox-title">함께 나누는 소감 댓글 <span class="sg-cbox-public">(전체 공개)</span></h4>` +
+  let head = `<div class="sg-cbox-head"><h4 class="sg-cbox-title">함께 나누는 소감 댓글</h4>` +
     `<button type="button" class="mini-nav-btn" style="height:30px;font-size:12.5px;" onclick="loadSmallGroupComments('${gidJs}')">새로고침</button></div>`;
   let body = "";
   if (!API_URL) {
@@ -5822,13 +5811,13 @@ function smallGroupCommentsHtml(guideId) {
   if (API_URL && hasIdentity()) {
     const draft = sgCommentDrafts[gid] || "";
     form = `<div class="sg-cform">` +
-      `<textarea id="sg-comment-input-${gidAttr}" class="sg-cinput" rows="2" placeholder="소감을 짧게 남겨 주세요 (성도님 모두가 볼 수 있어요)" aria-label="소감 댓글 입력" oninput="setSmallGroupCommentDraft('${gidJs}', this.value)">${esc(draft)}</textarea>` +
-      `<button type="button" class="sg-csend" onclick="sendSmallGroupComment('${gidJs}')"${busy ? " disabled" : ""}>${busy ? "등록 중…" : "등록"}</button>` +
+      `<textarea id="sg-comment-input-${gidAttr}" class="sg-cinput" rows="2" placeholder="소감을 남겨 주세요" aria-label="소감 댓글 입력" oninput="setSmallGroupCommentDraft('${gidJs}', this.value)">${esc(draft)}</textarea>` +
+      `<button type="button" class="sg-csend" onclick="sendSmallGroupComment('${gidJs}')"${busy ? " disabled" : ""}>${busy ? "공개 등록 중…" : "공개 등록"}</button>` +
       `</div>`;
   } else if (API_URL) {
     form = `<div class="prayer-id-box"><p>이름과 구분코드를 설정하면 소감을 남길 수 있어요.</p><button type="button" class="prayer-link-btn" onclick="openSheet('identity')">내 정보 설정</button></div>`;
   }
-  return head + `<p class="sg-cbox-note">여기에 남기는 소감은 성도님들 모두가 볼 수 있습니다.</p>` + body + form;
+  return head + body + form;
 }
 
 function renderSmallGroupComments(guideId) {
@@ -7053,7 +7042,7 @@ function smallGroupListHtml() {
 }
 
 function smallGroupDetailHtml(g, isLatest) {
-  const hint = `<p class="sg-memo-privacy" role="note">🔒 질문 아래에 적는 답은 이 기기에만 저장되어 본인만 볼 수 있습니다.</p>`;
+  const hint = `<p class="sg-memo-privacy" role="note">🔒 질문 아래 '비공개 메모'는 이 기기에만 저장되어 본인만 볼 수 있습니다.</p>`;
   const chip = isLatest ? `<span class="sg-chip">이번 주 나눔지</span>` : "";
   return hint +
     `<article class="sg-guide" data-sg-key="${esc(smallGroupGuideKey(g))}">` +
